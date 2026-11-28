@@ -10,6 +10,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
+#include <QTransform>
 
 #include <algorithm>
 #include <cstdio>
@@ -547,18 +548,40 @@ void PipelineView::paintEvent(QPaintEvent*)
 	p.setRenderHint(QPainter::Antialiasing, true);
 	p.fillRect(rect(), Qt::white);
 
-	const double sx = width() / 1100.0;
-	const double sy = height() / 1600.0;
-	const double scale = std::min(sx, sy) * 0.94;
+	// El diagrama original es más alto que ancho y la ventana del port suele
+	// ser ancha y baja.  Se permite un estiramiento horizontal acotado para
+	// aprovechar el ancho sin deformar demasiado las unidades.
+	constexpr double MaxHorizontalStretch = 2.6;
+	const double sx = width() / 1100.0 * 0.94;
+	const double sy = height() / 1600.0 * 0.94;
+	const double scaleY = std::min(sx, sy);
+	const double scaleX = std::min(sx, scaleY * MaxHorizontalStretch);
+
+	QTransform layout;
+	layout.translate(width() / 2.0, height() / 2.0);
+	layout.scale(scaleX, scaleY);
 
 	p.save();
-	p.translate(width() / 2.0, height() / 2.0);
-	p.scale(scale, scale);
+	p.setTransform(layout);
 
 	QFont labelFont = uiFont();
 	labelFont.setPixelSize(48);
 	QFont mnemonicFont = uiFont();
 	mnemonicFont.setPixelSize(28);
+
+	// Las formas se estiran horizontalmente para aprovechar la ventana, pero
+	// el texto se dibuja en coordenadas de dispositivo para que no se deforme.
+	auto drawLabel = [&](const QPointF& pos, const QString& text,
+	                     const QFont& baseFont, const QColor& color) {
+		p.save();
+		p.resetTransform();
+		p.setPen(color);
+		QFont font = baseFont;
+		font.setPixelSize(qMax(6, qRound(baseFont.pixelSize() * scaleY)));
+		p.setFont(font);
+		p.drawText(layout.map(pos), text);
+		p.restore();
+	};
 
 	auto stage = [&](const QRectF& rectBox, const QString& title,
 	                 const QPointF& titlePos, bool active,
@@ -567,18 +590,11 @@ void PipelineView::paintEvent(QPaintEvent*)
 		p.setPen(Qt::black);
 		p.setBrush(active ? activeColor : QColor(Qt::white));
 		p.drawRect(rectBox);
-		p.setFont(labelFont);
-		p.drawText(titlePos, title);
+		drawLabel(titlePos, title, labelFont, Qt::black);
 		if (active && !mnemonic.isEmpty())
-		{
-			p.setFont(mnemonicFont);
-			p.setPen(mipsColor(MIPS_BLUE));
-			p.drawText(mnemonicPos, mnemonic);
-			p.setPen(Qt::black);
-		}
+			drawLabel(mnemonicPos, mnemonic, mnemonicFont, mipsColor(MIPS_BLUE));
 	};
 
-	p.setFont(mnemonicFont);
 	stage(QRectF(-450, -150, 100, 300), "IF", QPointF(-415, 100),
 	      true, mipsColor(MIPS_YELLOW), mnemonicAt(sim_, sim_->cpu.PC),
 	      QPointF(-440, 0));
@@ -609,8 +625,9 @@ void PipelineView::paintEvent(QPaintEvent*)
 		QRectF box(-150 + 3.0 * i * unit + shift, 0, 2.0 * unit, 200);
 		p.setBrush(sim_->pipe.m[i].active ? mipsColor(MIPS_DCYAN) : QColor(Qt::white));
 		p.drawRect(box);
-		p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, 100),
-		           QPointF(-150 + (3 + 3.0 * i) * unit + shift, 100));
+		if (i < static_cast<int>(sim_->MUL_LATENCY) - 1)
+			p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, 100),
+			           QPointF(-150 + (3 + 3.0 * i) * unit + shift, 100));
 	}
 	p.drawLine(QPointF(-150 + (2 + 3.0 * (sim_->MUL_LATENCY - 1)) * unit + shift, 100),
 	           QPointF(200, 65));
@@ -623,23 +640,23 @@ void PipelineView::paintEvent(QPaintEvent*)
 		QRectF box(-150 + 3.0 * i * unit + shift, -250, 2.0 * unit, 200);
 		p.setBrush(sim_->pipe.a[i].active ? mipsColor(MIPS_DGREEN) : QColor(Qt::white));
 		p.drawRect(box);
-		p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, -150),
-		           QPointF(-150 + (3 + 3.0 * i) * unit + shift, -150));
+		if (i < static_cast<int>(sim_->ADD_LATENCY) - 1)
+			p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, -150),
+			           QPointF(-150 + (3 + 3.0 * i) * unit + shift, -150));
 	}
 	p.drawLine(QPointF(-150 + (2 + 3.0 * (sim_->ADD_LATENCY - 1)) * unit + shift, -150),
 	           QPointF(200, -65));
 
 	p.drawLine(QPointF(-200, -100), QPointF(-100, -550));
 	p.setBrush(sim_->pipe.div.active ? mipsColor(MIPS_DYELLOW) : QColor(Qt::white));
-	p.drawRect(QRectF(-100, -400, 200, 300));
+	p.drawRect(QRectF(-100, -700, 200, 300));
 	p.drawLine(QPointF(100, -550), QPointF(200, -100));
 
-	p.setFont(labelFont);
-	p.setPen(Qt::black);
-	p.drawText(QPointF(-50, 300), "Multiplier");
-	p.drawText(QPointF(-75, -280), "FP Adder");
-	p.drawText(QPointF(-60, -500),
-	           QString("  DIV  %1").arg(sim_->pipe.div.cycles));
+	drawLabel(QPointF(-50, 300), "Multiplier", labelFont, Qt::black);
+	drawLabel(QPointF(-75, -280), "FP Adder", labelFont, Qt::black);
+	drawLabel(QPointF(-60, -500),
+	          QString("  DIV  %1").arg(sim_->pipe.div.cycles),
+	          labelFont, Qt::black);
 
 	p.restore();
 }
@@ -709,28 +726,53 @@ protected:
 				QRect box(static_cast<int>(k) * ColumnWidth, i * RowHeight,
 				          ColumnWidth, 12);
 				QColor color;
-				QString label;
+				QString stageLabel;
 
 				switch (stage)
 				{
-				case IFETCH: color = mipsColor(MIPS_YELLOW); label = "IF"; break;
-				case IDECODE: color = mipsColor(MIPS_CYAN); label = "ID"; break;
-				case INTEX: color = mipsColor(MIPS_RED); label = "EX"; break;
+				case IFETCH:
+					color = mipsColor(MIPS_YELLOW);
+					if (stage != lastStage) stageLabel = "IF";
+					break;
+				case IDECODE:
+					color = mipsColor(MIPS_CYAN);
+					if (stage != lastStage) stageLabel = "ID";
+					break;
+				case INTEX:
+					color = mipsColor(MIPS_RED);
+					if (stage != lastStage) stageLabel = "EX";
+					break;
 				case MULEX:
 					color = mipsColor(MIPS_DCYAN);
-					label = QString("M%1").arg(substage);
-					if (stage == lastStage && substage == lastSubstage) label.clear();
+					if (stage != lastStage || substage != lastSubstage)
+						stageLabel = QString("M%1").arg(substage);
 					break;
 				case ADDEX:
 					color = mipsColor(MIPS_DGREEN);
-					label = QString("A%1").arg(substage);
-					if (stage == lastStage && substage == lastSubstage) label.clear();
+					if (stage != lastStage || substage != lastSubstage)
+						stageLabel = QString("A%1").arg(substage);
 					break;
-				case DIVEX: color = mipsColor(MIPS_DYELLOW); label = "DIV"; break;
-				case MEMORY: color = mipsColor(MIPS_GREEN); label = "Mem"; break;
-				case WRITEB: color = mipsColor(MIPS_MAGENTA); label = "WB"; break;
-				default: break;
+				case DIVEX:
+					color = mipsColor(MIPS_DYELLOW);
+					if (stage != lastStage) stageLabel = "DIV";
+					break;
+				case MEMORY:
+					color = mipsColor(MIPS_GREEN);
+					if (stage != lastStage) stageLabel = "Mem";
+					break;
+				case WRITEB:
+					color = mipsColor(MIPS_MAGENTA);
+					stageLabel = "WB";
+					break;
+				default:
+					break;
 				}
+
+				QString causeLabel;
+				if (cause == RAW) causeLabel = "Raw";
+				else if (cause == WAW) causeLabel = "Waw";
+				else if (cause == WAR) causeLabel = "War";
+				else if (cause == STRUCTURAL) causeLabel = "Str";
 
 				if (stage != 0)
 				{
@@ -738,13 +780,15 @@ protected:
 					p.setPen(Qt::black);
 					p.drawRect(QRectF(box));
 				}
-				if (!label.isEmpty())
-					p.drawText(box, Qt::AlignLeft | Qt::AlignVCenter, label);
 
-				if (cause == RAW) p.drawText(box, Qt::AlignLeft | Qt::AlignVCenter, "Raw");
-				if (cause == WAW) p.drawText(box, Qt::AlignLeft | Qt::AlignVCenter, "Waw");
-				if (cause == WAR) p.drawText(box, Qt::AlignLeft | Qt::AlignVCenter, "War");
-				if (cause == STRUCTURAL) p.drawText(box, Qt::AlignLeft | Qt::AlignVCenter, "Str");
+				// El atasco tiene prioridad sobre la etapa: en una celda de
+				// 32 px no entran ambos textos sin superponerse.
+				const QString label = causeLabel.isEmpty() ? stageLabel : causeLabel;
+				if (!label.isEmpty())
+				{
+					const QRect textRect = box.adjusted(3, 0, -1, 0);
+					p.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, label);
+				}
 
 				lastStage = stage;
 				lastSubstage = substage;
