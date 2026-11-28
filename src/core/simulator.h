@@ -9,6 +9,7 @@
 // operations below.
 //
 
+#include "memory.h"
 #include "types.h"
 #include "utils.h"
 
@@ -128,13 +129,8 @@ public:
 	                     unsigned divLatency);
 
 private:
-	// Owned storage.  processor keeps raw pointers because pipeline.cpp uses
-	// the same struct as the MFC build.
-	std::vector<BYTE> codeMem_;
-	std::vector<BYTE> cstatMem_;
-	std::vector<BYTE> dataMem_;
-	std::vector<BYTE> dstatMem_;
-	std::vector<WORD32> screenMem_;
+	// Owned storage.  processor keeps non-owning spans into Memory.
+	Memory memory_;
 
 	std::string inputLine_;
 	std::string errorText_;

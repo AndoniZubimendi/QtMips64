@@ -36,11 +36,7 @@ Simulator::~Simulator() = default;
 
 void Simulator::allocateMemory()
 {
-	codeMem_.assign(CODESIZE, 0);
-	cstatMem_.assign(CODESIZE, 0);
-	dataMem_.assign(DATASIZE, 0);
-	dstatMem_.assign(DATASIZE, 0);
-	screenMem_.assign(GBYTES, MIPS_WHITE);
+	memory_.resize(CODESIZE, DATASIZE);
 
 	codelines.assign(CODESIZE / 4, std::string());
 	assembly.assign(CODESIZE / 4, std::string());
@@ -54,11 +50,11 @@ void Simulator::allocateMemory()
 
 void Simulator::bindProcessorPointers()
 {
-	cpu.code = codeMem_;
-	cpu.cstat = cstatMem_;
-	cpu.data = dataMem_;
-	cpu.dstat = dstatMem_;
-	cpu.screen = screenMem_;
+	cpu.code = memory_.code();
+	cpu.cstat = memory_.codeStats();
+	cpu.data = memory_.data();
+	cpu.dstat = memory_.dataStats();
+	cpu.screen = memory_.screen();
 }
 
 void Simulator::clear()
@@ -89,11 +85,11 @@ void Simulator::resetState()
 		cpu.rreg[i].val = cpu.wreg[i].val = 0;
 		cpu.rreg[i].source = cpu.wreg[i].source = FROM_REGISTER;
 	}
-	std::fill(cstatMem_.begin(), cstatMem_.end(), BYTE(0));
+	memory_.resetCodeStats();
 	cpu.status = RUNNING;
 	clear();
 	for (unsigned i = 0; i < 16; i++) cpu.mm[i] = 0;
-	std::fill(screenMem_.begin(), screenMem_.end(), MIPS_WHITE);
+	memory_.resetScreen();
 	cpu.Terminal.clear();
 	cpu.nlines = 0;
 	cpu.ncols = 0;
@@ -112,8 +108,8 @@ void Simulator::reset()
 
 void Simulator::fullReset()
 {
-	std::fill(dataMem_.begin(), dataMem_.end(), BYTE(0));
-	std::fill(dstatMem_.begin(), dstatMem_.end(), BYTE(0));
+	memory_.resetData();
+	memory_.resetDataStats();
 	for (auto& line : datalines) line.clear();
 	resetState();
 }

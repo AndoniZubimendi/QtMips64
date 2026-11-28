@@ -21,6 +21,8 @@ add_library(qtmips64_core STATIC
     src/core/pipeline.cpp
     src/core/history.h
     src/core/history.cpp
+    src/core/memory.h
+    src/core/memory.cpp
     src/core/simulator.h
     src/core/simulator.cpp
     src/core/simulator_loader.cpp

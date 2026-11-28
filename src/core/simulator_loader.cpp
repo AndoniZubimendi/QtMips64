@@ -116,12 +116,12 @@ int Simulator::openfile(const std::filesystem::path& path)
 
 	resetState();
 
-	std::fill(dataMem_.begin(), dataMem_.end(), BYTE(0));
-	std::fill(dstatMem_.begin(), dstatMem_.end(), BYTE(0));
-	std::fill(codeMem_.begin(), codeMem_.end(), BYTE(0));
-	std::fill(cstatMem_.begin(), cstatMem_.end(), BYTE(0));
+	memory_.resetData();
+	memory_.resetDataStats();
+	memory_.resetCode();
+	memory_.resetCodeStats();
 	for (i = 0; i < 16; i++) cpu.mm[i] = 0;
-	std::fill(screenMem_.begin(), screenMem_.end(), MIPS_WHITE);
+	memory_.resetScreen();
 	cpu.Terminal.clear();
 	cpu.nlines = 0;
 	cpu.ncols = 0;
