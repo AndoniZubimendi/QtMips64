@@ -1,4 +1,5 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
+#include "history.h"
 #include "simulator.h"
 #include "utils.h"
 
@@ -412,6 +413,265 @@ es_par:
 	std::filesystem::remove(path);
 }
 
+
+
+bool historyHasStageCause(const Simulator& sim, WORD32 ir, int stage, int cause)
+{
+	for (unsigned i = 0; i < sim.entries; ++i)
+	{
+		if (sim.history[i].IR != ir) continue;
+		const unsigned count = sim.cycles - sim.history[i].start_cycle + 1;
+		for (unsigned j = 0; j < count && j < 500; ++j)
+		{
+			if (sim.history[i].status[j].stage == stage &&
+			    sim.history[i].status[j].cause == cause)
+				return true;
+		}
+	}
+	return false;
+}
+
+void testStallLocations()
+{
+	const std::string source = R"(
+.data
+val: .word 7
+.text
+    ld r1, val(r0)
+    dadd r2, r1, r1
+    halt
+)";
+
+	// Sin forwarding el RAW se resuelve en ID.
+	{
+		Simulator sim;
+		const auto path = writeProgram("stall_id", source);
+		std::string error;
+		check(sim.loadFile(path, &error) == 0, "carga de stall en ID: " + error);
+		sim.forwarding = false;
+		runToHalt(sim);
+		check(sim.halted(), "el programa de stall en ID debe terminar");
+		check(historyHasStageCause(sim, 4, IDECODE, RAW),
+		      "sin forwarding el RAW debe aparecer en ID");
+		check(!historyHasStageCause(sim, 4, INTEX, RAW),
+		      "sin forwarding el RAW no debe aparecer en EX");
+		check(sim.structural_stalls == 0,
+		      "sin forwarding no debe haber atascos estructurales derivados");
+		std::filesystem::remove(path);
+	}
+
+	// Con forwarding el RAW se resuelve en EX.
+	{
+		Simulator sim;
+		const auto path = writeProgram("stall_ex", source);
+		std::string error;
+		check(sim.loadFile(path, &error) == 0, "carga de stall en EX: " + error);
+		sim.forwarding = true;
+		runToHalt(sim);
+		check(sim.halted(), "el programa de stall en EX debe terminar");
+		check(historyHasStageCause(sim, 4, INTEX, RAW),
+		      "con forwarding el RAW debe aparecer en EX");
+		check(!historyHasStageCause(sim, 4, IDECODE, RAW),
+		      "con forwarding el RAW no debe aparecer en ID");
+		check(sim.structural_stalls == 0,
+		      "con forwarding no debe haber atascos estructurales derivados");
+		std::filesystem::remove(path);
+	}
+}
+
+
+void testFpStructuralStall()
+{
+	// Un store que interactúa con una unidad FP puede sufrir un atasco
+	// estructural real (adelantamiento entre unidades), a diferencia de la
+	// espera de IF por ID.
+	Simulator sim;
+	const auto path = writeProgram("stall_structural", R"(
+.data
+val: .double 1.5
+.text
+    l.d f0, val(r0)
+    l.d f1, val(r0)
+    add.d f2, f0, f1
+    s.d f2, val(r0)
+    halt
+)");
+
+	std::string error;
+	check(sim.loadFile(path, &error) == 0,
+	      "carga del programa con atasco estructural FP: " + error);
+	sim.forwarding = true;
+	runToHalt(sim);
+	check(sim.halted(), "el programa FP debe terminar");
+	check(sim.structural_stalls > 0,
+	      "el cruce con la unidad FP debe producir un atasco estructural real");
+	check(historyHasStageCause(sim, 0x0c, INTEX, STRUCTURAL),
+	      "el atasco estructural debe quedar registrado como STRUCTURAL en EX");
+	std::filesystem::remove(path);
+}
+
+
+void testIdWbOverlap()
+{
+	// WB escribe en la primera mitad del ciclo e ID lee en la segunda.
+	// Con dos instrucciones de separación no debe quedar ningún RAW.
+	Simulator sim;
+	const auto path = writeProgram("id_wb_overlap", R"(
+.data
+val: .word 7
+.text
+    ld r1, val(r0)
+    nop
+    nop
+    dadd r2, r1, r1
+    halt
+)");
+
+	for (int forwarding = 0; forwarding <= 1; ++forwarding)
+	{
+		std::string error;
+		check(sim.loadFile(path, &error) == 0,
+		      "carga del programa ID/WB: " + error);
+		sim.forwarding = forwarding != 0;
+		runToHalt(sim);
+		check(sim.halted(), "el programa ID/WB debe terminar");
+		check(sim.raw_stalls == 0,
+		      "ID debe leer el valor escrito por WB sin RAW");
+		check(sim.cpu.rreg[2].val == 14,
+		      "el valor leído por ID después de WB debe ser 14");
+	}
+	std::filesystem::remove(path);
+}
+
+void testMaxTwoRawLabelsPerInstruction()
+{
+	const std::string source = R"(
+.data
+nums: .word 1, 6, 3, 4, 7
+cant: .word 5
+.code
+    daddi $t0, $0, nums
+    ld $t1, cant($0)
+    dadd $t2, $0, $0
+loop:
+    ld $t3, 0($t0)
+    andi $t4, $t3, 1
+    beqz $t4, es_par
+    dadd $t2, $t2, $t3
+es_par:
+    daddi $t0, $t0, 8
+    daddi $t1, $t1, -1
+    bnez $t1, loop
+    halt
+)";
+
+	for (int forwarding = 0; forwarding <= 1; ++forwarding)
+	{
+		Simulator sim;
+		const auto path = writeProgram("max_raw", source);
+		std::string error;
+		check(sim.loadFile(path, &error) == 0,
+		      "carga del programa de RAW máximo: " + error);
+		sim.forwarding = forwarding != 0;
+		runToHalt(sim);
+
+		for (unsigned i = 0; i < sim.entries; ++i)
+		{
+			const unsigned count = sim.cycles - sim.history[i].start_cycle + 1;
+			int raws = 0;
+			for (unsigned j = 0; j < count && j < 500; ++j)
+			{
+				if (cycleCellLabel(sim.history[i], static_cast<int>(j)) == "Raw")
+					raws++;
+			}
+			check(raws <= 2, "una instrucción no debe mostrar más de 2 RAW");
+		}
+		std::filesystem::remove(path);
+	}
+}
+
+void testCycleCellLabels()
+{
+	record history{};
+	auto cell = [&history](int index, int stage, int cause = 0, int substage = 0) {
+		history.status[index].stage = static_cast<BYTE>(stage);
+		history.status[index].substage = static_cast<BYTE>(substage);
+		history.status[index].cause = static_cast<BYTE>(cause);
+	};
+
+	// Sin atascos: una etiqueta por etapa.
+	cell(0, IFETCH); cell(1, IDECODE); cell(2, INTEX);
+	cell(3, MEMORY); cell(4, WRITEB);
+	check(cycleCellLabel(history, 0) == "IF", "etiqueta IF");
+	check(cycleCellLabel(history, 1) == "ID", "etiqueta ID");
+	check(cycleCellLabel(history, 2) == "EX", "etiqueta EX");
+	check(cycleCellLabel(history, 3) == "Mem", "etiqueta Mem");
+	check(cycleCellLabel(history, 4) == "WB", "etiqueta WB");
+
+	// Atasco en ID: los RAW van antes y la etiqueta ID al final.
+	record idStall{};
+	history = idStall;
+	cell(0, IFETCH); cell(1, IDECODE); cell(2, IDECODE, RAW);
+	cell(3, IDECODE, RAW); cell(4, INTEX); cell(5, MEMORY); cell(6, WRITEB);
+	check(cycleCellLabel(history, 0) == "IF", "ID: IF");
+	check(cycleCellLabel(history, 1) == "ID", "ID: etiqueta al inicio");
+	check(cycleCellLabel(history, 2) == "Raw", "ID: primer RAW");
+	check(cycleCellLabel(history, 3) == "Raw", "ID: segundo RAW");
+	check(cycleCellLabel(history, 4) == "EX", "ID: EX");
+
+	// Atasco en EX: mismo criterio.
+	record exStall{};
+	history = exStall;
+	cell(0, IFETCH); cell(1, IDECODE); cell(2, INTEX);
+	cell(3, INTEX, RAW); cell(4, MEMORY); cell(5, WRITEB);
+	check(cycleCellLabel(history, 2) == "EX", "EX: etiqueta al inicio");
+	check(cycleCellLabel(history, 3) == "Raw", "EX: RAW después");
+
+	// Atasco en MEM: mismo criterio.
+	record memStall{};
+	history = memStall;
+	cell(0, IDECODE); cell(1, MEMORY); cell(2, MEMORY, RAW);
+	cell(3, WRITEB);
+	check(cycleCellLabel(history, 1) == "Mem", "MEM: etiqueta al inicio");
+	check(cycleCellLabel(history, 2) == "Raw", "MEM: RAW después");
+
+	// IF esperando a ID no es un atasco visible: no debe mostrar Stl.
+	record ifWait{};
+	history = ifWait;
+	cell(0, IFETCH); cell(1, IFETCH, STALLED); cell(2, IFETCH, STALLED);
+	cell(3, IDECODE);
+	check(cycleCellLabel(history, 0) == "IF", "IF: etiqueta de etapa");
+	check(cycleCellLabel(history, 1).empty(), "IF: espera sin Stl");
+	check(cycleCellLabel(history, 2).empty(), "IF: espera sin Stl");
+
+	// Subetapas FP: se conserva M0/M1 y el RAW queda antes de M0.
+	record fpStall{};
+	history = fpStall;
+	cell(0, MULEX, 0, 0); cell(1, MULEX, RAW, 0);
+	cell(2, MULEX, 0, 1); cell(3, MEMORY);
+	check(cycleCellLabel(history, 0) == "M0", "MUL: M0 al inicio");
+	check(cycleCellLabel(history, 1) == "Raw", "MUL: RAW después de M0");
+	check(cycleCellLabel(history, 2) == "M1", "MUL: siguiente subetapa");
+
+	// Dos RAW reales más un stall de branch no deben mostrar tres RAW.
+	record mixedStall{};
+	history = mixedStall;
+	cell(0, IFETCH); cell(1, IDECODE); cell(2, IDECODE, RAW);
+	cell(3, IDECODE, RAW); cell(4, IDECODE, BRANCH_TAKEN_STALL);
+	cell(5, INTEX);
+	check(cycleCellLabel(history, 1) == "ID", "mixto: ID al inicio del tramo");
+	check(cycleCellLabel(history, 2) == "Raw", "mixto: primer RAW real");
+	check(cycleCellLabel(history, 3) == "Raw", "mixto: segundo RAW real");
+	check(cycleCellLabel(history, 4).empty(), "mixto: sin tercer RAW");
+
+	// Un atasco estructural real sí se muestra como Str.
+	record structuralStall{};
+	history = structuralStall;
+	cell(0, INTEX); cell(1, INTEX, STRUCTURAL); cell(2, MEMORY);
+	check(cycleCellLabel(history, 0) == "EX", "EX: etiqueta al inicio");
+	check(cycleCellLabel(history, 1) == "Str", "EX: Str después");
+}
+
 void testErrors()
 {
 	Simulator sim;
@@ -447,6 +707,11 @@ int main()
 	testPipelineOptions();
 	testExamples();
 	testStructuralStallAccounting();
+	testStallLocations();
+	testIdWbOverlap();
+	testMaxTwoRawLabelsPerInstruction();
+	testFpStructuralStall();
+	testCycleCellLabels();
 	testGraphics();
 	testKeyboardInput();
 	testErrors();

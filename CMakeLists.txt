@@ -19,6 +19,8 @@ add_library(qtmips64_core STATIC
     src/core/utils.h
     src/core/utils.cpp
     src/core/pipeline.cpp
+    src/core/history.h
+    src/core/history.cpp
     src/core/simulator.h
     src/core/simulator.cpp
 )
@@ -80,6 +82,12 @@ target_link_libraries(qtmips64_tests PRIVATE qtmips64_core)
 target_compile_definitions(qtmips64_tests PRIVATE
     QTMIPS64_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME qtmips64_core COMMAND qtmips64_tests)
+
+add_executable(qtmips64_reference_tests tests/test_reference.cpp)
+target_link_libraries(qtmips64_reference_tests PRIVATE qtmips64_core)
+target_compile_definitions(qtmips64_reference_tests PRIVATE
+    QTMIPS64_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
+add_test(NAME qtmips64_reference COMMAND qtmips64_reference_tests)
 
 install(TARGETS qtmips64
     BUNDLE DESTINATION .

@@ -2,6 +2,7 @@
 #include "views.h"
 
 #include "dialogs.h"
+#include "history.h"
 #include "simulator.h"
 #include "ui_utils.h"
 
@@ -775,16 +776,12 @@ protected:
 		{
 			const unsigned myStart = sim_->history[i].start_cycle;
 			if (sim_->cycles < myStart) continue;
-			int lastStage = 0;
-			int lastSubstage = 0;
 			unsigned jmax = sim_->cycles - myStart;
 			if (jmax > 499) jmax = 499;
 
 			for (unsigned j = 0; j <= jmax; ++j)
 			{
 				const int stage = sim_->history[i].status[j].stage;
-				const int substage = sim_->history[i].status[j].substage;
-				const int cause = sim_->history[i].status[j].cause;
 				const unsigned k = j + myStart - veryStart;
 				if (k * ColumnWidth > static_cast<unsigned>(event->rect().right()) + ColumnWidth)
 					continue;
@@ -792,53 +789,22 @@ protected:
 				QRect box(static_cast<int>(k) * ColumnWidth, i * RowHeight,
 				          ColumnWidth, 12);
 				QColor color;
-				QString stageLabel;
 
 				switch (stage)
 				{
-				case IFETCH:
-					color = mipsColor(MIPS_YELLOW);
-					if (stage != lastStage) stageLabel = "IF";
-					break;
-				case IDECODE:
-					color = mipsColor(MIPS_CYAN);
-					if (stage != lastStage) stageLabel = "ID";
-					break;
-				case INTEX:
-					color = mipsColor(MIPS_RED);
-					if (stage != lastStage) stageLabel = "EX";
-					break;
-				case MULEX:
-					color = mipsColor(MIPS_DCYAN);
-					if (stage != lastStage || substage != lastSubstage)
-						stageLabel = QString("M%1").arg(substage);
-					break;
-				case ADDEX:
-					color = mipsColor(MIPS_DGREEN);
-					if (stage != lastStage || substage != lastSubstage)
-						stageLabel = QString("A%1").arg(substage);
-					break;
-				case DIVEX:
-					color = mipsColor(MIPS_DYELLOW);
-					if (stage != lastStage) stageLabel = "DIV";
-					break;
-				case MEMORY:
-					color = mipsColor(MIPS_GREEN);
-					if (stage != lastStage) stageLabel = "Mem";
-					break;
-				case WRITEB:
-					color = mipsColor(MIPS_MAGENTA);
-					stageLabel = "WB";
-					break;
-				default:
-					break;
+				case IFETCH: color = mipsColor(MIPS_YELLOW); break;
+				case IDECODE: color = mipsColor(MIPS_CYAN); break;
+				case INTEX: color = mipsColor(MIPS_RED); break;
+				case MULEX: color = mipsColor(MIPS_DCYAN); break;
+				case ADDEX: color = mipsColor(MIPS_DGREEN); break;
+				case DIVEX: color = mipsColor(MIPS_DYELLOW); break;
+				case MEMORY: color = mipsColor(MIPS_GREEN); break;
+				case WRITEB: color = mipsColor(MIPS_MAGENTA); break;
+				default: break;
 				}
 
-				QString causeLabel;
-				if (cause == RAW) causeLabel = "Raw";
-				else if (cause == WAW) causeLabel = "Waw";
-				else if (cause == WAR) causeLabel = "War";
-				else if (cause == STRUCTURAL) causeLabel = "Str";
+				const QString label = fromUtf8(
+					cycleCellLabel(sim_->history[i], static_cast<int>(j)));
 
 				if (stage != 0)
 				{
@@ -847,17 +813,12 @@ protected:
 					p.drawRect(QRectF(box));
 				}
 
-				// El atasco tiene prioridad sobre la etapa: en una celda de
-				// 32 px no entran ambos textos sin superponerse.
-				const QString label = causeLabel.isEmpty() ? stageLabel : causeLabel;
 				if (!label.isEmpty())
 				{
 					const QRect textRect = box.adjusted(3, 0, -1, 0);
 					p.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, label);
 				}
 
-				lastStage = stage;
-				lastSubstage = substage;
 			}
 		}
 	}

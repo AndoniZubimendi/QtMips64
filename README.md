@@ -87,13 +87,16 @@ También se puede abrir un programa directamente:
 
 En `examples/` hay programas listos para probar:
 
-- `hola.s`: salida de texto por la terminal MMIO;
-- `suma.s`: bucle y salida de un entero;
-- `eco.s`: entrada de un entero por teclado y eco.
+- `hola.s`, `suma.s`, `eco.s`: ejemplos mínimos de terminal, bucles y entrada;
+- `factorial.s`, `gcd.s`, `hailstone.s`, `ordenar.s`: algoritmos clásicos;
+- `war.s`, `stall.s`, `ilp.s`, `daxpy.s`: ejemplos de hazards, ILP y FP;
+- `terminal.s`: E/S interactiva completa.
 
 ```sh
 ./build/qtmips64 examples/hola.s
 ```
+
+La descripción completa está en [`examples/README.md`](examples/README.md).
 
 ## Pruebas
 
@@ -106,6 +109,11 @@ ctest --test-dir build -C Release --output-on-failure
 El ejecutable de pruebas no depende de Qt. Verifica el ensamblador, la
 simulación, la memoria, la terminal, los gráficos, la entrada por teclado, los
 resets y los cambios de arquitectura.
+
+Además, `qtmips64_reference_tests` ejecuta varios programas en distintas
+configuraciones de forwarding, delay slot y BTB contra valores de referencia
+generados con el `pipeline.cpp` oficial de WinMIPS64. Los detalles y las
+diferencias esperadas están en [`tests/README.md`](tests/README.md).
 
 ## Estructura
 

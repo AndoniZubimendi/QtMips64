@@ -1524,12 +1524,37 @@ void Simulator::toggleBreakpoint(WORD32 address)
 	}
 }
 
+static bool isDataHazard(int status)
+{
+	return status == RAW || status == WAW || status == WAR;
+}
+
+// Un STALLED en ID suele ser backpressure de un atasco de datos en una etapa
+// posterior.  Para el gráfico de ciclos conviene conservar el RAW/WAW/WAR real
+// en lugar del STALLED genérico.
+static int idHistoryCause(const RESULT* result)
+{
+	if (result->ID != STALLED) return result->ID;
+
+	if (isDataHazard(result->EX)) return result->EX;
+	if (isDataHazard(result->MEM)) return result->MEM;
+	if (isDataHazard(result->DIVIDER)) return result->DIVIDER;
+
+	for (int i = 0; i < 10; ++i)
+	{
+		if (isDataHazard(result->ADDER[i])) return result->ADDER[i];
+		if (isDataHazard(result->MULTIPLIER[i])) return result->MULTIPLIER[i];
+	}
+	return STALLED;
+}
+
 void Simulator::update_history(pipeline* pipearg, processor* cpuarg, RESULT* result)
 {
 	int substage, stage;
 	unsigned int i, cc;
 	WORD32 previous;
 	BOOL passed;
+	const int idCause = idHistoryCause(result);
 
 	if (result->MEM != RAW)
 	{
@@ -1606,7 +1631,7 @@ void Simulator::update_history(pipeline* pipearg, processor* cpuarg, RESULT* res
 			if (!passed)
 			{
 				history[i].status[cc].stage = IDECODE;
-				history[i].status[cc].cause = static_cast<BYTE>(result->ID);
+				history[i].status[cc].cause = static_cast<BYTE>(idCause);
 			}
 			break;
 		case INTEX:
