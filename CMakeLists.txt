@@ -23,6 +23,10 @@ add_library(qtmips64_core STATIC
     src/core/history.cpp
     src/core/simulator.h
     src/core/simulator.cpp
+    src/core/simulator_loader.cpp
+    src/core/simulator_assembler.cpp
+    src/core/simulator_io.cpp
+    src/core/simulator_history.cpp
 )
 
 target_include_directories(qtmips64_core
