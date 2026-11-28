@@ -11,6 +11,7 @@
 
 #include "assembler.h"
 #include "memory.h"
+#include "terminal.h"
 #include "types.h"
 #include "utils.h"
 
@@ -124,8 +125,8 @@ private:
 	// Owned storage.  processor keeps non-owning spans into Memory.
 	Memory memory_;
 	Assembler assembler_;
+	Terminal terminal_;
 
-	std::string inputLine_;
 	std::string errorText_;
 
 	void allocateMemory();
@@ -139,7 +140,6 @@ private:
 	int one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show);
 	void check_stalls(int status, const char* str, int rawreg, std::string& txt);
 	void update_history(pipeline* pipearg, processor* cpuarg, RESULT* result);
-	int update_io(processor* cpuarg);
 
 	void setParseError(int line, const std::string& detail = std::string());
 	void setDataLine(unsigned index, const char* line);

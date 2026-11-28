@@ -93,7 +93,7 @@ void Simulator::resetState()
 	cpu.drawit = FALSE;
 	cpu.keyboard = 0;
 	cpu.fp_cc = FALSE;
-	inputLine_.clear();
+	terminal_.resetInput();
 	statusText = "Listo";
 	errorText_.clear();
 }
@@ -139,7 +139,7 @@ void Simulator::setArchitecture(unsigned codeBits, unsigned dataBits,
 	cpu.keyboard = 0;
 	cpu.fp_cc = FALSE;
 	for (unsigned i = 0; i < 16; i++) cpu.mm[i] = 0;
-	inputLine_.clear();
+	terminal_.resetInput();
 	statusText = "Arquitectura actualizada";
 }
 
@@ -171,7 +171,7 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 	cycles++;
 	process_result(&result, show);
 	update_history(pipearg, cpuarg, &result);
-	if (update_io(cpuarg)) return WAITING_FOR_INPUT;
+	if (terminal_.update(*cpuarg)) return WAITING_FOR_INPUT;
 	if (status == HALTED)
 	{
 		cpuarg->status = HALTED;
