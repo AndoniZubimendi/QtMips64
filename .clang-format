@@ -1,0 +1,44 @@
+---
+# QtMips64 coding style.
+#
+# The existing code base predates this configuration and is not formatted
+# automatically yet.  Apply clang-format to files you touch or in a dedicated
+# mechanical commit, never mixed with behavioural changes.
+Language: Cpp
+BasedOnStyle: LLVM
+Standard: c++20
+
+IndentWidth: 4
+TabWidth: 4
+UseTab: ForIndentation
+ColumnLimit: 120
+MaxEmptyLinesToKeep: 1
+InsertNewlineAtEOF: true
+
+# Existing Allman style: opening brace on its own line.
+BreakBeforeBraces: Allman
+AccessModifierOffset: -4
+IndentCaseLabels: false
+NamespaceIndentation: None
+
+# Braces are mandatory for control statements, even one-line bodies.
+InsertBraces: true
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+AllowShortFunctionsOnASingleLine: None
+
+# Pointer/reference bind to the type: `Type* value`, `Type& value`.
+PointerAlignment: Left
+ReferenceAlignment: Left
+DerivePointerAlignment: false
+
+# Keep the existing include grouping/order and constructor initializer style.
+SortIncludes: Never
+IncludeBlocks: Preserve
+BreakConstructorInitializers: BeforeColon
+ConstructorInitializerIndentWidth: 4
+PackConstructorInitializers: Never
+
+# Do not reflow comments: they are often manual explanations.
+ReflowComments: false
