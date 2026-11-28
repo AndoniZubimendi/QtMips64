@@ -117,14 +117,14 @@ void MainWindow::loadSettings()
 	                     static_cast<unsigned>(mulLatency),
 	                     static_cast<unsigned>(divLatency));
 
-	sim_.forwarding = settings.value("options/forwarding", true).toBool();
-	sim_.delay_slot = settings.value("options/delaySlot", false).toBool();
-	sim_.branch_target_buffer = settings.value("options/btb", false).toBool();
-	if (sim_.delay_slot && sim_.branch_target_buffer)
-		sim_.branch_target_buffer = false;
-	sim_.registers_as_numbers = settings.value("options/registerNumbers", false).toBool();
-	sim_.multi = qBound(2, settings.value("options/multi", 5).toInt(), 100000000);
-	sim_.statusText = "Listo";
+	sim_.setForwarding(settings.value("options/forwarding", true).toBool());
+	sim_.setDelaySlot(settings.value("options/delaySlot", false).toBool());
+	sim_.setBranchTargetBuffer(settings.value("options/btb", false).toBool());
+	if (sim_.delaySlot() && sim_.branchTargetBuffer())
+		sim_.setBranchTargetBuffer(false);
+	sim_.setRegistersAsNumbers(settings.value("options/registerNumbers", false).toBool());
+	sim_.setMultiSteps(qBound(2, settings.value("options/multi", 5).toInt(), 100000000));
+	sim_.setStatusText("Listo");
 
 	lastDir_ = settings.value("files/lastDir").toString();
 	if (lastDir_.isEmpty())
@@ -185,22 +185,22 @@ void MainWindow::createActions()
 
 	forwardingAction_ = makeAction("Activar &Forwarding");
 	forwardingAction_->setCheckable(true);
-	forwardingAction_->setChecked(sim_.forwarding);
+	forwardingAction_->setChecked(sim_.forwarding());
 	connect(forwardingAction_, &QAction::toggled, this, &MainWindow::toggleForwarding);
 
 	btbAction_ = makeAction("Activar &Branch Target Buffer");
 	btbAction_->setCheckable(true);
-	btbAction_->setChecked(sim_.branch_target_buffer);
+	btbAction_->setChecked(sim_.branchTargetBuffer());
 	connect(btbAction_, &QAction::toggled, this, &MainWindow::toggleBranchTargetBuffer);
 
 	delaySlotAction_ = makeAction("Activar &Delay Slot");
 	delaySlotAction_->setCheckable(true);
-	delaySlotAction_->setChecked(sim_.delay_slot);
+	delaySlotAction_->setChecked(sim_.delaySlot());
 	connect(delaySlotAction_, &QAction::toggled, this, &MainWindow::toggleDelaySlot);
 
 	registerNumbersAction_ = makeAction("Activar &Registros como números");
 	registerNumbersAction_->setCheckable(true);
-	registerNumbersAction_->setChecked(sim_.registers_as_numbers);
+	registerNumbersAction_->setChecked(sim_.registersAsNumbers());
 	connect(registerNumbersAction_, &QAction::toggled, this, &MainWindow::toggleRegisterNumbers);
 
 	aboutAction_ = makeAction("&Acerca de QtMips64...");
@@ -412,9 +412,9 @@ void MainWindow::loadFileInternal(const QString& path)
 void MainWindow::reloadFile()
 {
 	if (running_) return;
-	if (sim_.lastFile.empty())
+	if (sim_.lastFile().empty())
 	{
-		sim_.statusText = "No hay archivo para recargar";
+		sim_.setStatusText("No hay archivo para recargar");
 		refreshStatus();
 		return;
 	}
@@ -445,11 +445,11 @@ void MainWindow::configureArchitecture()
 	if (running_) return;
 
 	ArchitectureDialog dialog(this,
-		bits(static_cast<int>(sim_.CODESIZE)),
-		bits(static_cast<int>(sim_.DATASIZE)),
-		static_cast<int>(sim_.ADD_LATENCY),
-		static_cast<int>(sim_.MUL_LATENCY),
-		static_cast<int>(sim_.DIV_LATENCY));
+		bits(static_cast<int>(sim_.codeSize())),
+		bits(static_cast<int>(sim_.dataSize())),
+		static_cast<int>(sim_.addLatency()),
+		static_cast<int>(sim_.mulLatency()),
+		static_cast<int>(sim_.divLatency()));
 
 	if (dialog.exec() != QDialog::Accepted) return;
 
@@ -459,7 +459,7 @@ void MainWindow::configureArchitecture()
 	                     static_cast<unsigned>(dialog.mulLatency()),
 	                     static_cast<unsigned>(dialog.divLatency()));
 
-	if (!sim_.lastFile.empty())
+	if (!sim_.lastFile().empty())
 	{
 		std::string error;
 		if (sim_.reload(&error) != 0)
@@ -472,9 +472,9 @@ void MainWindow::configureArchitecture()
 	settings.setValue("arch/addLatency", dialog.addLatency());
 	settings.setValue("arch/mulLatency", dialog.mulLatency());
 	settings.setValue("arch/divLatency", dialog.divLatency());
-	settings.setValue("options/forwarding", sim_.forwarding);
-	settings.setValue("options/delaySlot", sim_.delay_slot);
-	settings.setValue("options/btb", sim_.branch_target_buffer);
+	settings.setValue("options/forwarding", sim_.forwarding());
+	settings.setValue("options/delaySlot", sim_.delaySlot());
+	settings.setValue("options/btb", sim_.branchTargetBuffer());
 	settings.sync();
 
 	refreshAll(true);
@@ -485,17 +485,17 @@ void MainWindow::configureMultiStep()
 	if (running_) return;
 	bool ok = false;
 	const int value = QInputDialog::getInt(this, "Multi-Ciclo", "Ciclos=",
-	                                        sim_.multi, 2, 100000000, 1, &ok);
+	                                        sim_.multiSteps(), 2, 100000000, 1, &ok);
 	if (!ok) return;
-	sim_.multi = value;
+	sim_.setMultiSteps(value);
 	QSettings settings;
-	settings.setValue("options/multi", sim_.multi);
+	settings.setValue("options/multi", sim_.multiSteps());
 }
 
 void MainWindow::stepOnce()
 {
 	if (running_ || sim_.halted()) return;
-	sim_.restart = false;
+	sim_.setRestart(false);
 	const int status = sim_.step(true);
 	if (status == WAITING_FOR_INPUT)
 	{
@@ -509,8 +509,8 @@ void MainWindow::stepOnce()
 void MainWindow::stepMulti()
 {
 	if (running_ || sim_.halted()) return;
-	sim_.restart = false;
-	const int status = sim_.stepMulti(sim_.multi, true);
+	sim_.setRestart(false);
+	const int status = sim_.stepMulti(sim_.multiSteps(), true);
 	if (status == WAITING_FOR_INPUT)
 	{
 		autoResume_ = false;
@@ -527,9 +527,9 @@ void MainWindow::startRun()
 	running_ = true;
 	stopRequested_ = false;
 	autoResume_ = true;
-	sim_.simulation_running = true;
-	sim_.restart = false;
-	sim_.statusText = "Ejecutando Simulación";
+	sim_.setSimulationRunning(true);
+	sim_.setRestart(false);
+	sim_.setStatusText("Ejecutando Simulación");
 	syncActions();
 	refreshStatus();
 	runTimer_->start(0);
@@ -547,8 +547,8 @@ void MainWindow::runTick()
 	{
 		status = sim_.step(false);
 		if (status != 0) break;
-		if (sim_.cpu.PC < sim_.CODESIZE &&
-		    (sim_.cpu.cstat[sim_.cpu.PC] & 1))
+		if (sim_.cpu().PC < sim_.codeSize() &&
+		    (sim_.cpu().cstat[sim_.cpu().PC] & 1))
 		{
 			breakpoint = true;
 			break;
@@ -559,7 +559,7 @@ void MainWindow::runTick()
 
 	if (status == WAITING_FOR_INPUT)
 	{
-		sim_.restart = true;
+		sim_.setRestart(true);
 		autoResume_ = true;
 		finishRun(QString("Simulación detenida luego de %1 ciclos - Esperando Entrada")
 			.arg(sim_.stats().cycles));
@@ -584,7 +584,7 @@ void MainWindow::runTick()
 	}
 	else
 	{
-		sim_.statusText = "Ejecutando Simulación";
+		sim_.setStatusText("Ejecutando Simulación");
 		refreshAll(true);
 	}
 }
@@ -601,9 +601,9 @@ void MainWindow::stopRun()
 void MainWindow::finishRun(const QString& message)
 {
 	running_ = false;
-	sim_.simulation_running = false;
+	sim_.setSimulationRunning(false);
 	runTimer_->stop();
-	sim_.statusText = message.toStdString();
+	sim_.setStatusText(message.toStdString());
 	refreshAll(true);
 }
 
@@ -617,40 +617,40 @@ void MainWindow::handleInputReady()
 
 void MainWindow::toggleForwarding(bool enabled)
 {
-	sim_.forwarding = enabled;
+	sim_.setForwarding(enabled);
 	sim_.reset();
 	QSettings settings;
-	settings.setValue("options/forwarding", sim_.forwarding);
+	settings.setValue("options/forwarding", sim_.forwarding());
 	refreshAll(true);
 }
 
 void MainWindow::toggleDelaySlot(bool enabled)
 {
-	sim_.delay_slot = enabled;
-	if (enabled) sim_.branch_target_buffer = false;
+	sim_.setDelaySlot(enabled);
+	if (enabled) sim_.setBranchTargetBuffer(false);
 	sim_.reset();
 	QSettings settings;
-	settings.setValue("options/delaySlot", sim_.delay_slot);
-	settings.setValue("options/btb", sim_.branch_target_buffer);
+	settings.setValue("options/delaySlot", sim_.delaySlot());
+	settings.setValue("options/btb", sim_.branchTargetBuffer());
 	refreshAll(true);
 }
 
 void MainWindow::toggleBranchTargetBuffer(bool enabled)
 {
-	sim_.branch_target_buffer = enabled;
-	if (enabled) sim_.delay_slot = false;
+	sim_.setBranchTargetBuffer(enabled);
+	if (enabled) sim_.setDelaySlot(false);
 	sim_.reset();
 	QSettings settings;
-	settings.setValue("options/btb", sim_.branch_target_buffer);
-	settings.setValue("options/delaySlot", sim_.delay_slot);
+	settings.setValue("options/btb", sim_.branchTargetBuffer());
+	settings.setValue("options/delaySlot", sim_.delaySlot());
 	refreshAll(true);
 }
 
 void MainWindow::toggleRegisterNumbers(bool enabled)
 {
-	sim_.registers_as_numbers = enabled;
+	sim_.setRegistersAsNumbers(enabled);
 	QSettings settings;
-	settings.setValue("options/registerNumbers", sim_.registers_as_numbers);
+	settings.setValue("options/registerNumbers", sim_.registersAsNumbers());
 	refreshAll(true);
 }
 
@@ -672,13 +672,13 @@ void MainWindow::refreshAll(bool followPc)
 
 void MainWindow::refreshStatus()
 {
-	if (!sim_.statusText.empty())
-		statusBar()->showMessage(fromUtf8(sim_.statusText));
+	if (!sim_.statusText().empty())
+		statusBar()->showMessage(fromUtf8(sim_.statusText()));
 	if (cycleLabel_)
 	{
 		cycleLabel_->setText(QString("Ciclos: %1   PC: 0x%2")
 			.arg(sim_.stats().cycles)
-			.arg(sim_.cpu.PC, 0, 16));
+			.arg(sim_.cpu().PC, 0, 16));
 	}
 }
 
@@ -700,32 +700,32 @@ void MainWindow::syncActions()
 
 	{
 		QSignalBlocker blocker(forwardingAction_);
-		forwardingAction_->setChecked(sim_.forwarding);
+		forwardingAction_->setChecked(sim_.forwarding());
 	}
 	{
 		QSignalBlocker blocker(delaySlotAction_);
-		delaySlotAction_->setChecked(sim_.delay_slot);
+		delaySlotAction_->setChecked(sim_.delaySlot());
 	}
 	{
 		QSignalBlocker blocker(btbAction_);
-		btbAction_->setChecked(sim_.branch_target_buffer);
+		btbAction_->setChecked(sim_.branchTargetBuffer());
 	}
 	{
 		QSignalBlocker blocker(registerNumbersAction_);
-		registerNumbersAction_->setChecked(sim_.registers_as_numbers);
+		registerNumbersAction_->setChecked(sim_.registersAsNumbers());
 	}
 
 	forwardingAction_->setEnabled(!running_);
-	delaySlotAction_->setEnabled(!running_ && !sim_.branch_target_buffer);
-	btbAction_->setEnabled(!running_ && !sim_.delay_slot);
+	delaySlotAction_->setEnabled(!running_ && !sim_.branchTargetBuffer());
+	btbAction_->setEnabled(!running_ && !sim_.delaySlot());
 	registerNumbersAction_->setEnabled(!running_);
 }
 
 void MainWindow::updateTitle()
 {
 	QString title = "QtMips64 - Simulador de Procesador MIPS64 (port de WinMIPS64)";
-	if (!sim_.lastFile.empty())
-		title += " - " + fromPath(sim_.lastFile);
+	if (!sim_.lastFile().empty())
+		title += " - " + fromPath(sim_.lastFile());
 	setWindowTitle(title);
 }
 
@@ -748,18 +748,18 @@ void MainWindow::showView(QWidget* view, QMdiSubWindow* window)
 void MainWindow::saveSettings()
 {
 	QSettings settings;
-	settings.setValue("arch/codeBits", bits(static_cast<int>(sim_.CODESIZE)));
-	settings.setValue("arch/dataBits", bits(static_cast<int>(sim_.DATASIZE)));
-	settings.setValue("arch/addLatency", static_cast<int>(sim_.ADD_LATENCY));
-	settings.setValue("arch/mulLatency", static_cast<int>(sim_.MUL_LATENCY));
-	settings.setValue("arch/divLatency", static_cast<int>(sim_.DIV_LATENCY));
-	settings.setValue("options/forwarding", sim_.forwarding);
-	settings.setValue("options/delaySlot", sim_.delay_slot);
-	settings.setValue("options/btb", sim_.branch_target_buffer);
-	settings.setValue("options/registerNumbers", sim_.registers_as_numbers);
-	settings.setValue("options/multi", sim_.multi);
+	settings.setValue("arch/codeBits", bits(static_cast<int>(sim_.codeSize())));
+	settings.setValue("arch/dataBits", bits(static_cast<int>(sim_.dataSize())));
+	settings.setValue("arch/addLatency", static_cast<int>(sim_.addLatency()));
+	settings.setValue("arch/mulLatency", static_cast<int>(sim_.mulLatency()));
+	settings.setValue("arch/divLatency", static_cast<int>(sim_.divLatency()));
+	settings.setValue("options/forwarding", sim_.forwarding());
+	settings.setValue("options/delaySlot", sim_.delaySlot());
+	settings.setValue("options/btb", sim_.branchTargetBuffer());
+	settings.setValue("options/registerNumbers", sim_.registersAsNumbers());
+	settings.setValue("options/multi", sim_.multiSteps());
 	settings.setValue("files/lastDir", lastDir_);
-	settings.setValue("startup/lastFile", fromPath(sim_.lastFile));
+	settings.setValue("startup/lastFile", fromPath(sim_.lastFile()));
 	settings.setValue("window/geometry", saveGeometry());
 	settings.setValue("window/state", saveState());
 	settings.sync();

@@ -61,13 +61,13 @@ val: .word 7
 
 	std::string error;
 	check(sim.loadFile(path, &error) == 0, "carga del programa aritmético: " + error);
-	check(pack(&sim.cpu.data[0]) == 7, "dato inicial .word");
+	check(pack(&sim.cpu().data[0]) == 7, "dato inicial .word");
 	runToHalt(sim);
 	check(sim.halted(), "el programa aritmético debe terminar");
-	check(sim.cpu.rreg[1].val == 7, "r1 debe valer 7");
-	check(sim.cpu.rreg[2].val == 5, "r2 debe valer 5");
-	check(sim.cpu.rreg[3].val == 12, "r3 debe valer 12");
-	check(pack(&sim.cpu.data[0]) == 12, "sd debe escribir 12 en memoria");
+	check(sim.cpu().rreg[1].val == 7, "r1 debe valer 7");
+	check(sim.cpu().rreg[2].val == 5, "r2 debe valer 5");
+	check(sim.cpu().rreg[3].val == 12, "r3 debe valer 12");
+	check(pack(&sim.cpu().data[0]) == 12, "sd debe escribir 12 en memoria");
 	check(sim.stats().cycles > 0 && sim.stats().instructions > 0, "deben contarse ciclos e instrucciones");
 	std::filesystem::remove(path);
 }
@@ -94,8 +94,8 @@ done:
 	check(sim.loadFile(path, &error) == 0, "carga del programa de bucle: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa de bucle debe terminar");
-	check(sim.cpu.rreg[1].val == 0, "el contador debe quedar en cero");
-	check(sim.cpu.rreg[2].val == 15, "la suma 5+4+3+2+1 debe ser 15");
+	check(sim.cpu().rreg[1].val == 0, "el contador debe quedar en cero");
+	check(sim.cpu().rreg[2].val == 15, "la suma 5+4+3+2+1 debe ser 15");
 	std::filesystem::remove(path);
 }
 
@@ -136,16 +136,16 @@ bytes: .byte 1, 2, 255
 
 	std::string error;
 	check(sim.loadFile(path, &error) == 0, "carga de directivas de datos: " + error);
-	check(sim.cpu.data[0] == 'A' && sim.cpu.data[1] == 'B' &&
-	      sim.cpu.data[2] == 'C' && sim.cpu.data[3] == 0,
+	check(sim.cpu().data[0] == 'A' && sim.cpu().data[1] == 'B' &&
+	      sim.cpu().data[2] == 'C' && sim.cpu().data[3] == 0,
 	      ".asciiz debe escribir la cadena y el terminador");
-	check(pack32(&sim.cpu.data[8]) == 0x1234, ".word debe escribir 0x1234");
+	check(pack32(&sim.cpu().data[8]) == 0x1234, ".word debe escribir 0x1234");
 	DOUBLE64 number;
-	number.u = pack(&sim.cpu.data[16]);
+	number.u = pack(&sim.cpu().data[16]);
 	check(number.d == 2.5, ".double debe escribir 2.5");
-	check(sim.cpu.data[24] == 1 && sim.cpu.data[25] == 2 &&
-	      sim.cpu.data[26] == 255, ".byte debe escribir sus valores");
-	check(sim.cpu.dstat[0] == WRITTEN, "la memoria de datos debe marcarse como escrita");
+	check(sim.cpu().data[24] == 1 && sim.cpu().data[25] == 2 &&
+	      sim.cpu().data[26] == 255, ".byte debe escribir sus valores");
+	check(sim.cpu().dstat[0] == WRITTEN, "la memoria de datos debe marcarse como escrita");
 	std::filesystem::remove(path);
 }
 
@@ -169,7 +169,7 @@ b: .double 2.25
 	runToHalt(sim);
 	check(sim.halted(), "el programa de punto flotante debe terminar");
 	DOUBLE64 result;
-	result.u = pack(&sim.cpu.data[0]);
+	result.u = pack(&sim.cpu().data[0]);
 	check(result.d == 3.75, "1.5 + 2.25 debe dar 3.75");
 	std::filesystem::remove(path);
 }
@@ -186,7 +186,7 @@ void testCrlfAndBom()
 	check(sim.loadFile(path, &error) == 0, "archivo CRLF con BOM: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa CRLF debe terminar");
-	check(sim.cpu.rreg[1].val == 5, "el programa CRLF debe calcular 5");
+	check(sim.cpu().rreg[1].val == 5, "el programa CRLF debe calcular 5");
 	std::filesystem::remove(path);
 }
 
@@ -194,11 +194,11 @@ void testArchitectureAndReset()
 {
 	Simulator sim;
 	sim.setArchitecture(9, 8, 3, 5, 12);
-	check(sim.CODESIZE == 512, "CODESIZE debe ser 2^9");
-	check(sim.DATASIZE == 256, "DATASIZE debe ser 2^8");
-	check(sim.ADD_LATENCY == 3 && sim.MUL_LATENCY == 5 &&
-	      sim.DIV_LATENCY == 12, "las latencias deben actualizarse");
-	check(sim.forwarding && !sim.delay_slot && !sim.branch_target_buffer,
+	check(sim.codeSize() == 512, "CODESIZE debe ser 2^9");
+	check(sim.dataSize() == 256, "DATASIZE debe ser 2^8");
+	check(sim.addLatency() == 3 && sim.mulLatency() == 5 &&
+	      sim.divLatency() == 12, "las latencias deben actualizarse");
+	check(sim.forwarding() && !sim.delaySlot() && !sim.branchTargetBuffer(),
 	      "la arquitectura debe volver a los valores por defecto");
 
 	const auto path = writeProgram("reset", R"(
@@ -211,19 +211,51 @@ val: .word 7
 )");
 	std::string error;
 	check(sim.loadFile(path, &error) == 0, "carga del programa de reset: " + error);
-	check(pack(&sim.cpu.data[0]) == 7, "el dato debe cargarse antes del reset");
-	const BYTE firstCode = sim.cpu.code[0];
+	check(pack(&sim.cpu().data[0]) == 7, "el dato debe cargarse antes del reset");
+	const BYTE firstCode = sim.cpu().code[0];
 	sim.fullReset();
-	check(pack(&sim.cpu.data[0]) == 0, "fullReset debe borrar la memoria de datos");
-	check(sim.cpu.code[0] == firstCode, "fullReset debe conservar el código");
+	check(pack(&sim.cpu().data[0]) == 0, "fullReset debe borrar la memoria de datos");
+	check(sim.cpu().code[0] == firstCode, "fullReset debe conservar el código");
 
 	sim.toggleBreakpoint(4);
-	check((sim.cpu.cstat[4] & 1) != 0, "toggleBreakpoint debe activar el breakpoint");
+	check((sim.cpu().cstat[4] & 1) != 0, "toggleBreakpoint debe activar el breakpoint");
 	sim.reset();
-	check((sim.cpu.cstat[4] & 1) == 0, "reset debe borrar los breakpoints");
+	check((sim.cpu().cstat[4] & 1) == 0, "reset debe borrar los breakpoints");
 	std::filesystem::remove(path);
 }
 
+
+void testSimulatorAccessors()
+{
+	Simulator sim;
+	check(sim.codeSize() == 0x400 && sim.dataSize() == 0x400,
+	      "los accessors deben exponer la arquitectura por defecto");
+	check(sim.addLatency() == 4 && sim.mulLatency() == 7 &&
+	      sim.divLatency() == 24,
+	      "los accessors deben exponer las latencias por defecto");
+	check(sim.forwarding() && !sim.delaySlot() && !sim.branchTargetBuffer() &&
+	      !sim.registersAsNumbers(),
+	      "los accessors deben exponer la configuración por defecto");
+
+	sim.setForwarding(false);
+	sim.setDelaySlot(true);
+	sim.setBranchTargetBuffer(true);
+	sim.setRegistersAsNumbers(true);
+	check(!sim.forwarding() && sim.delaySlot() && sim.branchTargetBuffer() &&
+	      sim.registersAsNumbers(),
+	      "los setters deben actualizar la configuración");
+
+	sim.setMultiSteps(42);
+	sim.setRestart(true);
+	sim.setSimulationRunning(true);
+	sim.setStatusText("Listo");
+	check(sim.multiSteps() == 42 && sim.restart() &&
+	      sim.simulationRunning() && sim.statusText() == "Listo",
+	      "los accessors deben exponer el estado de ejecución");
+
+	check(sim.cpu().PC == 0 && sim.pipe().active && sim.lastFile().empty(),
+	      "cpu(), pipe() y lastFile() deben exponer el estado inicial");
+}
 
 void testPipelineOptions()
 {
@@ -249,12 +281,12 @@ done:
 		const auto path = writeProgram("opciones", source);
 		std::string error;
 		check(sim.loadFile(path, &error) == 0, "carga del programa de opciones: " + error);
-		sim.delay_slot = delaySlot;
-		sim.branch_target_buffer = btb;
-		sim.forwarding = forwardingEnabled;
+		sim.setDelaySlot(delaySlot);
+		sim.setBranchTargetBuffer(btb);
+		sim.setForwarding(forwardingEnabled);
 		runToHalt(sim, 200000);
 		check(sim.halted(), "el programa de opciones debe terminar");
-		check(sim.cpu.rreg[2].val == 6, "la suma 3+2+1 debe ser 6");
+		check(sim.cpu().rreg[2].val == 6, "la suma 3+2+1 debe ser 6");
 		std::filesystem::remove(path);
 	};
 
@@ -407,7 +439,7 @@ es_par:
 	      "carga del programa de atascos: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa de atascos debe terminar");
-	check(sim.cpu.rreg[10].val == 11,
+	check(sim.cpu().rreg[10].val == 11,
 	      "la suma de los impares 1+3+7 debe ser 11");
 	check(sim.stats().raw_stalls > 0, "debe haber atascos RAW reales");
 	check(sim.stats().structural_stalls == 0,
@@ -451,7 +483,7 @@ val: .word 7
 		const auto path = writeProgram("stall_id", source);
 		std::string error;
 		check(sim.loadFile(path, &error) == 0, "carga de stall en ID: " + error);
-		sim.forwarding = false;
+		sim.setForwarding(false);
 		runToHalt(sim);
 		check(sim.halted(), "el programa de stall en ID debe terminar");
 		check(historyHasStageCause(sim, 4, IDECODE, RAW),
@@ -469,7 +501,7 @@ val: .word 7
 		const auto path = writeProgram("stall_ex", source);
 		std::string error;
 		check(sim.loadFile(path, &error) == 0, "carga de stall en EX: " + error);
-		sim.forwarding = true;
+		sim.setForwarding(true);
 		runToHalt(sim);
 		check(sim.halted(), "el programa de stall en EX debe terminar");
 		check(historyHasStageCause(sim, 4, INTEX, RAW),
@@ -503,7 +535,7 @@ val: .double 1.5
 	std::string error;
 	check(sim.loadFile(path, &error) == 0,
 	      "carga del programa con atasco estructural FP: " + error);
-	sim.forwarding = true;
+	sim.setForwarding(true);
 	runToHalt(sim);
 	check(sim.halted(), "el programa FP debe terminar");
 	check(sim.stats().structural_stalls > 0,
@@ -535,12 +567,12 @@ val: .word 7
 		std::string error;
 		check(sim.loadFile(path, &error) == 0,
 		      "carga del programa ID/WB: " + error);
-		sim.forwarding = forwarding != 0;
+		sim.setForwarding(forwarding != 0);
 		runToHalt(sim);
 		check(sim.halted(), "el programa ID/WB debe terminar");
 		check(sim.stats().raw_stalls == 0,
 		      "ID debe leer el valor escrito por WB sin RAW");
-		check(sim.cpu.rreg[2].val == 14,
+		check(sim.cpu().rreg[2].val == 14,
 		      "el valor leído por ID después de WB debe ser 14");
 	}
 	std::filesystem::remove(path);
@@ -575,7 +607,7 @@ es_par:
 		std::string error;
 		check(sim.loadFile(path, &error) == 0,
 		      "carga del programa de RAW máximo: " + error);
-		sim.forwarding = forwarding != 0;
+		sim.setForwarding(forwarding != 0);
 		runToHalt(sim);
 
 		for (unsigned i = 0; i < sim.history().entries(); ++i)
@@ -715,9 +747,9 @@ val: .byte 0, 0, 0, 0, 0, 0, 0, 0
 	check(sim.loadFile(path, &error) == 0, "carga mem_model: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "mem_model debe terminar");
-	check(sim.cpu.rreg[2].val == 0x34, "lb debe leer el byte escrito");
-	check(sim.cpu.rreg[3].val == 0x34, "ld debe leer el doubleword escrito");
-	check(sim.cpu.data.size() == sim.cpu.datasize, "data span debe cubrir toda la memoria de datos");
+	check(sim.cpu().rreg[2].val == 0x34, "lb debe leer el byte escrito");
+	check(sim.cpu().rreg[3].val == 0x34, "ld debe leer el doubleword escrito");
+	check(sim.cpu().data.size() == sim.cpu().datasize, "data span debe cubrir toda la memoria de datos");
 	check(sim.terminal().screen().size() == static_cast<std::size_t>(GBYTES), "screen span debe cubrir la terminal gráfica");
 	std::filesystem::remove(path);
 }
@@ -733,6 +765,7 @@ int main()
 	testFloatingPoint();
 	testCrlfAndBom();
 	testArchitectureAndReset();
+	testSimulatorAccessors();
 	testPipelineOptions();
 	testExamples();
 	testStructuralStallAccounting();

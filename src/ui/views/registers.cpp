@@ -71,17 +71,17 @@ protected:
 				continue;
 
 			char name[32];
-			registerName(i, name, sim_->registers_as_numbers);
+			registerName(i, name, sim_->registersAsNumbers());
 			QString displayName = QString::fromLatin1(name).trimmed();
 
-			p.setPen(sourceColor(sim_->cpu.rreg[i].source, false));
+			p.setPen(sourceColor(sim_->cpu().rreg[i].source, false));
 			p.drawText(IntNameX, y + baseline, displayName);
 			p.drawText(IntValueX, y + baseline,
-			           word64ToHex(sim_->cpu.rreg[i].val));
+			           word64ToHex(sim_->cpu().rreg[i].val));
 
 			DOUBLE64 number;
-			number.s = static_cast<SIGNED64>(sim_->cpu.rreg[i + 32].val);
-			p.setPen(sourceColor(sim_->cpu.rreg[i + 32].source, true));
+			number.s = static_cast<SIGNED64>(sim_->cpu().rreg[i + 32].val);
+			p.setPen(sourceColor(sim_->cpu().rreg[i + 32].source, true));
 			p.drawText(FpNameX, y + baseline, QString("F%1=").arg(i));
 			p.drawText(FpValueX, y + baseline, doubleToText(number.d));
 		}
@@ -96,30 +96,30 @@ protected:
 		const bool fp = event->position().toPoint().x() >= FpColumnX;
 		const int index = fp ? row + 32 : row;
 
-		if (sim_->cpu.rreg[index].source != FROM_REGISTER) return;
+		if (sim_->cpu().rreg[index].source != FROM_REGISTER) return;
 		if (!fp && row == 0) return;
 
 		if (fp)
 		{
 			DOUBLE64 number;
-			number.s = static_cast<SIGNED64>(sim_->cpu.rreg[index].val);
+			number.s = static_cast<SIGNED64>(sim_->cpu().rreg[index].val);
 			DoubleValueDialog dialog(this, "Registro de Punto Flotante",
 			                         QString("F%1=").arg(row),
 			                         doubleToText(number.d));
 			if (dialog.exec() != QDialog::Accepted) return;
 			number.d = atof(dialog.value().toLatin1().constData());
-			sim_->cpu.rreg[index].val = number.u;
-			sim_->cpu.wreg[index].val = number.u;
+			sim_->cpu().rreg[index].val = number.u;
+			sim_->cpu().wreg[index].val = number.u;
 		}
 		else
 		{
 			IntegerValueDialog dialog(this, "Registro",
 			                          nameFor(row),
-			                          sim_->cpu.rreg[index].val);
+			                          sim_->cpu().rreg[index].val);
 			if (dialog.exec() != QDialog::Accepted) return;
 			const WORD64 value = static_cast<WORD64>(dialog.value());
-			sim_->cpu.rreg[index].val = value;
-			sim_->cpu.wreg[index].val = value;
+			sim_->cpu().rreg[index].val = value;
+			sim_->cpu().wreg[index].val = value;
 		}
 
 		view_->notifyChanged();
@@ -180,20 +180,20 @@ private:
 	{
 		const QString formal = QString("R%1").arg(reg);
 		const QString conventional = conventionNameFor(reg);
-		const QString primary = sim_->registers_as_numbers ? formal : conventional;
-		const QString secondary = sim_->registers_as_numbers ? conventional : formal;
-		const qint64 value = static_cast<qint64>(sim_->cpu.rreg[reg].val);
+		const QString primary = sim_->registersAsNumbers() ? formal : conventional;
+		const QString secondary = sim_->registersAsNumbers() ? conventional : formal;
+		const qint64 value = static_cast<qint64>(sim_->cpu().rreg[reg].val);
 
 		return QString("%1 (%2)\nDecimal: %3\nHex: 0x%4")
 			.arg(primary, secondary)
 			.arg(value)
-			.arg(word64ToHex(sim_->cpu.rreg[reg].val));
+			.arg(word64ToHex(sim_->cpu().rreg[reg].val));
 	}
 
 	QString nameFor(int reg) const
 	{
 		char buffer[32];
-		registerName(reg, buffer, sim_->registers_as_numbers);
+		registerName(reg, buffer, sim_->registersAsNumbers());
 		return QString::fromLatin1(buffer).trimmed();
 	}
 

@@ -47,7 +47,7 @@ public:
 
 	void refreshCanvas(bool followPc)
 	{
-		const int total = static_cast<int>(sim_->CODESIZE / 4);
+		const int total = static_cast<int>(sim_->codeSize() / 4);
 		const int lh = lineHeight();
 		const int width = qMax(1000, view_->viewport()->width() - 2);
 		const int height = qMax(1, total * lh);
@@ -56,7 +56,7 @@ public:
 
 		if (followPc)
 		{
-			const int pcLine = static_cast<int>(sim_->cpu.PC / 4);
+			const int pcLine = static_cast<int>(sim_->cpu().PC / 4);
 			const int top = pcLine * lh;
 			const int viewHeight = view_->viewport()->height();
 			const int current = view_->verticalScrollBar()->value();
@@ -78,7 +78,7 @@ protected:
 		QFontMetrics fm(font);
 		const int lh = lineHeight();
 		const int first = qMax(0, event->rect().top() / lh);
-		const int last = qMin(static_cast<int>(sim_->CODESIZE / 4) - 1,
+		const int last = qMin(static_cast<int>(sim_->codeSize() / 4) - 1,
 		                      event->rect().bottom() / lh + 1);
 
 		for (int line = first; line <= last; ++line)
@@ -86,38 +86,38 @@ protected:
 			WORD32 address = static_cast<WORD32>(line * 4);
 			QColor background = Qt::white;
 
-			if (address == sim_->cpu.PC) background = mipsColor(MIPS_YELLOW);
-			if (sim_->pipe.if_id.active && address == sim_->pipe.if_id.IR)
+			if (address == sim_->cpu().PC) background = mipsColor(MIPS_YELLOW);
+			if (sim_->pipe().if_id.active && address == sim_->pipe().if_id.IR)
 				background = mipsColor(MIPS_CYAN);
-			if (sim_->pipe.integer.active && address == sim_->pipe.integer.IR)
+			if (sim_->pipe().integer.active && address == sim_->pipe().integer.IR)
 				background = mipsColor(MIPS_RED);
-			if (sim_->pipe.ex_mem.active && address == sim_->pipe.ex_mem.IR)
+			if (sim_->pipe().ex_mem.active && address == sim_->pipe().ex_mem.IR)
 				background = mipsColor(MIPS_GREEN);
-			if (sim_->pipe.mem_wb.active && address == sim_->pipe.mem_wb.IR)
+			if (sim_->pipe().mem_wb.active && address == sim_->pipe().mem_wb.IR)
 				background = mipsColor(MIPS_MAGENTA);
-			for (int j = 0; j < static_cast<int>(sim_->ADD_LATENCY) && j < 10; ++j)
-				if (sim_->pipe.a[j].active && address == sim_->pipe.a[j].IR)
+			for (int j = 0; j < static_cast<int>(sim_->addLatency()) && j < 10; ++j)
+				if (sim_->pipe().a[j].active && address == sim_->pipe().a[j].IR)
 					background = mipsColor(MIPS_DGREEN);
-			for (int j = 0; j < static_cast<int>(sim_->MUL_LATENCY) && j < 10; ++j)
-				if (sim_->pipe.m[j].active && address == sim_->pipe.m[j].IR)
+			for (int j = 0; j < static_cast<int>(sim_->mulLatency()) && j < 10; ++j)
+				if (sim_->pipe().m[j].active && address == sim_->pipe().m[j].IR)
 					background = mipsColor(MIPS_DCYAN);
-			if (sim_->pipe.div.active && address == sim_->pipe.div.IR)
+			if (sim_->pipe().div.active && address == sim_->pipe().div.IR)
 				background = mipsColor(MIPS_DYELLOW);
 
 			const int top = line * lh;
 			p.fillRect(0, top, width(), lh, background);
 
 			QColor textColor = Qt::black;
-			if (sim_->cpu.cstat[address] & 1) textColor = mipsColor(MIPS_BLUE);
-			else if (sim_->cpu.cstat[address] & 4) textColor = mipsColor(MIPS_RED);
+			if (sim_->cpu().cstat[address] & 1) textColor = mipsColor(MIPS_BLUE);
+			else if (sim_->cpu().cstat[address] & 4) textColor = mipsColor(MIPS_RED);
 			p.setPen(textColor);
 
 			QString source = line < static_cast<int>(sim_->codelines().size())
 				? fromUtf8(sim_->codelines()[static_cast<size_t>(line)])
 				: QString();
-			QString marker = (sim_->cpu.cstat[address] & 2) ? QString(QChar(0x00AB)) : " ";
-			QString text = addressToHex(address, sim_->CODESIZE) + marker +
-				word32ToHex(pack32(&sim_->cpu.code[address])) + " " + source;
+			QString marker = (sim_->cpu().cstat[address] & 2) ? QString(QChar(0x00AB)) : " ";
+			QString text = addressToHex(address, sim_->codeSize()) + marker +
+				word32ToHex(pack32(&sim_->cpu().code[address])) + " " + source;
 			p.drawText(4, top + fm.ascent() + 1, text);
 		}
 	}
@@ -127,7 +127,7 @@ protected:
 		if (event->button() != Qt::LeftButton) return;
 		const int line = event->position().toPoint().y() / lineHeight();
 		WORD32 address = static_cast<WORD32>(line * 4);
-		if (address >= sim_->CODESIZE) return;
+		if (address >= sim_->codeSize()) return;
 		sim_->toggleBreakpoint(address);
 		view_->notifyChanged();
 		update();

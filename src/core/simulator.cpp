@@ -13,70 +13,69 @@
 namespace qtmips64 {
 
 Simulator::Simulator()
-	: assembler_(memory_, CODESIZE, DATASIZE),
+	: assembler_(memory_, codeSize_, dataSize_),
 	  terminal_(memory_),
-	  engine_(cpu, pipe, terminal_)
+	  engine_(cpu_, pipe_, terminal_)
 {
-	init_processor(&cpu, static_cast<int>(CODESIZE), static_cast<int>(DATASIZE));
-	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
-	              static_cast<int>(MUL_LATENCY), static_cast<int>(DIV_LATENCY));
+	init_processor(&cpu_, static_cast<int>(codeSize_), static_cast<int>(dataSize_));
+	init_pipeline(&pipe_, static_cast<int>(addLatency_),
+	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
 
 	allocateMemory();
 
-	cpu.status = RUNNING;
-	cpu.fp_cc = FALSE;
+	cpu_.status = RUNNING;
+	cpu_.fp_cc = FALSE;
 	terminal_.reset();
 
 	clear();
-	statusText = "Listo";
+	statusText_ = "Listo";
 }
 
 Simulator::~Simulator() = default;
 
 void Simulator::allocateMemory()
 {
-	memory_.resize(CODESIZE, DATASIZE);
-	assembler_.resize(CODESIZE, DATASIZE);
+	memory_.resize(codeSize_, dataSize_);
+	assembler_.resize(codeSize_, dataSize_);
 
-	cpu.codesize = CODESIZE;
-	cpu.datasize = DATASIZE;
+	cpu_.codesize = codeSize_;
+	cpu_.datasize = dataSize_;
 	bindProcessorPointers();
 }
 
 void Simulator::bindProcessorPointers()
 {
-	cpu.code = memory_.code();
-	cpu.cstat = memory_.codeStats();
-	cpu.data = memory_.data();
-	cpu.dstat = memory_.dataStats();
+	cpu_.code = memory_.code();
+	cpu_.cstat = memory_.codeStats();
+	cpu_.data = memory_.data();
+	cpu_.dstat = memory_.dataStats();
 }
 
 void Simulator::clear()
 {
 	stats_.reset();
-	cpu.PC = 0;
+	cpu_.PC = 0;
 	history_.reset();
-	multi = 5;
-	stall_type = stalls = amount = 0;
+	multiSteps_ = 5;
 }
 
 void Simulator::resetState()
 {
-	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
-	              static_cast<int>(MUL_LATENCY), static_cast<int>(DIV_LATENCY));
+	init_pipeline(&pipe_, static_cast<int>(addLatency_),
+	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
 
-	cpu.PC = 0;
+	cpu_.PC = 0;
 	for (unsigned i = 0; i < 64; i++)
 	{
-		cpu.rreg[i].val = cpu.wreg[i].val = 0;
-		cpu.rreg[i].source = cpu.wreg[i].source = FROM_REGISTER;
+		cpu_.rreg[i].val = cpu_.wreg[i].val = 0;
+		cpu_.rreg[i].source = cpu_.wreg[i].source = FROM_REGISTER;
 	}
 	memory_.resetCodeStats();
-	cpu.status = RUNNING;
+	cpu_.status = RUNNING;
 	clear();
 	terminal_.reset();
-	cpu.fp_cc = FALSE;
-	statusText = "Listo";
+	cpu_.fp_cc = FALSE;
+	statusText_ = "Listo";
 	errorText_.clear();
 }
 
@@ -97,40 +96,40 @@ void Simulator::setArchitecture(unsigned codeBits, unsigned dataBits,
                                  unsigned addLatency, unsigned mulLatency,
                                  unsigned divLatency)
 {
-	CODESIZE = 1u << std::clamp(codeBits, 8u, 13u);
-	DATASIZE = 1u << std::clamp(dataBits, 4u, 11u);
-	ADD_LATENCY = std::clamp(addLatency, 2u, 8u);
-	MUL_LATENCY = std::clamp(mulLatency, 2u, 8u);
-	DIV_LATENCY = std::clamp(divLatency, 10u, 30u);
+	codeSize_ = 1u << std::clamp(codeBits, 8u, 13u);
+	dataSize_ = 1u << std::clamp(dataBits, 4u, 11u);
+	addLatency_ = std::clamp(addLatency, 2u, 8u);
+	mulLatency_ = std::clamp(mulLatency, 2u, 8u);
+	divLatency_ = std::clamp(divLatency, 10u, 30u);
 
-	forwarding = true;
-	delay_slot = false;
-	branch_target_buffer = false;
+	forwarding_ = true;
+	delaySlot_ = false;
+	branchTargetBuffer_ = false;
 
-	init_processor(&cpu, static_cast<int>(CODESIZE), static_cast<int>(DATASIZE));
-	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
-	              static_cast<int>(MUL_LATENCY), static_cast<int>(DIV_LATENCY));
+	init_processor(&cpu_, static_cast<int>(codeSize_), static_cast<int>(dataSize_));
+	init_pipeline(&pipe_, static_cast<int>(addLatency_),
+	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
 	allocateMemory();
 	assembler_.reset();
 	clear();
-	cpu.status = RUNNING;
-	cpu.fp_cc = FALSE;
+	cpu_.status = RUNNING;
+	cpu_.fp_cc = FALSE;
 	terminal_.reset();
-	statusText = "Arquitectura actualizada";
+	statusText_ = "Arquitectura actualizada";
 }
 
 void Simulator::toggleBreakpoint(WORD32 address)
 {
-	if (address >= CODESIZE) return;
-	if ((cpu.cstat[address] & 1) == 0)
+	if (address >= codeSize_) return;
+	if ((cpu_.cstat[address] & 1) == 0)
 	{
-		statusText = "Asignando Break-Point";
-		cpu.cstat[address] |= 1;
+		statusText_ = "Asignando Break-Point";
+		cpu_.cstat[address] |= 1;
 	}
 	else
 	{
-		statusText = "Eliminando Break-Point";
-		cpu.cstat[address] &= 0xfe;
+		statusText_ = "Eliminando Break-Point";
+		cpu_.cstat[address] &= 0xfe;
 	}
 }
 
@@ -141,7 +140,7 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 
 	if (cpuarg->status == HALTED) return HALTED;
 
-	engine_.configure({forwarding, delay_slot, branch_target_buffer});
+	engine_.configure({forwarding_, delaySlot_, branchTargetBuffer_});
 	status = engine_.tick(result);
 
 	stats_.cycles++;
@@ -159,34 +158,34 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 
 int Simulator::step(bool showStatus)
 {
-	if (cpu.status == HALTED)
+	if (cpu_.status == HALTED)
 	{
-		if (showStatus) statusText = "Simulación finalizada";
+		if (showStatus) statusText_ = "Simulación finalizada";
 		return HALTED;
 	}
 
-	int status = one_cycle(&pipe, &cpu, showStatus ? TRUE : FALSE);
+	int status = one_cycle(&pipe_, &cpu_, showStatus ? TRUE : FALSE);
 	if (status == WAITING_FOR_INPUT)
-		statusText = "Esperando Entrada";
+		statusText_ = "Esperando Entrada";
 	return status;
 }
 
 int Simulator::stepMulti(int count, bool showStatus)
 {
 	int status = 0;
-	simulation_running = true;
+	simulationRunning_ = true;
 	for (int i = 0; i < count - 1; i++)
 	{
-		status = one_cycle(&pipe, &cpu, FALSE);
+		status = one_cycle(&pipe_, &cpu_, FALSE);
 		if (status) break;
 	}
 	if (status == 0)
-		status = one_cycle(&pipe, &cpu, showStatus ? TRUE : FALSE);
+		status = one_cycle(&pipe_, &cpu_, showStatus ? TRUE : FALSE);
 
 	if (status == WAITING_FOR_INPUT)
-		statusText = "Esperando Entrada";
+		statusText_ = "Esperando Entrada";
 
-	simulation_running = false;
+	simulationRunning_ = false;
 	return status;
 }
 

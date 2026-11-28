@@ -34,7 +34,7 @@ int Simulator::loadFile(const std::filesystem::path& path, std::string* error)
 
 	if (res != 0)
 	{
-		lastFile.clear();
+		lastFile_.clear();
 		errorText_ = assembler_.parseError();
 		if (errorText_.empty())
 		{
@@ -47,25 +47,25 @@ int Simulator::loadFile(const std::filesystem::path& path, std::string* error)
 			}
 		}
 		if (error) *error = errorText_;
-		statusText = "Error al cargar el archivo";
+		statusText_ = "Error al cargar el archivo";
 		return res;
 	}
 
-	lastFile = path;
+	lastFile_ = path;
 	errorText_.clear();
-	statusText = "Archivo cargado - " + pathUtf8(lastFile);
+	statusText_ = "Archivo cargado - " + pathUtf8(lastFile_);
 	if (error) error->clear();
 	return 0;
 }
 
 int Simulator::reload(std::string* error)
 {
-	if (lastFile.empty())
+	if (lastFile_.empty())
 	{
 		if (error) error->clear();
 		return 0;
 	}
-	return loadFile(lastFile, error);
+	return loadFile(lastFile_, error);
 }
 
 int Simulator::openfile(const std::filesystem::path& path)
@@ -90,7 +90,7 @@ int Simulator::openfile(const std::filesystem::path& path)
 	res = assembler_.assemble(path);
 	if (res > 0)
 	{
-		statusText.clear();
+		statusText_.clear();
 		return res;
 	}
 

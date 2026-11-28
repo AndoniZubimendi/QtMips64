@@ -148,9 +148,9 @@ void checkField(const std::string& caseName, const char* field,
 void runCase(const ReferenceCase& test)
 {
 	Simulator sim;
-	sim.forwarding = test.forwarding;
-	sim.delay_slot = test.delay_slot;
-	sim.branch_target_buffer = test.branch_target_buffer;
+	sim.setForwarding(test.forwarding);
+	sim.setDelaySlot(test.delay_slot);
+	sim.setBranchTargetBuffer(test.branch_target_buffer);
 
 	const std::filesystem::path path = test.example
 		? std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / test.example
@@ -176,11 +176,11 @@ void runCase(const ReferenceCase& test)
 		checkField(test.name, "branch taken", sim.stats().branch_taken_stalls, test.branch_taken);
 		checkField(test.name, "branch misprediction",
 		           sim.stats().branch_misprediction_stalls, test.branch_mispredicted);
-		check(sim.cpu.rreg[test.register_index].val == test.register_value,
+		check(sim.cpu().rreg[test.register_index].val == test.register_value,
 		      std::string(test.name) + ": registro R" +
 		      std::to_string(test.register_index) + " esperado " +
 		      std::to_string(test.register_value) + ", obtenido " +
-		      std::to_string(sim.cpu.rreg[test.register_index].val));
+		      std::to_string(sim.cpu().rreg[test.register_index].val));
 	}
 
 	if (!test.example)

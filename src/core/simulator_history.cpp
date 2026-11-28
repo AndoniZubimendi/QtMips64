@@ -22,7 +22,7 @@ void Simulator::process_result(RESULT* result, BOOL show)
 	std::string txt;
 
 	if (result->WB == OK || result->WB == HALTED) stats_.countInstruction();
-	if (!delay_slot && result->ID == BRANCH_TAKEN_STALL)
+	if (!delaySlot_ && result->ID == BRANCH_TAKEN_STALL)
 	{
 		stats_.countBranchTakenStall();
 		txt += "  Atasco Branch Taken";
@@ -57,12 +57,12 @@ void Simulator::process_result(RESULT* result, BOOL show)
 			stats_.countStructuralStall();
 			txt += "  Atasco Estructural en FP-DIV";
 		}
-		if (result->MULTIPLIER[MUL_LATENCY - 1] == STALLED)
+		if (result->MULTIPLIER[mulLatency_ - 1] == STALLED)
 		{
 			stats_.countStructuralStall();
 			txt += "  Atasco Estructural en FP-MUL";
 		}
-		if (result->ADDER[ADD_LATENCY - 1] == STALLED)
+		if (result->ADDER[addLatency_ - 1] == STALLED)
 		{
 			stats_.countStructuralStall();
 			txt += "  Atasco Estructural en FP-ADD";
@@ -71,7 +71,7 @@ void Simulator::process_result(RESULT* result, BOOL show)
 	if (result->IF == NO_SUCH_CODE_MEMORY)
 	{
 		txt += "  No existe esa dirección de código!";
-		cpu.status = HALTED;
+		cpu_.status = HALTED;
 	}
 	if (result->EX == INTEGER_OVERFLOW)
 		txt += "  Desbordamiento de número entero!";
@@ -85,7 +85,7 @@ void Simulator::process_result(RESULT* result, BOOL show)
 		txt += "  Error Fatal - LOAD/STORE de memoria mal alineado!";
 
 	if (show)
-		statusText = txt.empty() ? "Listo" : txt;
+		statusText_ = txt.empty() ? "Listo" : txt;
 }
 
 } // namespace qtmips64

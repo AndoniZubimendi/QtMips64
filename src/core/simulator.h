@@ -28,20 +28,36 @@ namespace qtmips64 {
 class Simulator
 {
 public:
-	// Architecture defaults (same as the original application).
-	unsigned CODESIZE = 0x400;
-	unsigned DATASIZE = 0x400;
-	unsigned ADD_LATENCY = 4;
-	unsigned MUL_LATENCY = 7;
-	unsigned DIV_LATENCY = 24;
+	// ---------------------------------------------------------------------
+	// Architecture and configuration
+	// ---------------------------------------------------------------------
 
-	bool forwarding = true;
-	bool delay_slot = false;
-	bool branch_target_buffer = false;
-	bool registers_as_numbers = false;
+	unsigned codeSize() const { return codeSize_; }
+	unsigned dataSize() const { return dataSize_; }
+	unsigned addLatency() const { return addLatency_; }
+	unsigned mulLatency() const { return mulLatency_; }
+	unsigned divLatency() const { return divLatency_; }
 
-	processor cpu{};
-	pipeline pipe{};
+	bool forwarding() const { return forwarding_; }
+	void setForwarding(bool value) { forwarding_ = value; }
+
+	bool delaySlot() const { return delaySlot_; }
+	void setDelaySlot(bool value) { delaySlot_ = value; }
+
+	bool branchTargetBuffer() const { return branchTargetBuffer_; }
+	void setBranchTargetBuffer(bool value) { branchTargetBuffer_ = value; }
+
+	bool registersAsNumbers() const { return registersAsNumbers_; }
+	void setRegistersAsNumbers(bool value) { registersAsNumbers_ = value; }
+
+	// ---------------------------------------------------------------------
+	// Simulation state
+	// ---------------------------------------------------------------------
+
+	const processor& cpu() const { return cpu_; }
+	processor& cpu() { return cpu_; }
+
+	const pipeline& pipe() const { return pipe_; }
 
 	const std::vector<std::string>& codelines() const { return assembler_.codelines(); }
 	const std::vector<std::string>& datalines() const { return assembler_.datalines(); }
@@ -59,17 +75,20 @@ public:
 	const Terminal& terminal() const { return terminal_; }
 
 	// Last loaded file.  It is used by reload() and shown in the title bar.
-	std::filesystem::path lastFile;
+	const std::filesystem::path& lastFile() const { return lastFile_; }
 
-	int multi = 5;
-	bool simulation_running = false;
-	bool restart = false;
-	int stall_type = 0;
-	int stalls = 0;
-	int amount = 0;
+	int multiSteps() const { return multiSteps_; }
+	void setMultiSteps(int value) { multiSteps_ = value; }
+
+	bool simulationRunning() const { return simulationRunning_; }
+	void setSimulationRunning(bool value) { simulationRunning_ = value; }
+
+	bool restart() const { return restart_; }
+	void setRestart(bool value) { restart_ = value; }
 
 	// Human readable feedback for the status bar (Spanish, like the original).
-	std::string statusText;
+	const std::string& statusText() const { return statusText_; }
+	void setStatusText(const std::string& text) { statusText_ = text; }
 
 	Simulator();
 	~Simulator();
@@ -109,7 +128,7 @@ public:
 	void refreshTerminalMetrics();
 
 	bool waitingForInput() const { return terminal_.waitingForInput(); }
-	bool halted() const { return cpu.status == HALTED; }
+	bool halted() const { return cpu_.status == HALTED; }
 
 	const std::string& errorText() const { return errorText_; }
 
@@ -119,6 +138,27 @@ public:
 	                     unsigned divLatency);
 
 private:
+	// Architecture defaults (same as the original application).
+	unsigned codeSize_ = 0x400;
+	unsigned dataSize_ = 0x400;
+	unsigned addLatency_ = 4;
+	unsigned mulLatency_ = 7;
+	unsigned divLatency_ = 24;
+
+	bool forwarding_ = true;
+	bool delaySlot_ = false;
+	bool branchTargetBuffer_ = false;
+	bool registersAsNumbers_ = false;
+
+	processor cpu_{};
+	pipeline pipe_{};
+
+	std::filesystem::path lastFile_;
+	int multiSteps_ = 5;
+	bool simulationRunning_ = false;
+	bool restart_ = false;
+	std::string statusText_;
+
 	// Owned storage.  processor keeps non-owning spans into Memory.
 	Memory memory_;
 	Assembler assembler_;

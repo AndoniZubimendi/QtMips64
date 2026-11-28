@@ -96,20 +96,20 @@ void PipelineView::paintEvent(QPaintEvent*)
 	};
 
 	stage(QRectF(-450, -150, 100, 300), "IF", QPointF(-415, 100),
-	      true, mipsColor(MIPS_YELLOW), mnemonicAt(sim_, sim_->cpu.PC),
+	      true, mipsColor(MIPS_YELLOW), mnemonicAt(sim_, sim_->cpu().PC),
 	      QPointF(-440, 0));
 	stage(QRectF(-300, -150, 100, 300), "ID", QPointF(-270, 100),
-	      sim_->pipe.if_id.active, mipsColor(MIPS_CYAN),
-	      mnemonicAt(sim_, sim_->pipe.if_id.IR), QPointF(-290, 0));
+	      sim_->pipe().if_id.active, mipsColor(MIPS_CYAN),
+	      mnemonicAt(sim_, sim_->pipe().if_id.IR), QPointF(-290, 0));
 	stage(QRectF(-50, 400, 100, 300), "EX", QPointF(-20, 640),
-	      sim_->pipe.integer.active, mipsColor(MIPS_RED),
-	      mnemonicAt(sim_, sim_->pipe.integer.IR), QPointF(-40, 520));
+	      sim_->pipe().integer.active, mipsColor(MIPS_RED),
+	      mnemonicAt(sim_, sim_->pipe().integer.IR), QPointF(-40, 520));
 	stage(QRectF(200, -150, 100, 300), "MEM", QPointF(220, 100),
-	      sim_->pipe.ex_mem.active, mipsColor(MIPS_GREEN),
-	      mnemonicAt(sim_, sim_->pipe.ex_mem.IR), QPointF(210, 0));
+	      sim_->pipe().ex_mem.active, mipsColor(MIPS_GREEN),
+	      mnemonicAt(sim_, sim_->pipe().ex_mem.IR), QPointF(210, 0));
 	stage(QRectF(350, -150, 100, 300), "WB", QPointF(375, 100),
-	      sim_->pipe.mem_wb.active, mipsColor(MIPS_MAGENTA),
-	      mnemonicAt(sim_, sim_->pipe.mem_wb.IR), QPointF(360, 0));
+	      sim_->pipe().mem_wb.active, mipsColor(MIPS_MAGENTA),
+	      mnemonicAt(sim_, sim_->pipe().mem_wb.IR), QPointF(360, 0));
 
 	p.setPen(Qt::black);
 	p.drawLine(QPointF(-350, 0), QPointF(-300, 0));
@@ -117,45 +117,45 @@ void PipelineView::paintEvent(QPaintEvent*)
 	p.drawLine(QPointF(50, 550), QPointF(200, 100));
 	p.drawLine(QPointF(300, 0), QPointF(350, 0));
 
-	double unit = 100.0 / std::max(1, static_cast<int>(sim_->MUL_LATENCY));
+	double unit = 100.0 / std::max(1, static_cast<int>(sim_->mulLatency()));
 	double shift = unit / 2.0;
 	p.drawLine(QPointF(-200, 65), QPointF(-150 + shift, 100));
-	for (int i = 0; i < static_cast<int>(sim_->MUL_LATENCY) && i < 10; ++i)
+	for (int i = 0; i < static_cast<int>(sim_->mulLatency()) && i < 10; ++i)
 	{
 		QRectF box(-150 + 3.0 * i * unit + shift, 0, 2.0 * unit, 200);
-		p.setBrush(sim_->pipe.m[i].active ? mipsColor(MIPS_DCYAN) : QColor(Qt::white));
+		p.setBrush(sim_->pipe().m[i].active ? mipsColor(MIPS_DCYAN) : QColor(Qt::white));
 		p.drawRect(box);
-		if (i < static_cast<int>(sim_->MUL_LATENCY) - 1)
+		if (i < static_cast<int>(sim_->mulLatency()) - 1)
 			p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, 100),
 			           QPointF(-150 + (3 + 3.0 * i) * unit + shift, 100));
 	}
-	p.drawLine(QPointF(-150 + (2 + 3.0 * (sim_->MUL_LATENCY - 1)) * unit + shift, 100),
+	p.drawLine(QPointF(-150 + (2 + 3.0 * (sim_->mulLatency() - 1)) * unit + shift, 100),
 	           QPointF(200, 65));
 
-	unit = 100.0 / std::max(1, static_cast<int>(sim_->ADD_LATENCY));
+	unit = 100.0 / std::max(1, static_cast<int>(sim_->addLatency()));
 	shift = unit / 2.0;
 	p.drawLine(QPointF(-200, -65), QPointF(-150 + shift, -150));
-	for (int i = 0; i < static_cast<int>(sim_->ADD_LATENCY) && i < 10; ++i)
+	for (int i = 0; i < static_cast<int>(sim_->addLatency()) && i < 10; ++i)
 	{
 		QRectF box(-150 + 3.0 * i * unit + shift, -250, 2.0 * unit, 200);
-		p.setBrush(sim_->pipe.a[i].active ? mipsColor(MIPS_DGREEN) : QColor(Qt::white));
+		p.setBrush(sim_->pipe().a[i].active ? mipsColor(MIPS_DGREEN) : QColor(Qt::white));
 		p.drawRect(box);
-		if (i < static_cast<int>(sim_->ADD_LATENCY) - 1)
+		if (i < static_cast<int>(sim_->addLatency()) - 1)
 			p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, -150),
 			           QPointF(-150 + (3 + 3.0 * i) * unit + shift, -150));
 	}
-	p.drawLine(QPointF(-150 + (2 + 3.0 * (sim_->ADD_LATENCY - 1)) * unit + shift, -150),
+	p.drawLine(QPointF(-150 + (2 + 3.0 * (sim_->addLatency() - 1)) * unit + shift, -150),
 	           QPointF(200, -65));
 
 	p.drawLine(QPointF(-200, -100), QPointF(-100, -550));
-	p.setBrush(sim_->pipe.div.active ? mipsColor(MIPS_DYELLOW) : QColor(Qt::white));
+	p.setBrush(sim_->pipe().div.active ? mipsColor(MIPS_DYELLOW) : QColor(Qt::white));
 	p.drawRect(QRectF(-100, -700, 200, 300));
 	p.drawLine(QPointF(100, -550), QPointF(200, -100));
 
 	drawLabel(QPointF(-50, 300), "Multiplier", labelFont, Qt::black);
 	drawLabel(QPointF(-75, -280), "FP Adder", labelFont, Qt::black);
 	drawLabel(QPointF(-60, -500),
-	          QString("  DIV  %1").arg(sim_->pipe.div.cycles),
+	          QString("  DIV  %1").arg(sim_->pipe().div.cycles),
 	          labelFont, Qt::black);
 
 	p.restore();

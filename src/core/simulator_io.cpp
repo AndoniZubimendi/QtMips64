@@ -10,11 +10,11 @@ void Simulator::refreshTerminalMetrics()
 
 bool Simulator::inputChar(unsigned int nChar)
 {
-	const auto result = terminal_.inputChar(nChar, restart);
+	const auto result = terminal_.inputChar(nChar, restart_);
 	if (result.consumed)
 	{
-		restart = false;
-		statusText = "Listo";
+		restart_ = false;
+		statusText_ = "Listo";
 	}
 	return result.resume;
 }
