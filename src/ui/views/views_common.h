@@ -2,6 +2,7 @@
 #pragma once
 
 #include "simulator.h"
+#include "packing.h"
 #include "ui_utils.h"
 
 #include <QColor>

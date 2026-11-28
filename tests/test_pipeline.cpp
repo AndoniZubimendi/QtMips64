@@ -3,7 +3,7 @@
 
 #include "history.h"
 #include "simulator.h"
-#include "utils.h"
+#include "packing.h"
 
 using namespace qtmips64;
 using namespace qtmips64::tests;

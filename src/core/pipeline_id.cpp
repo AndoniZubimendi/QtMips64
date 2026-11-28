@@ -3,7 +3,6 @@
 
 #include "pipeline_internal.h"
 #include "types.h"
-#include "utils.h"
 
 namespace qtmips64 {
 

@@ -2,11 +2,13 @@
 #include "assembler.h"
 #include "history.h"
 #include "memory.h"
+#include "packing.h"
+#include "parser.h"
 #include "pipeline_engine.h"
+#include "register_names.h"
 #include "simulation_stats.h"
 #include "terminal.h"
 #include "types.h"
-#include "utils.h"
 
 #include <cstdint>
 #include <filesystem>
@@ -102,6 +104,32 @@ void testMachineLifecycle()
 	check(cpu.code.size() == 0x40 && cpu.cstat.size() == 0x40 &&
 	      cpu.data.size() == 0x20 && cpu.dstat.size() == 0x20,
 	      "Memory::resize con processor debe enlazar todos los spans");
+}
+
+void testPackingAndParser()
+{
+	BYTE bytes[8]{};
+	unpack32(0x12345678u, bytes);
+	check(pack32(bytes) == 0x12345678u, "pack32/unpack32 deben ser inversos");
+
+	unpack(0x0123456789abcdefull, bytes);
+	check(pack(bytes) == 0x0123456789abcdefull,
+	      "pack/unpack deben ser inversos");
+
+	check(bits(0x400) == 10, "bits debe calcular la cantidad de bits");
+	check(in_range(0xffffu, 0xffffu) && !in_range(0x10000u, 0xffffu),
+	      "in_range debe validar el ancho del valor");
+	check(strtoint64("0x10", nullptr, 0) == 16,
+	      "strtoint64 debe interpretar hexadecimal");
+	check(alignment(3, 4) == 4, "alignment debe redondear al siguiente múltiplo");
+
+	char buffer[10]{};
+	registerName(1, buffer, false);
+	check(std::string(buffer) == "$at=  ",
+	      "registerName debe usar el nombre convencional");
+	registerName(1, buffer, true);
+	check(std::string(buffer) == "R1=  ",
+	      "registerName debe usar el número cuando se solicita");
 }
 
 void testAssembler()
@@ -330,6 +358,7 @@ int main()
 {
 	testMemory();
 	testMachineLifecycle();
+	testPackingAndParser();
 	testAssembler();
 	testTerminal();
 	testSimulationStats();

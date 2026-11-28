@@ -12,7 +12,6 @@
 // this suite.
 
 #include "simulator.h"
-#include "utils.h"
 
 #include <cstdint>
 #include <filesystem>

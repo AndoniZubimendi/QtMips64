@@ -3,6 +3,7 @@
 
 #include "dialogs.h"
 #include "history.h"
+#include "register_names.h"
 #include "simulator.h"
 #include "ui_utils.h"
 #include "views_common.h"

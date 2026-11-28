@@ -18,7 +18,6 @@
 #include "step_outcome.h"
 #include "terminal.h"
 #include "types.h"
-#include "utils.h"
 
 #include <filesystem>
 #include <iosfwd>

@@ -1,6 +1,7 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "assembler.h"
-#include "utils.h"
+#include "packing.h"
+#include "parser.h"
 
 #include <algorithm>
 #include <cctype>

@@ -3,6 +3,7 @@
 
 #include "dialogs.h"
 #include "history.h"
+#include "parser.h"
 #include "simulator.h"
 #include "ui_utils.h"
 #include "views_common.h"

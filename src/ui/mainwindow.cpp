@@ -4,6 +4,7 @@
 #include "mainwindow.h"
 
 #include "dialogs.h"
+#include "packing.h"
 #include "ui_utils.h"
 #include "views/views.h"
 

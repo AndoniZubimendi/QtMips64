@@ -4,7 +4,6 @@
 #include "pipeline_internal.h"
 #include "terminal.h"
 #include "types.h"
-#include "utils.h"
 
 namespace qtmips64 {
 
