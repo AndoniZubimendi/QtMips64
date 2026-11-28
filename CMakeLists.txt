@@ -33,7 +33,15 @@ qt_add_executable(qtmips64
     src/ui/mainwindow.h
     src/ui/mainwindow.cpp
     src/ui/views.h
-    src/ui/views.cpp
+    src/ui/views_common.h
+    src/ui/views_code.cpp
+    src/ui/views_registers.cpp
+    src/ui/views_data.cpp
+    src/ui/views_stats.cpp
+    src/ui/views_pipeline.cpp
+    src/ui/views_cycles.cpp
+    src/ui/views_instructions.cpp
+    src/ui/views_io.cpp
     src/ui/dialogs.h
     src/ui/dialogs.cpp
     resources/qtmips64.qrc
