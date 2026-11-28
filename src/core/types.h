@@ -36,11 +36,6 @@ enum class ProcessorStatus : std::uint8_t
 	Halted = 4
 };
 
-constexpr auto INT = 0;
-constexpr auto ADD = 1;
-constexpr auto MUL = 2;
-constexpr auto DIV = 3;
-
 // Pipeline stages.
 
 enum class Stage : std::uint8_t
