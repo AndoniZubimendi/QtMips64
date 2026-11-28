@@ -38,14 +38,16 @@ constexpr auto DIV = 3;
 
 // Stages
 
-constexpr auto IFETCH = 1;
-constexpr auto IDECODE = 2;
-constexpr auto INTEX = 3;
-constexpr auto ADDEX = 4;
-constexpr auto MULEX = 5;
-constexpr auto DIVEX = 6;
-constexpr auto MEMORY = 7;
-constexpr auto WRITEB = 8;
+enum {
+	IFETCH = 1,
+	IDECODE = 2,
+	INTEX = 3,
+	ADDEX = 4,
+	MULEX = 5,
+	DIVEX = 6,
+	MEMORY = 7,
+	WRITEB = 8
+};
 
 using BYTE = std::uint8_t;
 using WORD16 = std::uint16_t;
@@ -130,23 +132,27 @@ constexpr auto WAITING_FOR_INPUT = 18;
 
 /* register status */
 
-constexpr auto NOT_AVAILABLE = 0;
-constexpr auto FROM_REGISTER = 1;
-constexpr auto FROM_MEM = 2;
-constexpr auto FROM_EX = 3;
-constexpr auto FROM_ID = 4;
-constexpr auto FROM_ADD = 5;
-constexpr auto FROM_MUL = 6;
-constexpr auto FROM_DIV = 7;
+enum {
+	NOT_AVAILABLE = 0,
+	FROM_REGISTER = 1,
+	FROM_MEM = 2,
+	FROM_EX = 3,
+	FROM_ID = 4,
+	FROM_ADD = 5,
+	FROM_MUL = 6,
+	FROM_DIV = 7
+};
 
 /* significant instruction types */
 
-constexpr auto R_TYPE = 1;
-constexpr auto I_TYPE = 2;
-constexpr auto J_TYPE = 3;
-constexpr auto F_TYPE = 4;
-constexpr auto M_TYPE = 5;
-constexpr auto B_TYPE = 6;
+enum {
+	R_TYPE = 1,
+	I_TYPE = 2,
+	J_TYPE = 3,
+	F_TYPE = 4,
+	M_TYPE = 5,
+	B_TYPE = 6
+};
 
 constexpr auto NOP = 0;
 constexpr auto LOAD = 1;
