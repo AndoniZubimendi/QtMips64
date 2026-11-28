@@ -44,6 +44,96 @@ QString HexValueDialog::value() const
 	return edit_->text();
 }
 
+IntegerValueDialog::IntegerValueDialog(QWidget* parent, const QString& title,
+                                       const QString& name, quint64 value)
+	: QDialog(parent),
+	  edit_(new QLineEdit(this)),
+	  value_(value)
+{
+	setWindowTitle(title);
+	setModal(true);
+
+	auto* form = new QFormLayout;
+	form->addRow(name, edit_);
+
+	edit_->setText("0x" + QString::number(value, 16).rightJustified(16, QLatin1Char('0')));
+	edit_->setFont(monospaceFont(11));
+	edit_->selectAll();
+
+	auto* hint = new QLabel(
+		"Decimal (puede ser negativo) o hexadecimal con prefijo 0x.", this);
+	hint->setWordWrap(true);
+	hint->setStyleSheet("color: palette(mid);");
+
+	auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+	connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
+	connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
+
+	auto* layout = new QVBoxLayout(this);
+	layout->addLayout(form);
+	layout->addWidget(hint);
+	layout->addWidget(buttons);
+}
+
+quint64 IntegerValueDialog::value() const
+{
+	return value_;
+}
+
+void IntegerValueDialog::accept()
+{
+	const QString text = edit_->text().trimmed();
+	QString number = text;
+	bool negative = false;
+
+	if (number.startsWith(QLatin1Char('+')))
+		number.remove(0, 1);
+	else if (number.startsWith(QLatin1Char('-')))
+	{
+		negative = true;
+		number.remove(0, 1);
+	}
+
+	bool ok = false;
+	quint64 parsed = 0;
+
+	if (number.startsWith("0x", Qt::CaseInsensitive))
+	{
+		if (negative || number.size() <= 2)
+		{
+			ok = false;
+		}
+		else
+		{
+			parsed = number.mid(2).toULongLong(&ok, 16);
+		}
+	}
+	else if (negative)
+	{
+		const qint64 signedValue = text.toLongLong(&ok, 10);
+		if (ok)
+			parsed = static_cast<quint64>(signedValue);
+	}
+	else
+	{
+		parsed = number.toULongLong(&ok, 10);
+	}
+
+	if (!ok)
+	{
+		QMessageBox::warning(
+			this, "Valor inválido",
+			"Ingrese un número decimal (puede ser negativo) o un hexadecimal "
+			"con prefijo 0x que entre en 64 bits.");
+		edit_->selectAll();
+		edit_->setFocus();
+		return;
+	}
+
+	value_ = parsed;
+	QDialog::accept();
+}
+
 DoubleValueDialog::DoubleValueDialog(QWidget* parent, const QString& title,
                                      const QString& name, const QString& value)
 	: QDialog(parent),

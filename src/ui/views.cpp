@@ -228,6 +228,7 @@ public:
 		: QWidget(nullptr), sim_(sim), view_(view)
 	{
 		setAttribute(Qt::WA_OpaquePaintEvent);
+		setMouseTracking(true);
 	}
 
 	int lineHeight() const
@@ -239,6 +240,8 @@ public:
 	{
 		const int lh = lineHeight();
 		setFixedSize(600, 32 * lh + 6);
+		if (hoverRow_ >= 0)
+			setToolTip(tooltipFor(hoverRow_));
 		update();
 	}
 
@@ -260,17 +263,18 @@ protected:
 
 			char name[32];
 			registerName(i, name, sim_->registers_as_numbers);
-			QString text = QString::fromLatin1(name).trimmed() + " " +
-				word64ToHex(sim_->cpu.rreg[i].val);
+			QString displayName = QString::fromLatin1(name).trimmed();
 
 			p.setPen(sourceColor(sim_->cpu.rreg[i].source, false));
-			p.drawText(4, y + baseline, text);
+			p.drawText(IntNameX, y + baseline, displayName);
+			p.drawText(IntValueX, y + baseline,
+			           word64ToHex(sim_->cpu.rreg[i].val));
 
 			DOUBLE64 number;
 			number.s = static_cast<SIGNED64>(sim_->cpu.rreg[i + 32].val);
-			text = QString("F%1= ").arg(i) + doubleToText(number.d);
 			p.setPen(sourceColor(sim_->cpu.rreg[i + 32].source, true));
-			p.drawText(350, y + baseline, text);
+			p.drawText(FpNameX, y + baseline, QString("F%1=").arg(i));
+			p.drawText(FpValueX, y + baseline, doubleToText(number.d));
 		}
 	}
 
@@ -280,7 +284,7 @@ protected:
 		const int row = event->position().toPoint().y() / lineHeight();
 		if (row < 0 || row >= 32) return;
 
-		const bool fp = event->position().toPoint().x() > 340;
+		const bool fp = event->position().toPoint().x() >= FpColumnX;
 		const int index = fp ? row + 32 : row;
 
 		if (sim_->cpu.rreg[index].source != FROM_REGISTER) return;
@@ -300,13 +304,11 @@ protected:
 		}
 		else
 		{
-			HexValueDialog dialog(this, "Registro",
-			                      QString::fromLatin1(nameFor(row)),
-			                      word64ToHex(sim_->cpu.rreg[index].val));
+			IntegerValueDialog dialog(this, "Registro",
+			                          QString::fromLatin1(nameFor(row)),
+			                          sim_->cpu.rreg[index].val);
 			if (dialog.exec() != QDialog::Accepted) return;
-			WORD64 value = strtoint64(
-				const_cast<char*>(dialog.value().toLatin1().constData()),
-				nullptr, 16);
+			const WORD64 value = static_cast<WORD64>(dialog.value());
 			sim_->cpu.rreg[index].val = value;
 			sim_->cpu.wreg[index].val = value;
 		}
@@ -315,7 +317,70 @@ protected:
 		update();
 	}
 
+	void mouseMoveEvent(QMouseEvent* event) override
+	{
+		const QPoint pos = event->position().toPoint();
+		const int row = pos.y() / lineHeight();
+		const bool overInteger = row >= 0 && row < 32 && pos.x() < FpColumnX;
+
+		if (!overInteger)
+		{
+			if (hoverRow_ != -1)
+			{
+				hoverRow_ = -1;
+				setToolTip(QString());
+			}
+		}
+		else if (row != hoverRow_)
+		{
+			hoverRow_ = row;
+			setToolTip(tooltipFor(row));
+		}
+
+		QWidget::mouseMoveEvent(event);
+	}
+
+	void leaveEvent(QEvent* event) override
+	{
+		hoverRow_ = -1;
+		setToolTip(QString());
+		QWidget::leaveEvent(event);
+	}
+
 private:
+	static constexpr int IntNameX = 4;
+	static constexpr int IntValueX = 72;
+	static constexpr int FpNameX = 350;
+	static constexpr int FpValueX = 420;
+	static constexpr int FpColumnX = 340;
+
+	QString conventionNameFor(int reg) const
+	{
+		char buffer[32];
+		registerName(reg, buffer, FALSE);
+		QString name = QString::fromLatin1(buffer).trimmed();
+		if (name.endsWith(QLatin1Char('=')))
+		{
+			name.chop(1);
+			name = name.trimmed();
+		}
+		return name;
+	}
+
+	QString tooltipFor(int reg) const
+	{
+		const QString formal = QString("R%1").arg(reg);
+		const QString conventional = conventionNameFor(reg);
+		const QString primary = sim_->registers_as_numbers ? formal : conventional;
+		const QString secondary = sim_->registers_as_numbers ? conventional : formal;
+		const qint64 value = static_cast<qint64>(sim_->cpu.rreg[reg].val);
+
+		return QString("%1 (%2)\nDecimal: %3\nHex: 0x%4")
+			.arg(primary, secondary)
+			.arg(value)
+			.arg(word64ToHex(sim_->cpu.rreg[reg].val));
+	}
+
 	const char* nameFor(int reg) const
 	{
 		static char buffer[32];
@@ -325,6 +390,7 @@ private:
 
 	Simulator* sim_;
 	RegistersView* view_;
+	int hoverRow_ = -1;
 };
 
 RegistersView::RegistersView(Simulator* sim, QWidget* parent)

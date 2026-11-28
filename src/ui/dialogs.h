@@ -18,6 +18,21 @@ private:
 	QLineEdit* edit_;
 };
 
+class IntegerValueDialog : public QDialog
+{
+public:
+	IntegerValueDialog(QWidget* parent, const QString& title,
+	                   const QString& name, quint64 value);
+	quint64 value() const;
+
+protected:
+	void accept() override;
+
+private:
+	QLineEdit* edit_;
+	quint64 value_;
+};
+
 class DoubleValueDialog : public QDialog
 {
 public:
