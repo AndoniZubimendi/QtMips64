@@ -1,8 +1,11 @@
+QtMips64 - documento de referencia heredado de WinMIPS64.
+Proyecto original: Mike Scott / Andoni Zubimendi.
+
 The following assembler directives are supported
 
 .data                 - start of data segment
 .text                 - start of code segment
-.code                 - start of code segment (same as .text)  
+.code                 - start of code segment (same as .text)
 .org    <n>           - start address
 .space  <n>           - leave n empty bytes
 .asciiz <s>           - enters zero terminated ascii string
@@ -15,7 +18,7 @@ The following assembler directives are supported
 .double <n1>,<n2>..   - enters floating-point number(s)
 
 where <n> denotes a number like 24, <s> denotes a string like "fred", and
-<n1>,<n2>.. denotes numbers seperated by commas. 
+<n1>,<n2>.. denotes numbers seperated by commas.
 
 The integer registers can be referred to as r0-r31, or R0-R31, or $0-$31 or using standard
 MIPS pseudo-names, like $zero for r0, $t0 for r8 etc.
@@ -62,7 +65,7 @@ jalr    - jump and link to address in register (call subroutine)
 dsll    - shift left logical
 dsrl    - shift right logical
 dsra    - shift right arithmetic
-dsllv   - shift left logical by variable amount 
+dsllv   - shift left logical by variable amount
 dsrlv   - shift right logical by variable amount
 dsrav   - shift right arithmetic by variable amount
 movz    - move if register equals zero

@@ -1,0 +1,50 @@
+// QtMips64 - port portable a Qt6 de WinMIPS64.
+#pragma once
+
+#include <QDialog>
+
+class QLineEdit;
+class QSpinBox;
+
+class HexValueDialog : public QDialog
+{
+public:
+	HexValueDialog(QWidget* parent, const QString& title,
+	               const QString& name, const QString& value,
+	               int maxDigits = 16);
+	QString value() const;
+
+private:
+	QLineEdit* edit_;
+};
+
+class DoubleValueDialog : public QDialog
+{
+public:
+	DoubleValueDialog(QWidget* parent, const QString& title,
+	                  const QString& name, const QString& value);
+	QString value() const;
+
+private:
+	QLineEdit* edit_;
+};
+
+class ArchitectureDialog : public QDialog
+{
+public:
+	ArchitectureDialog(QWidget* parent, int codeBits, int dataBits,
+	                   int addLatency, int mulLatency, int divLatency);
+
+	int codeBits() const;
+	int dataBits() const;
+	int addLatency() const;
+	int mulLatency() const;
+	int divLatency() const;
+
+private:
+	QSpinBox* codeBits_;
+	QSpinBox* dataBits_;
+	QSpinBox* addLatency_;
+	QSpinBox* mulLatency_;
+	QSpinBox* divLatency_;
+};

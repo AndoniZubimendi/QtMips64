@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file>qtmips64.png</file>
+        <file>qtmips64.svg</file>
+    </qresource>
+</RCC>

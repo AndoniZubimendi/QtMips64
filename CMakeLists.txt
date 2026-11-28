@@ -1,0 +1,87 @@
+# QtMips64 - port portable a Qt6 de WinMIPS64.
+
+cmake_minimum_required(VERSION 3.21)
+
+project(QtMips64 VERSION 1.0.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
+set(CMAKE_AUTOUIC OFF)
+
+find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
+
+add_library(qtmips64_core STATIC
+    src/core/types.h
+    src/core/utils.h
+    src/core/utils.cpp
+    src/core/pipeline.cpp
+    src/core/simulator.h
+    src/core/simulator.cpp
+)
+
+target_include_directories(qtmips64_core
+    PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src/core)
+
+qt_add_executable(qtmips64
+    src/ui/main.cpp
+    src/ui/mainwindow.h
+    src/ui/mainwindow.cpp
+    src/ui/views.h
+    src/ui/views.cpp
+    src/ui/dialogs.h
+    src/ui/dialogs.cpp
+    resources/qtmips64.qrc
+)
+
+target_link_libraries(qtmips64 PRIVATE qtmips64_core Qt6::Widgets)
+
+if (WIN32)
+    file(TO_NATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/qtmips64.ico"
+         QTMIPS64_ICON_PATH)
+    configure_file(resources/qtmips64.rc.in
+                   "${CMAKE_CURRENT_BINARY_DIR}/qtmips64.rc" @ONLY)
+    target_sources(qtmips64 PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/qtmips64.rc")
+endif()
+
+if (APPLE)
+    set_source_files_properties(resources/qtmips64.icns PROPERTIES
+        MACOSX_PACKAGE_LOCATION "Resources")
+    target_sources(qtmips64 PRIVATE resources/qtmips64.icns)
+    set_target_properties(qtmips64 PROPERTIES
+        MACOSX_BUNDLE_ICON_FILE "qtmips64.icns")
+endif()
+
+set_target_properties(qtmips64 PROPERTIES
+    WIN32_EXECUTABLE TRUE
+    MACOSX_BUNDLE TRUE
+    MACOSX_BUNDLE_BUNDLE_NAME "QtMips64"
+    MACOSX_BUNDLE_GUI_IDENTIFIER "org.qtmips64.app"
+    MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
+    MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION}
+)
+
+if (MSVC)
+    add_compile_options(/utf-8)
+    target_compile_options(qtmips64_core PRIVATE /W3)
+    target_compile_options(qtmips64 PRIVATE /W3)
+else()
+    target_compile_options(qtmips64_core PRIVATE -Wall -Wextra)
+    target_compile_options(qtmips64 PRIVATE -Wall -Wextra)
+endif()
+
+enable_testing()
+
+add_executable(qtmips64_tests tests/test_simulator.cpp)
+target_link_libraries(qtmips64_tests PRIVATE qtmips64_core)
+target_compile_definitions(qtmips64_tests PRIVATE
+    QTMIPS64_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
+add_test(NAME qtmips64_core COMMAND qtmips64_tests)
+
+install(TARGETS qtmips64
+    BUNDLE DESTINATION .
+    RUNTIME DESTINATION bin
+)

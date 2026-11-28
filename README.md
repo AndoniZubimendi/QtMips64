@@ -1,17 +1,201 @@
-# WinMIPS64 
+# QtMips64
 
-WinMIPS64 is a simulator of the MIPS architecture, created by Mike Scott (mscott@indigo.ie). Original Website: http://indigo.ie/~mscott
+**QtMips64** es un simulador educativo de la arquitectura MIPS64 con interfaz
+Qt6, pensado para ejecutarse en Linux, Windows y macOS. Es un **port del
+proyecto WinMIPS64**, creado por Mike Scott y mantenido posteriormente por
+Andoni Zubimendi.
 
-Nowadays it is still used for teaching in various spanish-speaking universities.
+- Proyecto original: **WinMIPS64** — <http://indigo.ie/~mscott>
+- Repositorio original: <https://github.com/AndoniZubimendi/WinMIPS64>
+- Versión base del port: **WinMIPS64 1.60**
 
-## Qt6 port
+QtMips64 conserva el motor de ensamblado y simulación de WinMIPS64 y reconstruye
+la interfaz sobre Qt Widgets. La solución MFC/Visual Studio del proyecto
+original no forma parte de esta rama.
 
-A portable Qt6/C++17 implementation lives in [`qt/`](qt/README.md). It reuses
-the simulator engine, rebuilds the MFC interface with Qt Widgets and can be
-built on Linux, Windows and macOS. The original MFC project is kept unchanged.
+## Estado
+
+El port compila y funciona en Linux con Qt 6.12. Fue verificado con:
+
+- ensamblado en dos pasadas;
+- instrucciones enteras, saltos, bucles, memoria y punto flotante;
+- terminal de E/S mapeada en memoria (salida, entrada por teclado y gráficos);
+- reset simple/completo, breakpoints, forwarding, delay slot, BTB y multi-paso;
+- persistencia de opciones, último directorio y último archivo;
+- pruebas automáticas del motor (`ctest`).
+
+Todavía no se compiló en Windows ni en macOS desde este entorno. El código es
+C++17 estándar y la UI usa únicamente Qt Widgets, pero conviene verificar con
+MSVC y con un kit de Qt de cada plataforma antes de publicar binarios.
+
+## Características
+
+- Editor/visor de código ensamblador con breakpoints y seguimiento del PC.
+- Ventanas de registros enteros y de punto flotante.
+- Memoria de datos editable en hexadecimal o como `double`.
+- Diagrama del pipeline y gráfico de ciclos por instrucción.
+- Estadísticas de ejecución, CPI y atascos RAW/WAW/WAR/estructurales.
+- Terminal con E/S mapeada en memoria y gráficos de 50×50 píxeles.
+- Opciones de forwarding, delay slot, Branch Target Buffer y nombres de
+  registros.
+- Configuración de tamaño de memoria y latencias de las unidades funcionales.
+- Apertura por línea de comandos o arrastrando archivos `.s` / `.asm`.
+
+## Requisitos
+
+- CMake 3.21 o superior.
+- Un compilador con C++17.
+- Qt 6.2 o superior con el módulo **Widgets**.
+- Ninja (recomendado) o el generador nativo de la plataforma.
+
+## Compilar y ejecutar
+
+Linux:
 
 ```sh
-cmake -S qt -B qt/build -G Ninja -DCMAKE_BUILD_TYPE=Release
-cmake --build qt/build
-./qt/build/winmips64qt
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+./build/qtmips64
 ```
+
+macOS:
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+cmake --build build
+open build/qtmips64.app
+```
+
+Windows (Visual Studio 2022, con Qt instalado desde el Qt Maintenance Tool):
+
+```bat
+cmake -S . -B build -G "Visual Studio 17 2022" -A x64 ^
+      -DCMAKE_PREFIX_PATH=C:\Qt\6.8.0\msvc2022_64
+cmake --build build --config Release
+build\Release\qtmips64.exe
+```
+
+También se puede abrir un programa directamente:
+
+```sh
+./build/qtmips64 examples/suma.s
+# macOS:
+./build/qtmips64.app/Contents/MacOS/qtmips64 examples/suma.s
+```
+
+## Ejemplos
+
+En `examples/` hay programas listos para probar:
+
+- `hola.s`: salida de texto por la terminal MMIO;
+- `suma.s`: bucle y salida de un entero;
+- `eco.s`: entrada de un entero por teclado y eco.
+
+```sh
+./build/qtmips64 examples/hola.s
+```
+
+## Pruebas
+
+```sh
+ctest --test-dir build --output-on-failure
+# En Windows con generador multiconfig:
+ctest --test-dir build -C Release --output-on-failure
+```
+
+El ejecutable de pruebas no depende de Qt. Verifica el ensamblador, la
+simulación, la memoria, la terminal, los gráficos, la entrada por teclado, los
+resets y los cambios de arquitectura.
+
+## Estructura
+
+```text
+.
+├── CMakeLists.txt
+├── README.md
+├── CHANGES.md
+├── src/
+│   ├── core/             motor portable, sin dependencias de Qt ni MFC
+│   │   ├── types.h       tipos de ancho fijo y constantes del simulador
+│   │   ├── utils.h/.cpp  empaquetado de datos y utilidades del ensamblador
+│   │   ├── pipeline.cpp  pipeline de MIPS64 adaptado de WinMIPS64
+│   │   └── simulator.*   ensamblador, carga de archivos, estado y ejecución
+│   └── ui/               interfaz Qt Widgets
+│       ├── main.cpp
+│       ├── mainwindow.*  MDI, menús, acciones y temporizador de ejecución
+│       ├── views.*       código, registros, datos, pipeline, ciclos, stats, E/S
+│       └── dialogs.*     arquitectura y edición de valores
+├── tests/                pruebas del motor
+├── examples/             programas MIPS64 de ejemplo
+├── resources/            ícono, recursos Qt y recurso de Windows
+└── docs/                 documentación heredada de WinMIPS64
+```
+
+La UI mantiene la organización MDI del original: una ventana principal con
+subventanas para código, registros, memoria de datos, pipeline, ciclos,
+estadísticas, instrucciones y terminal. Los atajos siguen el esquema de
+WinMIPS64: F4, F7, F8, F10, F5, Ctrl+R, Ctrl+F, Ctrl+A y Ctrl+T.
+
+## Relación con WinMIPS64
+
+El port se hizo en una rama separada para no alterar el proyecto MFC original.
+En esta rama:
+
+- se eliminaron la solución de Visual Studio y el código MFC;
+- el motor se adaptó a C++17 portable;
+- la interfaz se reimplementó con Qt Widgets;
+- los archivos `.ini`, `.las` y `.pth` de Windows se reemplazaron por
+  `QSettings`;
+- se agregaron pruebas, ejemplos y un ícono propio.
+
+El motor de `src/core/` deriva directamente de `pipeline.cpp`, `utils.cpp` y la
+lógica de ensamblado de `CWinMIPS64Doc` del proyecto original. Si se corrige un
+bug en WinMIPS64, conviene revisar si también afecta a QtMips64.
+
+## Decisiones del port
+
+- **Motor separado de la UI.** La lógica de ensamblado y simulación quedó en
+  `src/core/simulator.h/.cpp`; las vistas Qt sólo leen el estado y llaman a
+  operaciones como `loadFile`, `step`, `stepMulti`, `reset` o `inputChar`.
+- **Tipos de ancho fijo.** `WORD32` era `unsigned long` en MFC (64 bits en
+  Linux). Ahora se usan `uint8_t`/`uint16_t`/`uint32_t`/`uint64_t`, lo que hace
+  que las palabras de instrucción y los registros tengan el tamaño correcto en
+  todas las plataformas.
+- **Accesos no alineados portables.** El original accedía a memoria con casts
+  como `*(WORD32*)&data[i]`. QtMips64 usa `loadRaw`/`storeRaw`, que ensamblan y
+  desensamblan little-endian byte a byte, sin problemas de alineación ni de
+  aliasing estricto.
+- **Archivos de entrada tolerantes.** Se aceptan finales de línea CRLF y BOM
+  UTF-8, algo habitual en archivos creados en Windows.
+- **Configuración portable.** Las opciones, la geometría, el último directorio
+  y el último archivo se guardan con `QSettings`.
+- **Locale numérico fijo.** El ensamblador y la visualización de punto flotante
+  usan el locale `C`, para que el separador decimal sea siempre `.` aunque el
+  sistema esté configurado con coma decimal.
+- **Vistas dibujadas a mano.** El código, los registros, la memoria, el
+  pipeline, los ciclos y la terminal se dibujan con `QPainter`; no se
+  reutilizaron los recursos `.rc` de MFC.
+
+## Diferencias conocidas
+
+- El port mantiene un único programa/documento cargado a la vez. Las
+  subventanas son vistas de ese mismo estado; no se implementó el manejo de
+  múltiples documentos simultáneos del MDI original.
+- La barra de herramientas, la impresión, OLE y las asociaciones de archivos
+  de Windows no se portaron. La barra de herramientas ya estaba deshabilitada
+  en el original.
+- La disposición inicial de las subventanas es un mosaico propio; el menú
+  **Ventana → Mosaico** usa el mosaico estándar de `QMdiArea`.
+- La ventana de ciclos muestra el histograma de etapas; la ventana de
+  instrucciones es una vista adicional.
+- `docs/` conserva documentación de referencia heredada de WinMIPS64. No es
+  documentación específica de la interfaz Qt.
+
+## Créditos
+
+- **WinMIPS64 original:** Mike Scott (2003-2013) y Andoni Zubimendi
+  (2014-2020).
+- **QtMips64:** port portable a Qt6 construido sobre el motor y el
+  comportamiento de WinMIPS64.
+
+El ícono de QtMips64 (`resources/qtmips64.svg`) es original de este proyecto.
