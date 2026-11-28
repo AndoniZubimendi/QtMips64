@@ -147,12 +147,12 @@ private:
 	int openit(const std::filesystem::path& path);
 	int openfile(const std::filesystem::path& path);
 
-	BOOL getcodesym(char*& ptr, WORD32* m);
-	BOOL getdatasym(char*& ptr, WORD32* m);
-	int instruction(char* start);
-	BOOL directive(int pass, char* ptr, char* line);
-	int first_pass(char* line, int lineptr);
-	int second_pass(char* line, int lineptr);
+	BOOL getcodesym(const char*& ptr, WORD32* m);
+	BOOL getdatasym(const char*& ptr, WORD32* m);
+	int instruction(const char* start);
+	BOOL directive(int pass, const char* ptr, const char* line);
+	int first_pass(const char* line, int lineptr);
+	int second_pass(const char* line, int lineptr);
 
 	void process_result(RESULT* result, BOOL show);
 	int one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show);

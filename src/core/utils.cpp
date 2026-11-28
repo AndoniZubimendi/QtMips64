@@ -145,7 +145,7 @@ int compare(std::string_view s1, std::string_view s2)
 
 }
 
-char* skipover(char* ptr, char c)
+const char* skipover(const char* ptr, char c)
 { // skip over anything to get to c
 
 	int res;
@@ -161,7 +161,7 @@ char* skipover(char* ptr, char c)
 	return ptr;
 }
 
-char* skip(char* ptr, char c)
+const char* skip(const char* ptr, char c)
 { // skip over next c
 
 	ptr = eatwhite(ptr);
@@ -195,7 +195,7 @@ int is_symbol(const char* start)
 	return 0;
 }
 
-char* eatwhite(char* ptr)
+const char* eatwhite(const char* ptr)
 {
 	if (ptr == nullptr) return nullptr;
 
@@ -204,7 +204,7 @@ char* eatwhite(char* ptr)
 	return ptr;
 }
 
-int getreg(char*& ptr)
+int getreg(const char*& ptr)
 {
 	int n, ch, type;
 	ptr = eatwhite(ptr);
@@ -266,7 +266,7 @@ int getreg(char*& ptr)
 	return n;
 }
 
-int fgetreg(char*& ptr)
+int fgetreg(const char*& ptr)
 {
 	int n;
 	ptr = eatwhite(ptr);
@@ -281,7 +281,7 @@ int fgetreg(char*& ptr)
 	return n;
 }
 
-WORD64 strtoint64(char* ptr, char** end, int b)
+WORD64 strtoint64(const char* ptr, const char** end, int b)
 {
 	WORD64 n = 0;
 	int ch, s = 0;
@@ -338,7 +338,7 @@ WORD64 strtoint64(char* ptr, char** end, int b)
 	return n;
 }
 
-BOOL getfullnum(char*& ptr, WORD64* num)
+BOOL getfullnum(const char*& ptr, WORD64* num)
 {
 	WORD64 m;
 	*num = 0;
@@ -354,7 +354,7 @@ BOOL getfullnum(char*& ptr, WORD64* num)
 	return TRUE;
 }
 
-BOOL getdouble(char*& ptr, double* num)
+BOOL getdouble(const char*& ptr, double* num)
 {
 	double m;
 	ptr = eatwhite(ptr);
@@ -362,14 +362,14 @@ BOOL getdouble(char*& ptr, double* num)
 	//  if (*ptr=='#') ptr++;   /* skip over # */
 	if (!isdigit(*ptr) && *ptr != '.' && *ptr != '-' && *ptr != '+') return FALSE;
 
-	m = strtod(ptr, &ptr);
+	m = strtod(ptr, const_cast<char**>(&ptr));
 
 	*num = m;
 
 	return TRUE;
 }
 
-BOOL getnum(char*& ptr, WORD32* n)
+BOOL getnum(const char*& ptr, WORD32* n)
 {
 	int sign = 1;
 	ptr = eatwhite(ptr);
@@ -380,7 +380,7 @@ BOOL getnum(char*& ptr, WORD32* n)
 	if (*ptr == '-') { sign = -1; ptr++; }
 	if (*ptr == '+') ptr++;
 
-	*n = static_cast<int>(strtoul(ptr, &ptr, 0));
+	*n = static_cast<int>(strtoul(ptr, const_cast<char**>(&ptr), 0));
 
 	*n *= sign;
 
@@ -392,7 +392,7 @@ BOOL getnum(char*& ptr, WORD32* n)
    This should use a hash table....
 */
 
-BOOL getsym(symbol_table* table, int size, char*& ptr, WORD32* n)
+BOOL getsym(symbol_table* table, int size, const char*& ptr, WORD32* n)
 {
 	int k, incr;
 	WORD32 m;

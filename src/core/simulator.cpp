@@ -507,21 +507,21 @@ int Simulator::openit(const std::filesystem::path& path)
 	return 0;
 }
 
-BOOL Simulator::getcodesym(char*& ptr, WORD32* m)
+BOOL Simulator::getcodesym(const char*& ptr, WORD32* m)
 {
 	return getsym(code_table, static_cast<int>(code_symptr), ptr, m);
 }
 
-BOOL Simulator::getdatasym(char*& ptr, WORD32* m)
+BOOL Simulator::getdatasym(const char*& ptr, WORD32* m)
 {
 	return getsym(data_table, static_cast<int>(data_symptr), ptr, m);
 }
 
-int Simulator::instruction(char* start)
+int Simulator::instruction(const char* start)
 {
 	int i = 0;
 	char text[10];
-	char* ptr = start;
+	const char* ptr = start;
 
 	if (ptr == nullptr) return -1;
 	while (i < 10 && !delimiter(*ptr))
@@ -540,7 +540,7 @@ int Simulator::instruction(char* start)
 	return i;
 }
 
-BOOL Simulator::directive(int pass, char* ptr, char* line)
+BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 {
 	BOOL zero, bs;
 	WORD32 num, m;
@@ -585,7 +585,7 @@ BOOL Simulator::directive(int pass, char* ptr, char* line)
 		sc = *ptr;
 		ptr++;
 		num = 0;
-		iptr = ptr;
+		iptr = const_cast<char*>(ptr);
 		bs = FALSE;
 		while (*iptr != sc)
 		{
@@ -893,10 +893,10 @@ BOOL Simulator::directive(int pass, char* ptr, char* line)
 }
 
 // Fill in symbol tables and check for syntax errors.
-int Simulator::first_pass(char* line, int lineptr)
+int Simulator::first_pass(const char* line, int lineptr)
 {
 	int len;
-	char* ptr = line;
+	const char* ptr = line;
 
 	ptr = eatwhite(ptr);
 	if (ptr == nullptr) return 0;
@@ -958,18 +958,18 @@ int Simulator::first_pass(char* line, int lineptr)
 	return 1;
 }
 
-int Simulator::second_pass(char* line, int lineptr)
+int Simulator::second_pass(const char* line, int lineptr)
 {
 	WORD32 w;
 	WORD32 op, code_word = 0;
 	WORD32 flags = 0;
 	BYTE b[4];
 	int i, instruct;
-	char* start, * end, * fin;
+	const char* start, * end, * fin;
 	int rs, rt, rd, sub, type;
 	BOOL error = TRUE;
 
-	char* ptr = line;
+	const char* ptr = line;
 	ptr = eatwhite(ptr);
 	if (ptr == nullptr)
 		return 0;  /* blank line */
@@ -1474,7 +1474,7 @@ bool Simulator::inputChar(unsigned int nChar)
 				number.d = atof(inputLine_.c_str());
 			else
 				number.s = static_cast<SIGNED64>(strtoint64(
-					const_cast<char*>(inputLine_.c_str()), nullptr, 10));
+					const_cast<const char*>(inputLine_.c_str()), nullptr, 10));
 			storeRaw<WORD64>(&cpu.mm[8], number.u);
 			inputLine_.clear();
 			cpu.Terminal += '\n';
