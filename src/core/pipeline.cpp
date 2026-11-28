@@ -41,7 +41,7 @@ int PipelineEngine::tick(RESULT& result_ref)
 	}
 
 	result->WB = status;
-	result->MEM = mem_stage(&result->memrr);
+	result->MEM = mem_stage(result->memrr);
 
 	//	int extype=pipe->integer.ins.type;
 	//	if (extype==STORE || extype==FSTORE)
@@ -53,12 +53,12 @@ int PipelineEngine::tick(RESULT& result_ref)
 	//	}
 	//	else
 	//	{
-	ex_mul(&result->mulrr, result->MULTIPLIER);
-	ex_add(&result->addrr, result->ADDER);
-	result->DIVIDER = ex_div(&result->divrr);
-	result->EX = ex_int(&result->exrr);
+	ex_mul(result->mulrr, result->MULTIPLIER);
+	ex_add(result->addrr, result->ADDER);
+	result->DIVIDER = ex_div(result->divrr);
+	result->EX = ex_int(result->exrr);
 	//	}
-	result->ID = id_stage(&result->idrr);
+	result->ID = id_stage(result->idrr);
 	result->IF = if_stage();
 
 	/* Copy Write to Read registers */

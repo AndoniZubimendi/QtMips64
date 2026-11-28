@@ -17,14 +17,13 @@ Simulator::Simulator()
 	  terminal_(memory_),
 	  engine_(cpu_, pipe_, terminal_)
 {
-	init_processor(&cpu_, static_cast<int>(codeSize_), static_cast<int>(dataSize_));
-	init_pipeline(&pipe_, static_cast<int>(addLatency_),
-	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
+	cpu_.reset();
+	pipe_.reset(static_cast<int>(addLatency_),
+	            static_cast<int>(mulLatency_),
+	            static_cast<int>(divLatency_));
 
 	allocateMemory();
 
-	cpu_.status = RUNNING;
-	cpu_.fp_cc = false;
 	terminal_.reset();
 
 	clear();
@@ -35,20 +34,8 @@ Simulator::~Simulator() = default;
 
 void Simulator::allocateMemory()
 {
-	memory_.resize(codeSize_, dataSize_);
+	memory_.resize(codeSize_, dataSize_, cpu_);
 	assembler_.resize(codeSize_, dataSize_);
-
-	cpu_.codesize = codeSize_;
-	cpu_.datasize = dataSize_;
-	bindProcessorPointers();
-}
-
-void Simulator::bindProcessorPointers()
-{
-	cpu_.code = memory_.code();
-	cpu_.cstat = memory_.codeStats();
-	cpu_.data = memory_.data();
-	cpu_.dstat = memory_.dataStats();
 }
 
 void Simulator::clear()
@@ -61,20 +48,14 @@ void Simulator::clear()
 
 void Simulator::resetState()
 {
-	init_pipeline(&pipe_, static_cast<int>(addLatency_),
-	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
+	pipe_.reset(static_cast<int>(addLatency_),
+	            static_cast<int>(mulLatency_),
+	            static_cast<int>(divLatency_));
 
-	cpu_.PC = 0;
-	for (std::size_t i = 0; i < cpu_.rreg.size(); i++)
-	{
-		cpu_.rreg[i].val = cpu_.wreg[i].val = 0;
-		cpu_.rreg[i].source = cpu_.wreg[i].source = FROM_REGISTER;
-	}
+	cpu_.reset();
 	memory_.resetCodeStats();
-	cpu_.status = RUNNING;
 	clear();
 	terminal_.reset();
-	cpu_.fp_cc = false;
 	statusText_ = "Listo";
 	errorText_.clear();
 }
@@ -106,14 +87,13 @@ void Simulator::setArchitecture(const unsigned codeBits, const unsigned dataBits
 	delaySlot_ = false;
 	branchTargetBuffer_ = false;
 
-	init_processor(&cpu_, static_cast<int>(codeSize_), static_cast<int>(dataSize_));
-	init_pipeline(&pipe_, static_cast<int>(addLatency_),
-	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
+	cpu_.reset();
+	pipe_.reset(static_cast<int>(addLatency_),
+	            static_cast<int>(mulLatency_),
+	            static_cast<int>(divLatency_));
 	allocateMemory();
 	assembler_.reset();
 	clear();
-	cpu_.status = RUNNING;
-	cpu_.fp_cc = false;
 	terminal_.reset();
 	statusText_ = "Arquitectura actualizada";
 }

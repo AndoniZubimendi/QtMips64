@@ -66,7 +66,7 @@ int PipelineEngine::if_stage() const {
 		if (pipe_.branch && pipe_.active) pipe_.if_id.NPC = pipe_.destination;
 	}
 	status = OK;
-	if (pipe_.if_id.NPC >= cpu_.codesize)
+	if (pipe_.if_id.NPC >= cpu_.code.size())
 	{
 		status = NO_SUCH_CODE_MEMORY;
 		pipe_.active = false;

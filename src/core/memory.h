@@ -10,12 +10,14 @@
 namespace qtmips64 {
 
 // Owns the code/data memories and their status maps.  The processor keeps
-// non-owning spans into these buffers, so resize() must be followed by
-// Simulator::bindProcessorPointers().
+// non-owning spans into these buffers, so resize() invalidates them; the
+// overload that takes a processor rebinds its spans in one operation.
 class Memory
 {
 public:
 	void resize(std::size_t codeSize, std::size_t dataSize);
+	void resize(std::size_t codeSize, std::size_t dataSize, processor& cpu);
+	void bind(processor& cpu);
 
 	std::span<BYTE> code() { return code_; }
 	std::span<BYTE> codeStats() { return codeStats_; }

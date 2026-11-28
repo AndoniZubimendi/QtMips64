@@ -8,7 +8,7 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::mem_stage(int* rawreg) const {
+int PipelineEngine::mem_stage(int& rawreg) const {
 	int i, opcode, function, status, type, rB;
 	instruction ins;
 	BYTE   b;
@@ -37,7 +37,7 @@ int PipelineEngine::mem_stage(int* rawreg) const {
 		status = LOADS;
 		unavail(&cpu_, BOTH, ins.rt);
 
-		if (ptr >= cpu_.datasize && (ptr < MmioBase || ptr >= MmioBase + MmioSize))
+		if (ptr >= cpu_.data.size() && (ptr < MmioBase || ptr >= MmioBase + MmioSize))
 		{
 			pipe_.mem_wb.LMD = 0;
 			status = NO_SUCH_DATA_MEMORY;
@@ -176,10 +176,10 @@ int PipelineEngine::mem_stage(int* rawreg) const {
 	case STORE:
 	case FSTORE:
 		rB = pipe_.ex_mem.rB;
-		if (!available(&cpu_, rB)) { *rawreg = rB; return RAW; }
+		if (!available(&cpu_, rB)) { rawreg = rB; return RAW; }
 		status = STORES;
 
-		if (ptr >= cpu_.datasize && (ptr < MmioBase || ptr >= MmioBase + MmioSize))
+		if (ptr >= cpu_.data.size() && (ptr < MmioBase || ptr >= MmioBase + MmioSize))
 		{
 			status = NO_SUCH_DATA_MEMORY;
 		}

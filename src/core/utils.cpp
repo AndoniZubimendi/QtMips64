@@ -429,46 +429,6 @@ bool getsym(const symbol_table* table, const int size, const char*& ptr, WORD32*
 	return false;
 }
 
-void init_processor(processor* cpu, const int codesize, const int datasize)
-{
-	for (std::size_t i = 0; i < cpu->rreg.size(); i++)
-	{
-		cpu->rreg[i].val = cpu->wreg[i].val = 0;
-		cpu->rreg[i].source = cpu->wreg[i].source = FROM_REGISTER;
-	}
-	cpu->PC = 0;
-	cpu->codesize = codesize;
-	cpu->datasize = datasize;
-	cpu->code = {};
-	cpu->cstat = {};
-	cpu->data = {};
-	cpu->dstat = {};
-	cpu->status = RUNNING;
-}
-
-void init_pipeline(pipeline* pipe, const int ADDS, const int MULS, const int DIVS)
-{
-	int i;
-	pipe->branch = false;
-	pipe->destination = 0;
-	pipe->ADD_LATENCY = ADDS;
-	pipe->MUL_LATENCY = MULS;
-	pipe->DIV_LATENCY = DIVS;
-
-	pipe->if_id.active = false;
-	pipe->integer.active = false;
-	pipe->ex_mem.active = false;
-	pipe->mem_wb.active = false;
-	for (i = 0; i < ADDS; i++) pipe->a[i].active = false;
-	for (i = 0; i < MULS; i++) pipe->m[i].active = false;
-	pipe->div.active = false;
-	pipe->div.cycles = 0;
-	pipe->active = true;
-	pipe->halting = false;
-	pipe->mem_wb.condition = true;
-	pipe->ex_mem.condition = true;
-}
-
 static std::array<char const*, 32> conventionRegisterName = {
   "0 ",
   "at",

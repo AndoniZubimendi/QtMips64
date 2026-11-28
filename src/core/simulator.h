@@ -174,7 +174,6 @@ private:
 	std::string errorText_;
 
 	void allocateMemory();
-	void bindProcessorPointers();
 	void clear();
 	void resetState();
 

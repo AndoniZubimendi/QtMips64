@@ -14,6 +14,21 @@ void Memory::resize(const std::size_t codeSize, const std::size_t dataSize)
 	screen_.assign(GBYTES, MIPS_WHITE);
 }
 
+void Memory::resize(const std::size_t codeSize, const std::size_t dataSize,
+                    processor& cpu)
+{
+	resize(codeSize, dataSize);
+	bind(cpu);
+}
+
+void Memory::bind(processor& cpu)
+{
+	cpu.code = code_;
+	cpu.cstat = codeStats_;
+	cpu.data = data_;
+	cpu.dstat = dataStats_;
+}
+
 void Memory::resetCode()
 {
 	std::ranges::fill(code_, static_cast<BYTE>(0));

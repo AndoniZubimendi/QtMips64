@@ -33,8 +33,6 @@ extern bool getdouble(const char*& ptr, double*);
 extern bool getfullnum(const char*&, WORD64*);
 extern bool getnum(const char*&, WORD32*);
 extern bool getsym(const symbol_table*, int, const char*&, WORD32*);
-extern void init_processor(processor*, int, int);
-extern void init_pipeline(pipeline*, int, int, int);
 extern char* registerName(int regnum, char* buffer, bool registerAsNumber);
 
 } // namespace qtmips64

@@ -32,6 +32,7 @@ find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
 
 add_library(qtmips64_core STATIC
     src/core/types.h
+    src/core/machine.cpp
     src/core/utils.h
     src/core/utils.cpp
     src/core/pipeline.cpp

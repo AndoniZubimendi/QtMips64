@@ -29,12 +29,12 @@ public:
 
 private:
 	int if_stage() const;
-	int id_stage(int* rawreg) const;
-	int ex_div(int* rawreg) const;
-	void ex_mul(int* rawreg, std::span<int> status) const;
-	void ex_add(int* rawreg, std::span<int> status) const;
-	int ex_int(int* rawreg) const;
-	int mem_stage(int* rawreg) const;
+	int id_stage(int& rawreg) const;
+	int ex_div(int& rawreg) const;
+	void ex_mul(int& rawreg, std::span<int> status) const;
+	void ex_add(int& rawreg, std::span<int> status) const;
+	int ex_int(int& rawreg) const;
+	int mem_stage(int& rawreg) const;
 	int wb_stage() const;
 
 	processor& cpu_;

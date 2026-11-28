@@ -330,8 +330,6 @@ struct reg
 struct processor
 {
 	int    status;
-	WORD32 codesize;
-	WORD32 datasize;
 	std::span<BYTE> code;
 	std::span<BYTE> cstat;
 	std::span<BYTE> data;
@@ -340,6 +338,8 @@ struct processor
 	std::array<reg, RegisterCount> rreg;
 	std::array<reg, RegisterCount> wreg;
 	bool fp_cc;
+
+	void reset();
 };
 
 struct if_id_reg
@@ -401,6 +401,8 @@ struct pipeline
 	id_ex_reg div;
 	ex_mem_reg ex_mem;
 	mem_wb_reg  mem_wb;
+
+	void reset(int addLatency, int mulLatency, int divLatency);
 };
 
 struct entry

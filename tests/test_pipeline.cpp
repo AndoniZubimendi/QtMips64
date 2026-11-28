@@ -479,7 +479,7 @@ val: .byte 0, 0, 0, 0, 0, 0, 0, 0
 	check(sim.halted(), "mem_model debe terminar");
 	check(sim.cpu().rreg[2].val == 0x34, "lb debe leer el byte escrito");
 	check(sim.cpu().rreg[3].val == 0x34, "ld debe leer el doubleword escrito");
-	check(sim.cpu().data.size() == sim.cpu().datasize, "data span debe cubrir toda la memoria de datos");
+	check(sim.cpu().data.size() == sim.dataSize(), "data span debe cubrir toda la memoria de datos");
 	check(sim.terminal().screen().size() == static_cast<std::size_t>(GBYTES), "screen span debe cubrir la terminal gráfica");
 	std::filesystem::remove(path);
 }

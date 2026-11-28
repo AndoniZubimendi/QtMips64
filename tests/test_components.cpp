@@ -74,6 +74,36 @@ void testMemory()
 	check(memory.screen()[7] == MIPS_WHITE, "resetScreen debe limpiar screen");
 }
 
+void testMachineLifecycle()
+{
+	processor cpu{};
+	cpu.PC = 4;
+	cpu.status = HALTED;
+	cpu.fp_cc = true;
+	cpu.rreg[1].val = cpu.wreg[1].val = 7;
+	cpu.rreg[1].source = cpu.wreg[1].source = FROM_MEM;
+
+	cpu.reset();
+	check(cpu.PC == 0 && cpu.status == RUNNING && !cpu.fp_cc,
+	      "processor::reset debe restaurar PC, estado y fp_cc");
+	check(cpu.rreg[1].val == 0 && cpu.wreg[1].val == 0 &&
+	      cpu.rreg[1].source == FROM_REGISTER &&
+	      cpu.wreg[1].source == FROM_REGISTER,
+	      "processor::reset debe limpiar registros");
+
+	pipeline pipe{};
+	pipe.reset(3, 5, 10);
+	check(pipe.ADD_LATENCY == 3 && pipe.MUL_LATENCY == 5 &&
+	      pipe.DIV_LATENCY == 10 && pipe.active && !pipe.halting,
+	      "pipeline::reset debe restaurar latencias y estado");
+
+	Memory memory;
+	memory.resize(0x40, 0x20, cpu);
+	check(cpu.code.size() == 0x40 && cpu.cstat.size() == 0x40 &&
+	      cpu.data.size() == 0x20 && cpu.dstat.size() == 0x20,
+	      "Memory::resize con processor debe enlazar todos los spans");
+}
+
 void testAssembler()
 {
 	Memory memory;
@@ -228,7 +258,7 @@ void testHistory()
 
 	processor cpu{};
 	pipeline pipe{};
-	init_pipeline(&pipe, 4, 7, 24);
+	pipe.reset(4, 7, 24);
 	pipe.active = true;
 	pipe.if_id.active = true;
 	pipe.if_id.IR = 0;
@@ -272,18 +302,13 @@ void testHistory()
 void testPipelineEngine()
 {
 	Memory memory;
-	memory.resize(0x100, 0x100);
-	Terminal terminal(memory);
-
 	processor cpu{};
 	pipeline pipe{};
-	init_processor(&cpu, 0x100, 0x100);
-	init_pipeline(&pipe, 4, 7, 24);
+	cpu.reset();
+	memory.resize(0x100, 0x100, cpu);
+	pipe.reset(4, 7, 24);
 
-	cpu.code = memory.code();
-	cpu.cstat = memory.codeStats();
-	cpu.data = memory.data();
-	cpu.dstat = memory.dataStats();
+	Terminal terminal(memory);
 
 	PipelineEngine engine(cpu, pipe, terminal);
 	PipelineConfig config;
@@ -304,6 +329,7 @@ void testPipelineEngine()
 int main()
 {
 	testMemory();
+	testMachineLifecycle();
 	testAssembler();
 	testTerminal();
 	testSimulationStats();
