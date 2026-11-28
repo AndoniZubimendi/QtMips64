@@ -11,6 +11,7 @@
 
 #include "assembler.h"
 #include "memory.h"
+#include "pipeline_engine.h"
 #include "terminal.h"
 #include "types.h"
 #include "utils.h"
@@ -126,6 +127,7 @@ private:
 	Memory memory_;
 	Assembler assembler_;
 	Terminal terminal_;
+	PipelineEngine engine_; 
 
 	std::string errorText_;
 

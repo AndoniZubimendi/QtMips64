@@ -13,7 +13,8 @@
 namespace qtmips64 {
 
 Simulator::Simulator()
-	: assembler_(memory_, CODESIZE, DATASIZE)
+	: assembler_(memory_, CODESIZE, DATASIZE),
+	  engine_(cpu, pipe)
 {
 	init_processor(&cpu, static_cast<int>(CODESIZE), static_cast<int>(DATASIZE));
 	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
@@ -165,8 +166,8 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 
 	if (cpuarg->status == HALTED) return HALTED;
 
-	status = clock_tick(pipearg, cpuarg, forwarding, delay_slot,
-	                    branch_target_buffer, &result);
+	engine_.configure({forwarding, delay_slot, branch_target_buffer});
+	status = engine_.tick(result);
 
 	cycles++;
 	process_result(&result, show);

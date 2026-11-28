@@ -27,6 +27,8 @@ add_library(qtmips64_core STATIC
     src/core/assembler.cpp
     src/core/terminal.h
     src/core/terminal.cpp
+    src/core/pipeline_engine.h
+    src/core/pipeline_engine.cpp
     src/core/simulator.h
     src/core/simulator.cpp
     src/core/simulator_loader.cpp
