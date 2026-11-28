@@ -114,9 +114,12 @@ union DOUBLE64 {
 
 /* pipeline stage status */
 
-constexpr auto NOT_A_BRANCH = 0;
-constexpr auto BRANCH_TAKEN = 1;
-constexpr auto BRANCH_NOT_TAKEN = 2;
+enum class BranchCondition : std::uint8_t
+{
+	NotABranch = 0,
+	Taken = 1,
+	NotTaken = 2
+};
 
 enum class PipelineStatus : std::uint8_t
 {

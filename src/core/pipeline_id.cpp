@@ -9,7 +9,7 @@ namespace qtmips64 {
 PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	PipelineStatus status;
 	InstructionType type;
-	int branch_status;
+	BranchCondition branch_status;
 	instruction ins;
 	bool predictable;
 	WORD64 A = 0;
@@ -110,7 +110,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 
 	/* jumps and branches (and FPs) */
 	branch_complete = false;
-	branch_status = NOT_A_BRANCH;
+	branch_status = BranchCondition::NotABranch;
 	predictable = false;
 	/*
 	   Lots of good reasons for holding an instruction back in ID
@@ -219,17 +219,17 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 
 		branch_complete = true;
-		branch_status = BRANCH_NOT_TAKEN;
+		branch_status = BranchCondition::NotTaken;
 		predictable = true;
 		if (ins.opcode == I_BEQ && (A == B))
 		{
-			branch_status = BRANCH_TAKEN;
+			branch_status = BranchCondition::Taken;
 			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (ins.opcode == I_BNE && (A != B))
 		{
-			branch_status = BRANCH_TAKEN;
+			branch_status = BranchCondition::Taken;
 			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
@@ -238,17 +238,17 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 
 	case InstructionType::Bc:
 		branch_complete = true;
-		branch_status = BRANCH_NOT_TAKEN;
+		branch_status = BranchCondition::NotTaken;
 		predictable = true;
 		if (ins.tf && cpu_.fp_cc)
 		{
-			branch_status = BRANCH_TAKEN;
+			branch_status = BranchCondition::Taken;
 			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (!ins.tf && !cpu_.fp_cc)
 		{
-			branch_status = BRANCH_TAKEN;
+			branch_status = BranchCondition::Taken;
 			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
@@ -259,17 +259,17 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 
 		branch_complete = true;
-		branch_status = BRANCH_NOT_TAKEN;
+		branch_status = BranchCondition::NotTaken;
 		predictable = true;
 		if (B == 0 && ins.opcode == I_BEQZ)
 		{
-			branch_status = BRANCH_TAKEN;
+			branch_status = BranchCondition::Taken;
 			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (B != 0 && ins.opcode == I_BNEZ)
 		{
-			branch_status = BRANCH_TAKEN;
+			branch_status = BranchCondition::Taken;
 			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
@@ -277,7 +277,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		break;
 	case InstructionType::Jump:
 		predictable = true;
-		branch_status = BRANCH_TAKEN;
+		branch_status = BranchCondition::Taken;
 		if (ins.opcode == I_J)
 		{
 			branch_complete = true;
@@ -301,7 +301,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	case InstructionType::JReg:
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 
-		branch_status = BRANCH_TAKEN;
+		branch_status = BranchCondition::Taken;
 		if (ins.opcode == I_SPECIAL && ins.function == R_JR)
 		{
 			branch_complete = true;
@@ -334,7 +334,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 
 	if (config_.branch_target_buffer && predictable && !pipe_.if_id.active)
 	{
-		if (branch_status == BRANCH_TAKEN)
+		if (branch_status == BranchCondition::Taken)
 		{
 			status = PipelineStatus::BranchTakenStall;
 			if ((cpu_.cstat[pipe_.if_id.IR] & BranchPredictedFlag) == 0)
@@ -349,7 +349,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 				status = PipelineStatus::Ok;
 			}
 		}
-		if (branch_status == BRANCH_NOT_TAKEN)
+		if (branch_status == BranchCondition::NotTaken)
 		{
 			if (pipe_.if_id.predicted)
 			{ // its was predicted, but it didn't happen!
@@ -369,7 +369,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	}
 	else
 	{
-		if (branch_status == BRANCH_TAKEN) status = PipelineStatus::BranchTakenStall;
+		if (branch_status == BranchCondition::Taken) status = PipelineStatus::BranchTakenStall;
 	}
 
 
