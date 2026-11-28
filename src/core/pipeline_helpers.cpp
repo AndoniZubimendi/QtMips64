@@ -220,7 +220,7 @@ int parse(const WORD32 instruct, instruction* ins)
 bool available(const processor* cpu, const int r)
 {
 	if (r == 0) return true;
-	if (cpu->rreg[r].source <= NOT_AVAILABLE) return false;
+	if (cpu->rreg[r].source <= RegisterSource::NotAvailable) return false;
 	return true;
 }
 
@@ -228,13 +228,13 @@ void unavail(processor* cpu, const int type, const int r)
 {
 	if (type == READ || type == BOTH)
 	{
-		if (cpu->rreg[r].source > NOT_AVAILABLE) cpu->rreg[r].source = NOT_AVAILABLE;
+		if (cpu->rreg[r].source > RegisterSource::NotAvailable) cpu->rreg[r].source = RegisterSource::NotAvailable;
 		else
 			cpu->rreg[r].source--;  // even less available!
 	}
 	if (type == WRITE || type == BOTH)
 	{
-		if (cpu->wreg[r].source > NOT_AVAILABLE) cpu->wreg[r].source = NOT_AVAILABLE;
+		if (cpu->wreg[r].source > RegisterSource::NotAvailable) cpu->wreg[r].source = RegisterSource::NotAvailable;
 		else
 			cpu->wreg[r].source--;
 	}
@@ -242,19 +242,19 @@ void unavail(processor* cpu, const int type, const int r)
 
 void make_available(processor* cpu, const int r, const WORD64 lmd)
 {
-	if (cpu->rreg[r].source < NOT_AVAILABLE)
+	if (cpu->rreg[r].source < RegisterSource::NotAvailable)
 		cpu->rreg[r].source++;
 	else
 	{
-		cpu->rreg[r].source = FROM_REGISTER;
+		cpu->rreg[r].source = RegisterSource::Register;
 		cpu->rreg[r].val = lmd;
 	}
 
-	if (cpu->wreg[r].source < NOT_AVAILABLE)
+	if (cpu->wreg[r].source < RegisterSource::NotAvailable)
 		cpu->wreg[r].source++;
 	else
 	{
-		cpu->wreg[r].source = FROM_REGISTER;
+		cpu->wreg[r].source = RegisterSource::Register;
 		cpu->wreg[r].val = lmd;
 	}
 

@@ -169,7 +169,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 		if (config_.forwarding && ins.rt != 0)
 		{
 			cpu_.wreg[ins.rt].val = pipe_.mem_wb.LMD;
-			cpu_.wreg[ins.rt].source = FROM_MEM;
+			cpu_.wreg[ins.rt].source = RegisterSource::Mem;
 		}
 		break;
 	case STORE:
@@ -238,21 +238,21 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 	case REG3X:
 	case REG3F:
 	case REG2S:
-		if (condition && config_.forwarding && ins.rd != 0) cpu_.wreg[ins.rd].source = FROM_MEM;
+		if (condition && config_.forwarding && ins.rd != 0) cpu_.wreg[ins.rd].source = RegisterSource::Mem;
 		break;
 	case REG1I:
 	case REG2I:
 	case REGDI:
-		if (config_.forwarding && ins.rt != 0) cpu_.wreg[ins.rt].source = FROM_MEM;
+		if (config_.forwarding && ins.rt != 0) cpu_.wreg[ins.rt].source = RegisterSource::Mem;
 		break;
 	case REGID:
 	case REG2F:
-		if (config_.forwarding && ins.rd != 0) cpu_.wreg[ins.rd].source = FROM_MEM;
+		if (config_.forwarding && ins.rd != 0) cpu_.wreg[ins.rd].source = RegisterSource::Mem;
 		break;
 	case JUMP:
 	case JREG:
 		if (config_.forwarding && (opcode == I_JAL || (opcode == I_SPECIAL && function == R_JALR)))
-			cpu_.wreg[31].source = FROM_MEM;
+			cpu_.wreg[31].source = RegisterSource::Mem;
 		break;
 	default:
 		break;

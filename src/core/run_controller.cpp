@@ -51,7 +51,7 @@ StepOutcome RunController::oneCycle()
 	StepOutcome outcome;
 	RESULT result{};
 
-	if (cpu_.status == HALTED)
+	if (cpu_.status == ProcessorStatus::Halted)
 	{
 		outcome.state = StepState::Halted;
 		return outcome;
@@ -70,7 +70,7 @@ StepOutcome RunController::oneCycle()
 	}
 	if (status == HALTED)
 	{
-		cpu_.status = HALTED;
+		cpu_.status = ProcessorStatus::Halted;
 		outcome.state = StepState::Halted;
 	}
 
@@ -145,7 +145,7 @@ void RunController::processResult(const RESULT& result, StepOutcome& outcome)
 	{
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::NoSuchCodeMemory});
-		cpu_.status = HALTED;
+		cpu_.status = ProcessorStatus::Halted;
 	}
 	if (result.EX == INTEGER_OVERFLOW)
 		outcome.events.push_back(

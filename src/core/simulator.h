@@ -133,7 +133,7 @@ public:
 	void refreshTerminalMetrics();
 
 	bool waitingForInput() const { return machine_.terminal().waitingForInput(); }
-	bool halted() const { return machine_.cpu().status == HALTED; }
+	bool halted() const { return machine_.cpu().status == ProcessorStatus::Halted; }
 
 	const std::string& errorText() const { return loader_.errorText(); }
 

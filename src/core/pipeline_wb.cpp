@@ -28,8 +28,8 @@ int PipelineEngine::wb_stage() const {
 		else
 		{ /* be careful in case a new value is now being forwarded */
 		  /* from further back... */
-			if (cpu_.rreg[ins.rt].source == FROM_MEM)
-				cpu_.rreg[ins.rt].source = cpu_.wreg[ins.rt].source = FROM_REGISTER;
+			if (cpu_.rreg[ins.rt].source == RegisterSource::Mem)
+				cpu_.rreg[ins.rt].source = cpu_.wreg[ins.rt].source = RegisterSource::Register;
 		}
 		break;
 	case REG1I:
@@ -42,8 +42,8 @@ int PipelineEngine::wb_stage() const {
 		}
 		else
 		{
-			if (cpu_.rreg[ins.rt].source == FROM_MEM)
-				cpu_.rreg[ins.rt].source = cpu_.wreg[ins.rt].source = FROM_REGISTER;
+			if (cpu_.rreg[ins.rt].source == RegisterSource::Mem)
+				cpu_.rreg[ins.rt].source = cpu_.wreg[ins.rt].source = RegisterSource::Register;
 		}
 		break;
 	case REGID:
@@ -55,8 +55,8 @@ int PipelineEngine::wb_stage() const {
 		}
 		else
 		{
-			if (cpu_.rreg[ins.rd].source == FROM_MEM)
-				cpu_.rreg[ins.rd].source = cpu_.wreg[ins.rd].source = FROM_REGISTER;
+			if (cpu_.rreg[ins.rd].source == RegisterSource::Mem)
+				cpu_.rreg[ins.rd].source = cpu_.wreg[ins.rd].source = RegisterSource::Register;
 		}
 		break;
 	case REG3:
@@ -70,8 +70,8 @@ int PipelineEngine::wb_stage() const {
 		}
 		else
 		{
-			if (cpu_.rreg[ins.rd].source == FROM_MEM)
-				cpu_.rreg[ins.rd].source = cpu_.wreg[ins.rd].source = FROM_REGISTER;
+			if (cpu_.rreg[ins.rd].source == RegisterSource::Mem)
+				cpu_.rreg[ins.rd].source = cpu_.wreg[ins.rd].source = RegisterSource::Register;
 		}
 		break;
 	case JUMP:
@@ -83,8 +83,8 @@ int PipelineEngine::wb_stage() const {
 			}
 			else
 			{
-				if (cpu_.rreg[31].source == FROM_MEM)
-					cpu_.rreg[31].source = cpu_.wreg[31].source = FROM_REGISTER;
+				if (cpu_.rreg[31].source == RegisterSource::Mem)
+					cpu_.rreg[31].source = cpu_.wreg[31].source = RegisterSource::Register;
 			}
 		}
 		break;
@@ -97,8 +97,8 @@ int PipelineEngine::wb_stage() const {
 			}
 			else
 			{
-				if (cpu_.rreg[31].source == FROM_MEM)
-					cpu_.rreg[31].source = cpu_.wreg[31].source = FROM_REGISTER;
+				if (cpu_.rreg[31].source == RegisterSource::Mem)
+					cpu_.rreg[31].source = cpu_.wreg[31].source = RegisterSource::Register;
 			}
 		}
 		break;

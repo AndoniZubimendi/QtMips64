@@ -96,7 +96,7 @@ protected:
 		const bool fp = event->position().toPoint().x() >= FpColumnX;
 		const int index = fp ? row + 32 : row;
 
-		if (sim_->cpu().rreg[index].source != FROM_REGISTER) return;
+		if (sim_->cpu().rreg[index].source != RegisterSource::Register) return;
 		if (!fp && row == 0) return;
 
 		if (fp)

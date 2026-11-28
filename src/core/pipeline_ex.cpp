@@ -79,7 +79,7 @@ int PipelineEngine::ex_div(int& rawreg) const {
 				if (config_.forwarding)
 				{
 					cpu_.wreg[ins.rd].val = pipe_.div.ALUOutput;
-					cpu_.wreg[ins.rd].source = FROM_DIV;
+					cpu_.wreg[ins.rd].source = RegisterSource::Div;
 				}
 				pipe_.ex_mem.active = true;
 				pipe_.ex_mem.NPC = pipe_.div.NPC;
@@ -122,7 +122,7 @@ void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
 			if (config_.forwarding)
 			{
 				cpu_.wreg[ins.rd].val = pipe_.m[MULS - 1].ALUOutput;
-				cpu_.wreg[ins.rd].source = FROM_MUL;
+				cpu_.wreg[ins.rd].source = RegisterSource::Mul;
 			}
 
 			pipe_.m[MULS - 1].active = false;
@@ -211,7 +211,7 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
 			if (config_.forwarding)
 			{
 				cpu_.wreg[ins.rd].val = pipe_.a[ADDS - 1].ALUOutput;
-				cpu_.wreg[ins.rd].source = FROM_ADD;
+				cpu_.wreg[ins.rd].source = RegisterSource::Add;
 			}
 
 			pipe_.a[ADDS - 1].active = false;
@@ -334,7 +334,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (config_.forwarding && ins.rt != 0)
 		{
 			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rt].source = FROM_EX;
+			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
 		}
 		break;
 	case REG2I:
@@ -375,7 +375,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (config_.forwarding && ins.rt != 0)
 		{
 			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rt].source = FROM_EX;
+			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
 		}
 		break;
 	case REG2S:
@@ -400,7 +400,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (config_.forwarding && ins.rd != 0)
 		{
 			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rd].source = FROM_EX;
+			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
 	case JUMP:
@@ -411,13 +411,13 @@ int PipelineEngine::ex_int(int& rawreg) const {
 			if (config_.forwarding)
 			{
 				cpu_.wreg[31].val = pipe_.integer.NPC;
-				cpu_.wreg[31].source = FROM_EX;
+				cpu_.wreg[31].source = RegisterSource::Ex;
 			}
 			//   else
 		   //		unavail(&cpu_,WRITE,31);
 		}
 		//  if (config_.forwarding && opcode==I_JAL || (opcode==I_SPECIAL && function==R_JALR))
-		//      cpu_.wreg[31].source = FROM_EX;
+		//      cpu_.wreg[31].source = RegisterSource::Ex;
 		break;
 	case HALT:
 		break;
@@ -492,7 +492,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (condition && config_.forwarding && ins.rd != 0)
 		{
 			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rd].source = FROM_EX;
+			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
 	case REGID:
@@ -504,7 +504,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (config_.forwarding && ins.rd != 0)
 		{
 			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rd].source = FROM_EX;
+			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
 	case REGDI:
@@ -516,7 +516,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (config_.forwarding && ins.rt != 0)
 		{
 			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rt].source = FROM_EX;
+			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
 		}
 		break;
 	case JREGN:
@@ -570,7 +570,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		if (config_.forwarding && ins.rd != 0)
 		{
 			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
-			cpu_.wreg[ins.rd].source = FROM_EX;
+			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
 

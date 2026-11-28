@@ -35,18 +35,18 @@ namespace {
 constexpr int CycleRowHeight = 14;
 constexpr int CycleColumnWidth = 32;
 
-QColor cycleStageColor(const int stage)
+QColor cycleStageColor(const Stage stage)
 {
 	switch (stage)
 	{
-	case IFETCH: return mipsColor(MIPS_YELLOW);
-	case IDECODE: return mipsColor(MIPS_CYAN);
-	case INTEX: return mipsColor(MIPS_RED);
-	case MULEX: return mipsColor(MIPS_DCYAN);
-	case ADDEX: return mipsColor(MIPS_DGREEN);
-	case DIVEX: return mipsColor(MIPS_DYELLOW);
-	case MEMORY: return mipsColor(MIPS_GREEN);
-	case WRITEB: return mipsColor(MIPS_MAGENTA);
+	case Stage::Fetch: return mipsColor(MIPS_YELLOW);
+	case Stage::Decode: return mipsColor(MIPS_CYAN);
+	case Stage::IntEx: return mipsColor(MIPS_RED);
+	case Stage::MulEx: return mipsColor(MIPS_DCYAN);
+	case Stage::AddEx: return mipsColor(MIPS_DGREEN);
+	case Stage::DivEx: return mipsColor(MIPS_DYELLOW);
+	case Stage::Memory: return mipsColor(MIPS_GREEN);
+	case Stage::WriteBack: return mipsColor(MIPS_MAGENTA);
 	default: return QColor();
 	}
 }
@@ -106,7 +106,7 @@ public:
 			return QVariant();
 
 		const entry& cell = history.status[j];
-		if (cell.stage == 0)
+		if (cell.stage == Stage::None)
 			return QVariant();
 
 		if (role == StageRole)
@@ -171,8 +171,8 @@ public:
 		const auto rect = option.rect;
 		painter->fillRect(rect, Qt::white);
 
-		const int stage = index.data(CyclesModel::StageRole).toInt();
-		if (stage == 0) return;
+		const auto stage = static_cast<Stage>(index.data(CyclesModel::StageRole).toInt());
+		if (stage == Stage::None) return;
 
 		painter->fillRect(rect, cycleStageColor(stage));
 		painter->setPen(Qt::black);

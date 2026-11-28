@@ -54,26 +54,26 @@ int idHistoryCause(const RESULT& result)
 	return STALLED;
 }
 
-bool sameStageRun(const int stageA, const int substageA, const int stageB, const int substageB)
+bool sameStageRun(const Stage stageA, const int substageA, const Stage stageB, const int substageB)
 {
 	if (stageA != stageB) return false;
-	if (stageA == MULEX || stageA == ADDEX)
+	if (stageA == Stage::MulEx || stageA == Stage::AddEx)
 		return substageA == substageB;
 	return true;
 }
 
-std::string stageName(const int stage, const int substage)
+std::string stageName(const Stage stage, const int substage)
 {
 	switch (stage)
 	{
-	case IFETCH: return "IF";
-	case IDECODE: return "ID";
-	case INTEX: return "EX";
-	case MULEX: return "M" + std::to_string(substage);
-	case ADDEX: return "A" + std::to_string(substage);
-	case DIVEX: return "DIV";
-	case MEMORY: return "Mem";
-	case WRITEB: return "WB";
+	case Stage::Fetch: return "IF";
+	case Stage::Decode: return "ID";
+	case Stage::IntEx: return "EX";
+	case Stage::MulEx: return "M" + std::to_string(substage);
+	case Stage::AddEx: return "A" + std::to_string(substage);
+	case Stage::DivEx: return "DIV";
+	case Stage::Memory: return "Mem";
+	case Stage::WriteBack: return "WB";
 	default: return "";
 	}
 }
@@ -89,7 +89,7 @@ void History::reset()
 	entries_ = 1;
 	history_[0].IR = 0;
 	history_[0].start_cycle = 0;
-	history_[0].status[0].stage = IFETCH;
+	history_[0].status[0].stage = Stage::Fetch;
 	history_[0].status[0].substage = 0;
 	history_[0].status[0].cause = 0;
 }
@@ -111,7 +111,8 @@ RESULT normalizeForHistory(const pipeline& pipe, const RESULT& result)
 void History::update(const pipeline& pipe, const processor& cpu, const RESULT& result,
                      const unsigned cycles)
 {
-	int substage, stage;
+	int substage;
+	Stage stage;
 	unsigned int i, cc;
 	WORD32 previous;
 	bool passed;
@@ -128,40 +129,40 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 
 		switch (stage)
 		{
-		case IFETCH:
+		case Stage::Fetch:
 			if (pipe.if_id.active)
 			{
 				if (pipe.if_id.IR == previous)
 				{
-					history_[i].status[cc].stage = IDECODE;
+					history_[i].status[cc].stage = Stage::Decode;
 					history_[i].status[cc].cause = 0;
 				}
 				else
 				{
-					history_[i].status[cc].stage = IFETCH;
+					history_[i].status[cc].stage = Stage::Fetch;
 					history_[i].status[cc].cause = static_cast<BYTE>(normalized.IF);
 				}
 			}
 			else
 			{
-				history_[i].status[cc].stage = 0;
+				history_[i].status[cc].stage = Stage::None;
 				history_[i].status[cc].cause = 0;
 			}
 			break;
-		case IDECODE:
+		case Stage::Decode:
 			passed = false;
 			if (pipe.integer.active && pipe.integer.IR == previous &&
 			    normalized.ID != STALLED)
 			{
 				passed = true;
-				history_[i].status[cc].stage = INTEX;
+				history_[i].status[cc].stage = Stage::IntEx;
 				history_[i].status[cc].cause = 0;
 			}
 			if (pipe.m[0].active && pipe.m[0].IR == previous &&
 			    normalized.ID != STALLED)
 			{
 				passed = true;
-				history_[i].status[cc].stage = MULEX;
+				history_[i].status[cc].stage = Stage::MulEx;
 				history_[i].status[cc].substage = 0;
 				history_[i].status[cc].cause = 0;
 			}
@@ -169,7 +170,7 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 			    normalized.ID != STALLED)
 			{
 				passed = true;
-				history_[i].status[cc].stage = ADDEX;
+				history_[i].status[cc].stage = Stage::AddEx;
 				history_[i].status[cc].substage = 0;
 				history_[i].status[cc].cause = 0;
 			}
@@ -177,39 +178,39 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 			    normalized.ID != STALLED)
 			{
 				passed = true;
-				history_[i].status[cc].stage = DIVEX;
+				history_[i].status[cc].stage = Stage::DivEx;
 				history_[i].status[cc].cause = 0;
 			}
 			if (!passed)
 			{
-				history_[i].status[cc].stage = IDECODE;
+				history_[i].status[cc].stage = Stage::Decode;
 				history_[i].status[cc].cause = static_cast<BYTE>(idCause);
 			}
 			break;
-		case INTEX:
+		case Stage::IntEx:
 			if (pipe.ex_mem.active && pipe.ex_mem.IR == previous)
 			{
-				history_[i].status[cc].stage = MEMORY;
+				history_[i].status[cc].stage = Stage::Memory;
 				history_[i].status[cc].cause = 0;
 			}
 			else
 			{
-				history_[i].status[cc].stage = INTEX;
+				history_[i].status[cc].stage = Stage::IntEx;
 				history_[i].status[cc].cause = static_cast<BYTE>(normalized.EX);
 			}
 			break;
 
-		case MULEX:
+		case Stage::MulEx:
 			if (substage == pipe.MUL_LATENCY - 1)
 			{
 				if (pipe.ex_mem.active && pipe.ex_mem.IR == previous)
 				{
-					history_[i].status[cc].stage = MEMORY;
+					history_[i].status[cc].stage = Stage::Memory;
 					history_[i].status[cc].cause = 0;
 				}
 				else
 				{
-					history_[i].status[cc].stage = MULEX;
+					history_[i].status[cc].stage = Stage::MulEx;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
 						static_cast<BYTE>(normalized.MULTIPLIER[pipe.MUL_LATENCY - 1]);
@@ -220,13 +221,13 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 				if (pipe.m[substage + 1].active &&
 				    pipe.m[substage + 1].IR == previous)
 				{
-					history_[i].status[cc].stage = MULEX;
+					history_[i].status[cc].stage = Stage::MulEx;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage + 1);
 					history_[i].status[cc].cause = 0;
 				}
 				else
 				{
-					history_[i].status[cc].stage = MULEX;
+					history_[i].status[cc].stage = Stage::MulEx;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
 						static_cast<BYTE>(normalized.MULTIPLIER[substage]);
@@ -234,17 +235,17 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 			}
 			break;
 
-		case ADDEX:
+		case Stage::AddEx:
 			if (substage == pipe.ADD_LATENCY - 1)
 			{
 				if (pipe.ex_mem.active && pipe.ex_mem.IR == previous)
 				{
-					history_[i].status[cc].stage = MEMORY;
+					history_[i].status[cc].stage = Stage::Memory;
 					history_[i].status[cc].cause = 0;
 				}
 				else
 				{
-					history_[i].status[cc].stage = ADDEX;
+					history_[i].status[cc].stage = Stage::AddEx;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
 						static_cast<BYTE>(normalized.ADDER[pipe.ADD_LATENCY - 1]);
@@ -255,52 +256,52 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 				if (pipe.a[substage + 1].active &&
 				    pipe.a[substage + 1].IR == previous)
 				{
-					history_[i].status[cc].stage = ADDEX;
+					history_[i].status[cc].stage = Stage::AddEx;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage + 1);
 					history_[i].status[cc].cause = 0;
 				}
 				else
 				{
-					history_[i].status[cc].stage = ADDEX;
+					history_[i].status[cc].stage = Stage::AddEx;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
 						static_cast<BYTE>(normalized.ADDER[substage]);
 				}
 			}
 			break;
-		case DIVEX:
+		case Stage::DivEx:
 			if (pipe.ex_mem.active && pipe.ex_mem.IR == previous)
 			{
-				history_[i].status[cc].stage = MEMORY;
+				history_[i].status[cc].stage = Stage::Memory;
 				history_[i].status[cc].cause = 0;
 			}
 			else
 			{
-				history_[i].status[cc].stage = DIVEX;
+				history_[i].status[cc].stage = Stage::DivEx;
 				history_[i].status[cc].cause = static_cast<BYTE>(normalized.DIVIDER);
 			}
 			break;
 
-		case MEMORY:
+		case Stage::Memory:
 			if (pipe.mem_wb.active && pipe.mem_wb.IR == previous)
 			{
-				history_[i].status[cc].stage = WRITEB;
+				history_[i].status[cc].stage = Stage::WriteBack;
 				history_[i].status[cc].cause = 0;
 			}
 			else
 			{
-				history_[i].status[cc].stage = MEMORY;
+				history_[i].status[cc].stage = Stage::Memory;
 				history_[i].status[cc].cause = static_cast<BYTE>(normalized.MEM);
 			}
 			break;
 
-		case WRITEB:
-			history_[i].status[cc].stage = 0;
+		case Stage::WriteBack:
+			history_[i].status[cc].stage = Stage::None;
 			history_[i].status[cc].cause = 0;
 			break;
 
 		default:
-			history_[i].status[cc].stage = 0;
+			history_[i].status[cc].stage = Stage::None;
 			history_[i].status[cc].cause = 0;
 		}
 	}
@@ -311,7 +312,7 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 	    entries_ < MaxEntries)
 	{
 		history_[entries_].IR = cpu.PC;
-		history_[entries_].status[0].stage = IFETCH;
+		history_[entries_].status[0].stage = Stage::Fetch;
 		history_[entries_].status[0].cause = 0;
 		history_[entries_].start_cycle = cycles;
 		entries_++;
@@ -330,7 +331,7 @@ std::string cycleCellLabel(const record& history, const int index)
 		return std::string();
 
 	const entry& cell = history.status[index];
-	if (cell.stage == 0) return std::string();
+	if (cell.stage == Stage::None) return std::string();
 
 	const int maxIndex = static_cast<int>(std::size(history.status)) - 1;
 	int runStart = index;
@@ -399,7 +400,7 @@ std::string cycleCellLabel(const record& history, const int index)
 	{
 		const entry& previous = history.status[index - 1];
 		stageChanged = previous.stage != cell.stage;
-		if (!stageChanged && (cell.stage == MULEX || cell.stage == ADDEX))
+		if (!stageChanged && (cell.stage == Stage::MulEx || cell.stage == Stage::AddEx))
 			stageChanged = previous.substage != cell.substage;
 	}
 	return stageChanged ? stageName(cell.stage, cell.substage) : std::string();

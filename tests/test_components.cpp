@@ -81,17 +81,17 @@ void testMachineLifecycle()
 {
 	processor cpu{};
 	cpu.PC = 4;
-	cpu.status = HALTED;
+	cpu.status = ProcessorStatus::Halted;
 	cpu.fp_cc = true;
 	cpu.rreg[1].val = cpu.wreg[1].val = 7;
-	cpu.rreg[1].source = cpu.wreg[1].source = FROM_MEM;
+	cpu.rreg[1].source = cpu.wreg[1].source = RegisterSource::Mem;
 
 	cpu.reset();
-	check(cpu.PC == 0 && cpu.status == RUNNING && !cpu.fp_cc,
+	check(cpu.PC == 0 && cpu.status == ProcessorStatus::Running && !cpu.fp_cc,
 	      "processor::reset debe restaurar PC, estado y fp_cc");
 	check(cpu.rreg[1].val == 0 && cpu.wreg[1].val == 0 &&
-	      cpu.rreg[1].source == FROM_REGISTER &&
-	      cpu.wreg[1].source == FROM_REGISTER,
+	      cpu.rreg[1].source == RegisterSource::Register &&
+	      cpu.wreg[1].source == RegisterSource::Register,
 	      "processor::reset debe limpiar registros");
 
 	pipeline pipe{};
@@ -313,7 +313,7 @@ void testHistory()
 {
 	History history;
 	check(history.entries() == 1, "History debe empezar con una entrada");
-	check(history[0].IR == 0 && history[0].status[0].stage == IFETCH,
+	check(history[0].IR == 0 && history[0].status[0].stage == Stage::Fetch,
 	      "History debe sembrar la primera entrada en IF");
 
 	processor cpu{};
@@ -329,7 +329,7 @@ void testHistory()
 
 	history.update(pipe, cpu, result, 1);
 	check(history.entries() == 2, "update debe agregar una entrada nueva");
-	check(history[0].status[1].stage == IDECODE,
+	check(history[0].status[1].stage == Stage::Decode,
 	      "la primera instrucción debe avanzar de IF a ID");
 	check(history[1].IR == 0 && history[1].start_cycle == 1,
 	      "la entrada nueva debe registrar el PC y el ciclo");
@@ -355,7 +355,7 @@ void testHistory()
 
 	history.reset();
 	check(history.entries() == 1, "reset debe volver a una sola entrada");
-	check(history[0].IR == 0 && history[0].status[0].stage == IFETCH,
+	check(history[0].IR == 0 && history[0].status[0].stage == Stage::Fetch,
 	      "reset debe restaurar la entrada inicial");
 }
 

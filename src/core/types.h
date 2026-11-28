@@ -29,25 +29,31 @@ constexpr auto COMMENT = 3;
 constexpr auto VACANT = 0;
 constexpr auto WRITTEN = 1;
 
-constexpr auto RUNNING = 0;
-constexpr auto STOPPED = 1;
+enum class ProcessorStatus : std::uint8_t
+{
+	Running = 0,
+	Stopped = 1,
+	Halted = 4
+};
 
 constexpr auto INT = 0;
 constexpr auto ADD = 1;
 constexpr auto MUL = 2;
 constexpr auto DIV = 3;
 
-// Stages
+// Pipeline stages.
 
-enum {
-	IFETCH = 1,
-	IDECODE = 2,
-	INTEX = 3,
-	ADDEX = 4,
-	MULEX = 5,
-	DIVEX = 6,
-	MEMORY = 7,
-	WRITEB = 8
+enum class Stage : std::uint8_t
+{
+	None = 0,
+	Fetch = 1,
+	Decode = 2,
+	IntEx = 3,
+	AddEx = 4,
+	MulEx = 5,
+	DivEx = 6,
+	Memory = 7,
+	WriteBack = 8
 };
 
 using BYTE = std::uint8_t;
@@ -145,16 +151,60 @@ constexpr auto WAITING_FOR_INPUT = 18;
 
 /* register status */
 
-enum {
-	NOT_AVAILABLE = 0,
-	FROM_REGISTER = 1,
-	FROM_MEM = 2,
-	FROM_EX = 3,
-	FROM_ID = 4,
-	FROM_ADD = 5,
-	FROM_MUL = 6,
-	FROM_DIV = 7
+enum class RegisterSource : SIGNED32
+{
+	NotAvailable = 0,
+	Register = 1,
+	Mem = 2,
+	Ex = 3,
+	Id = 4,
+	Add = 5,
+	Mul = 6,
+	Div = 7
 };
+
+constexpr RegisterSource& operator++(RegisterSource& source)
+{
+	source = static_cast<RegisterSource>(
+		static_cast<SIGNED32>(source) + 1);
+	return source;
+}
+
+constexpr RegisterSource operator++(RegisterSource& source, int)
+{
+	const RegisterSource previous = source;
+	++source;
+	return previous;
+}
+
+constexpr RegisterSource& operator--(RegisterSource& source)
+{
+	source = static_cast<RegisterSource>(
+		static_cast<SIGNED32>(source) - 1);
+	return source;
+}
+
+constexpr RegisterSource operator--(RegisterSource& source, int)
+{
+	const RegisterSource previous = source;
+	--source;
+	return previous;
+}
+
+constexpr bool operator<(const RegisterSource a, const RegisterSource b)
+{
+	return static_cast<SIGNED32>(a) < static_cast<SIGNED32>(b);
+}
+
+constexpr bool operator<=(const RegisterSource a, const RegisterSource b)
+{
+	return static_cast<SIGNED32>(a) <= static_cast<SIGNED32>(b);
+}
+
+constexpr bool operator>(const RegisterSource a, const RegisterSource b)
+{
+	return static_cast<SIGNED32>(a) > static_cast<SIGNED32>(b);
+}
 
 /* significant instruction types */
 
@@ -324,12 +374,12 @@ struct instruction
 struct reg
 {
 	WORD64 val;
-	SIGNED32 source;
+	RegisterSource source;
 };
 
 struct processor
 {
-	int    status;
+	ProcessorStatus status;
 	std::span<BYTE> code;
 	std::span<BYTE> cstat;
 	std::span<BYTE> data;
@@ -407,7 +457,7 @@ struct pipeline
 
 struct entry
 {
-	BYTE stage;
+	Stage stage;
 	BYTE substage;
 	BYTE cause;
 };

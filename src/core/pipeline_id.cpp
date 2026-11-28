@@ -290,7 +290,7 @@ int PipelineEngine::id_stage(int& rawreg) const {
 			//     if (config_.forwarding)
 			//     {
 			//         cpu_.wreg[31].val=pipe_.if_id.NPC;
-			//         cpu_.wreg[31].source=FROM_ID;
+			//         cpu_.wreg[31].source=RegisterSource::Id;
 			//     }
 			//     else
 		 //			unavail(&cpu_,WRITE,31);
@@ -315,7 +315,7 @@ int PipelineEngine::id_stage(int& rawreg) const {
 			//    if (config_.forwarding)
 			//    {
 			//        cpu_.wreg[31].val=pipe_.if_id.NPC;
-			//        cpu_.wreg[31].source=FROM_ID;
+			//        cpu_.wreg[31].source=RegisterSource::Id;
 			//    }
 			//    else
 			//		unavail(&cpu_,WRITE,31);

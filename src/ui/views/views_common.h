@@ -43,18 +43,18 @@ inline QString addressToHex(const WORD32 address, const unsigned memorySize)
 	return text.rightJustified(bytes * 2, QLatin1Char('0'));
 }
 
-inline QColor sourceColor(const SIGNED32 source, const bool fp)
+inline QColor sourceColor(const RegisterSource source, const bool fp)
 {
-	if (source == FROM_ID) return mipsColor(MIPS_CYAN);
-	if (source == FROM_EX) return mipsColor(MIPS_RED);
-	if (source == FROM_MEM) return mipsColor(MIPS_GREEN);
+	if (source == RegisterSource::Id) return mipsColor(MIPS_CYAN);
+	if (source == RegisterSource::Ex) return mipsColor(MIPS_RED);
+	if (source == RegisterSource::Mem) return mipsColor(MIPS_GREEN);
 	if (fp)
 	{
-		if (source == FROM_ADD) return mipsColor(MIPS_DGREEN);
-		if (source == FROM_MUL) return mipsColor(MIPS_DCYAN);
-		if (source == FROM_DIV) return mipsColor(MIPS_DYELLOW);
+		if (source == RegisterSource::Add) return mipsColor(MIPS_DGREEN);
+		if (source == RegisterSource::Mul) return mipsColor(MIPS_DCYAN);
+		if (source == RegisterSource::Div) return mipsColor(MIPS_DYELLOW);
 	}
-	if (source <= NOT_AVAILABLE) return mipsColor(MIPS_GREY);
+	if (source <= RegisterSource::NotAvailable) return mipsColor(MIPS_GREY);
 	return Qt::black;
 }
 

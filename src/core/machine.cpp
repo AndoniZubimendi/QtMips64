@@ -10,10 +10,10 @@ void processor::reset()
 	for (std::size_t i = 0; i < rreg.size(); i++)
 	{
 		rreg[i].val = wreg[i].val = 0;
-		rreg[i].source = wreg[i].source = FROM_REGISTER;
+		rreg[i].source = wreg[i].source = RegisterSource::Register;
 	}
 	PC = 0;
-	status = RUNNING;
+	status = ProcessorStatus::Running;
 	fp_cc = false;
 }
 
