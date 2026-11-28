@@ -28,6 +28,7 @@ public:
 
 private:
 	int if_stage();
+	int id_stage(int* rawreg);
 
 	processor& cpu_;
 	pipeline& pipe_;

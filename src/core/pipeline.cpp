@@ -482,7 +482,7 @@ static BOOL already_waitedfor(pipeline* pipe, int reg)
 	return FALSE;
 }
 
-static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_target_buffer, int* rawreg)
+int PipelineEngine::id_stage(int* rawreg)
 {
 	int status, type, branch_status;
 	instruction ins;
@@ -491,13 +491,13 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 	WORD64 B = 0;
 	BOOL branch_complete;
 
-	if (!pipe->if_id.active) return EMPTY;      /* nothing to do   */
+	if (!pipe_.if_id.active) return EMPTY;      /* nothing to do   */
 
-	ins = pipe->if_id.ins;
+	ins = pipe_.if_id.ins;
 	type = ins.type;
 
 
-	if (pipe->integer.active)
+	if (pipe_.integer.active)
 	{
 
 		if (type != REG3F && type != REG3X)  return STALLED; /* exit is blocked */
@@ -505,7 +505,7 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 			//	else
 			//	{
 		/* Stall in ID on WAR hazard V1.53 Fix */
-			//		if (forwarding && (pipe->integer.rA==ins.rd || pipe->integer.rB==ins.rd))
+			//		if (config_.forwarding && (pipe_.integer.rA==ins.rd || pipe_.integer.rB==ins.rd))
 			//		{
 			//			*rawreg=ins.rd;
 			//			return WAR;
@@ -520,30 +520,30 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 	case REG2I:
 	case REG2S:
 	case REG2F:
-		if (!forwarding)
+		if (!config_.forwarding)
 		{ // Stall it in ID - must wait for reg to be Written Back
-			if (!available(cpu, ins.rs)) { *rawreg = ins.rs; return RAW; }
+			if (!available(&cpu_, ins.rs)) { *rawreg = ins.rs; return RAW; }
 		}
-		pipe->integer.rA = ins.rs;
-		pipe->integer.rB = -1;
+		pipe_.integer.rA = ins.rs;
+		pipe_.integer.rB = -1;
 		break;
 
 	case REGID:
-		if (!forwarding)
+		if (!config_.forwarding)
 		{ // Stall it in ID - must wait for reg to be Written Back
-			if (!available(cpu, ins.rt)) { *rawreg = ins.rt; return RAW; }
+			if (!available(&cpu_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 		}
-		pipe->integer.rA = ins.rt;
-		pipe->integer.rB = -1;
+		pipe_.integer.rA = ins.rt;
+		pipe_.integer.rB = -1;
 		break;
 
 	case REGDI:
-		if (!forwarding)
+		if (!config_.forwarding)
 		{ // Stall it in ID - must wait for reg to be Written Back
-			if (!available(cpu, ins.rd)) { *rawreg = ins.rd; return RAW; }
+			if (!available(&cpu_, ins.rd)) { *rawreg = ins.rd; return RAW; }
 		}
-		pipe->integer.rA = ins.rd;
-		pipe->integer.rB = -1;
+		pipe_.integer.rA = ins.rd;
+		pipe_.integer.rB = -1;
 		break;
 
 
@@ -551,33 +551,33 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 	case REG3:
 	case FSTORE:
 	case REG2C:
-		if (!forwarding)
+		if (!config_.forwarding)
 		{
-			if (!available(cpu, ins.rt)) { *rawreg = ins.rt; return RAW; }
-			if (!available(cpu, ins.rs)) { *rawreg = ins.rs; return RAW; }
+			if (!available(&cpu_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+			if (!available(&cpu_, ins.rs)) { *rawreg = ins.rs; return RAW; }
 		}
-		pipe->integer.rA = ins.rs;
-		pipe->integer.rB = ins.rt;
+		pipe_.integer.rA = ins.rs;
+		pipe_.integer.rB = ins.rt;
 		break;
 
 	case REG3F:
 	case REG3X:
-		if (!forwarding)
+		if (!config_.forwarding)
 		{
-			if (!available(cpu, ins.rt)) { *rawreg = ins.rt; return RAW; }
-			if (!available(cpu, ins.rs)) { *rawreg = ins.rs; return RAW; }
+			if (!available(&cpu_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+			if (!available(&cpu_, ins.rs)) { *rawreg = ins.rs; return RAW; }
 		}
 		break;
 	case JREG:
 	case JREGN:
-		if (!available(cpu, ins.rt)) { *rawreg = ins.rt; return RAW; }
-		B = cpu->rreg[ins.rt].val;
+		if (!available(&cpu_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		B = cpu_.rreg[ins.rt].val;
 		break;
 	case BRANCH:
-		if (!available(cpu, ins.rs)) { *rawreg = ins.rs; return RAW; }
-		if (!available(cpu, ins.rt)) { *rawreg = ins.rt; return RAW; }
-		A = cpu->rreg[ins.rs].val;
-		B = cpu->rreg[ins.rt].val;
+		if (!available(&cpu_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+		if (!available(&cpu_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		A = cpu_.rreg[ins.rs].val;
+		B = cpu_.rreg[ins.rt].val;
 		break;
 	default:
 		break;
@@ -598,38 +598,38 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 	{
 	case REG2F:
 	case REG2S:
-		if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-		if (already_target(pipe, ins.rd)) { *rawreg = ins.rd; return WAW; }
-		if (already_waitedfor(pipe, ins.rd)) { *rawreg = ins.rd; return WAR; } // new
+		if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+		if (already_target(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAW; }
+		if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; } // new
 		break;
 	case REG2C:
 	case STORE:
 	case FSTORE:
-		if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 		break;
 	case REG2I:
 	case LOAD:
 	case FLOAD:
-		if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-		if (already_waitedfor(pipe, ins.rt)) { *rawreg = ins.rt; return WAR; }
+		if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_waitedfor(&pipe_, ins.rt)) { *rawreg = ins.rt; return WAR; }
 		break;
 	case REG1I:
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-		if (already_waitedfor(pipe, ins.rt)) { *rawreg = ins.rt; return WAR; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_waitedfor(&pipe_, ins.rt)) { *rawreg = ins.rt; return WAR; }
 		break;
 	case REG3:
-		if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-		if (already_target(pipe, ins.rd)) { *rawreg = ins.rd; return WAW; }
-		if (already_waitedfor(pipe, ins.rd)) { *rawreg = ins.rd; return WAR; }
+		if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_target(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAW; }
+		if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
 		break;
 	case REGDI:
 	case REGID:
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-		if (already_target(pipe, ins.rd)) { *rawreg = ins.rd; return WAW; }
-		if (already_waitedfor(pipe, ins.rd)) { *rawreg = ins.rd; return WAR; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_target(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAW; }
+		if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
 		break;
 	case REG3F:
 	case REG3X:
@@ -637,17 +637,17 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 		{
 		case F_ADD_D:
 		case F_SUB_D:
-			if (pipe->a[0].active) return STALLED;
-			if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-			if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-			if (already_target(pipe, ins.rd)) { *rawreg = ins.rd; return WAW; }
-			if (already_waitedfor(pipe, ins.rd)) { *rawreg = ins.rd; return WAR; }
-			pipe->a[0].rA = ins.rs;
-			pipe->a[0].rB = ins.rt;
-			pipe->a[0].active = TRUE;
-			pipe->a[0].NPC = pipe->if_id.NPC;
-			pipe->a[0].IR = pipe->if_id.IR;
-			pipe->a[0].ins = ins;
+			if (pipe_.a[0].active) return STALLED;
+			if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+			if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+			if (already_target(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAW; }
+			if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
+			pipe_.a[0].rA = ins.rs;
+			pipe_.a[0].rB = ins.rt;
+			pipe_.a[0].active = TRUE;
+			pipe_.a[0].NPC = pipe_.if_id.NPC;
+			pipe_.a[0].IR = pipe_.if_id.IR;
+			pipe_.a[0].ins = ins;
 			break;
 		case F_MUL_D:
 		case R_DMUL:
@@ -655,43 +655,43 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 			//char txt[80];
 			//sprintf(txt,"need ins.rs= %d and ins.rt= %d",ins.rs,ins.rt);
 			//AfxMessageBox(txt);
-			if (pipe->m[0].active) return STALLED;
-			if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-			if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-			if (already_target(pipe, ins.rd)) { *rawreg = ins.rd; return WAW; }
-			if (already_waitedfor(pipe, ins.rd)) { *rawreg = ins.rd; return WAR; }
-			pipe->m[0].rA = ins.rs;
-			pipe->m[0].rB = ins.rt;
-			pipe->m[0].active = TRUE;
-			pipe->m[0].NPC = pipe->if_id.NPC;
-			pipe->m[0].IR = pipe->if_id.IR;
-			pipe->m[0].ins = ins;
-			//	unavail(cpu,BOTH,ins.rd);
+			if (pipe_.m[0].active) return STALLED;
+			if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+			if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+			if (already_target(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAW; }
+			if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
+			pipe_.m[0].rA = ins.rs;
+			pipe_.m[0].rB = ins.rt;
+			pipe_.m[0].active = TRUE;
+			pipe_.m[0].NPC = pipe_.if_id.NPC;
+			pipe_.m[0].IR = pipe_.if_id.IR;
+			pipe_.m[0].ins = ins;
+			//	unavail(&cpu_,BOTH,ins.rd);
 			break;
 		case F_DIV_D:
 		case R_DDIV:
 		case R_DDIVU:
-			if (pipe->div.active) return STALLED;
-			if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-			if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
-			if (already_target(pipe, ins.rd)) { *rawreg = ins.rd; return WAW; }
-			if (already_waitedfor(pipe, ins.rd)) { *rawreg = ins.rd; return WAR; }
-			pipe->div.rA = ins.rs;
-			pipe->div.rB = ins.rt;
-			pipe->div.active = TRUE;
-			pipe->div.NPC = pipe->if_id.NPC;
-			pipe->div.IR = pipe->if_id.IR;
-			pipe->div.ins = ins;
-			pipe->div.cycles = pipe->DIV_LATENCY;
+			if (pipe_.div.active) return STALLED;
+			if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+			if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
+			if (already_target(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAW; }
+			if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
+			pipe_.div.rA = ins.rs;
+			pipe_.div.rB = ins.rt;
+			pipe_.div.active = TRUE;
+			pipe_.div.NPC = pipe_.if_id.NPC;
+			pipe_.div.IR = pipe_.if_id.IR;
+			pipe_.div.ins = ins;
+			pipe_.div.cycles = pipe_.DIV_LATENCY;
 			break;
 		default:
 			break;
 		}
-		pipe->if_id.active = FALSE;
+		pipe_.if_id.active = FALSE;
 		return OK;
 	case BRANCH:
-		if (already_target(pipe, ins.rs)) { *rawreg = ins.rs; return RAW; }
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 
 		branch_complete = TRUE;
 		branch_status = BRANCH_NOT_TAKEN;
@@ -699,39 +699,39 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 		if (ins.opcode == I_BEQ && (A == B))
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (ins.opcode == I_BNE && (A != B))
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		pipe->if_id.active = FALSE;
+		pipe_.if_id.active = FALSE;
 		break;
 
 	case BC:
 		branch_complete = TRUE;
 		branch_status = BRANCH_NOT_TAKEN;
 		predictable = TRUE;
-		if (ins.tf && cpu->fp_cc)
+		if (ins.tf && cpu_.fp_cc)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		if (!ins.tf && !cpu->fp_cc)
+		if (!ins.tf && !cpu_.fp_cc)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		pipe->if_id.active = FALSE;
+		pipe_.if_id.active = FALSE;
 		break;
 
 	case JREGN:
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 
 		branch_complete = TRUE;
 		branch_status = BRANCH_NOT_TAKEN;
@@ -739,16 +739,16 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 		if (B == 0 && ins.opcode == I_BEQZ)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (B != 0 && ins.opcode == I_BNEZ)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		pipe->if_id.active = FALSE;
+		pipe_.if_id.active = FALSE;
 		break;
 	case JUMP:
 		predictable = TRUE;
@@ -756,46 +756,46 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 		if (ins.opcode == I_J)
 		{
 			branch_complete = TRUE;
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
-			pipe->if_id.active = FALSE;
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
+			pipe_.if_id.active = FALSE;
 		}
 		if (ins.opcode == I_JAL)
 		{
-			pipe->branch = TRUE;
-			pipe->destination = pipe->if_id.NPC + 4 * pipe->if_id.ins.Imm;
-			//     if (forwarding)
+			pipe_.branch = TRUE;
+			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
+			//     if (config_.forwarding)
 			//     {
-			//         cpu->wreg[31].val=pipe->if_id.NPC;
-			//         cpu->wreg[31].source=FROM_ID;
+			//         cpu_.wreg[31].val=pipe_.if_id.NPC;
+			//         cpu_.wreg[31].source=FROM_ID;
 			//     }
 			//     else
-		 //			unavail(cpu,WRITE,31);
+		 //			unavail(&cpu_,WRITE,31);
 		}
 		break;
 	case JREG:
-		if (already_target(pipe, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 
 		branch_status = BRANCH_TAKEN;
 		if (ins.opcode == I_SPECIAL && ins.function == R_JR)
 		{
 			branch_complete = TRUE;
-			pipe->branch = TRUE;
-			pipe->destination = static_cast<WORD32>(B);
-			pipe->if_id.active = FALSE;
+			pipe_.branch = TRUE;
+			pipe_.destination = static_cast<WORD32>(B);
+			pipe_.if_id.active = FALSE;
 		}
 		//    break;
 		if (ins.opcode == I_SPECIAL && ins.function == R_JALR)
 		{
-			pipe->branch = TRUE;
-			pipe->destination = static_cast<WORD32>(B);
-			//    if (forwarding)
+			pipe_.branch = TRUE;
+			pipe_.destination = static_cast<WORD32>(B);
+			//    if (config_.forwarding)
 			//    {
-			//        cpu->wreg[31].val=pipe->if_id.NPC;
-			//        cpu->wreg[31].source=FROM_ID;
+			//        cpu_.wreg[31].val=pipe_.if_id.NPC;
+			//        cpu_.wreg[31].source=FROM_ID;
 			//    }
 			//    else
-			//		unavail(cpu,WRITE,31);
+			//		unavail(&cpu_,WRITE,31);
 		}
 		break;
 	default:
@@ -807,37 +807,37 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 
 	status = OK;
 
-	if (branch_target_buffer && predictable && !pipe->if_id.active)
+	if (config_.branch_target_buffer && predictable && !pipe_.if_id.active)
 	{
 		if (branch_status == BRANCH_TAKEN)
 		{
 			status = BRANCH_TAKEN_STALL;
-			if ((cpu->cstat[pipe->if_id.IR] & 2) == 0)
+			if ((cpu_.cstat[pipe_.if_id.IR] & 2) == 0)
 			{ // throw in an extra stall...
-				cpu->cstat[pipe->if_id.IR] |= 2;
-				pipe->if_id.active = TRUE;
+				cpu_.cstat[pipe_.if_id.IR] |= 2;
+				pipe_.if_id.active = TRUE;
 				return status;
 			}
-			if (pipe->if_id.predicted)
+			if (pipe_.if_id.predicted)
 			{
-				pipe->branch = FALSE;
+				pipe_.branch = FALSE;
 				status = OK;
 			}
 		}
 		if (branch_status == BRANCH_NOT_TAKEN)
 		{
-			if (pipe->if_id.predicted)
+			if (pipe_.if_id.predicted)
 			{ // its was predicted, but it didn't happen!
 				status = BRANCH_MISPREDICTED_STALL;
-				if (cpu->cstat[pipe->if_id.IR] & 2)
+				if (cpu_.cstat[pipe_.if_id.IR] & 2)
 				{
-					cpu->cstat[pipe->if_id.IR] &= 0xfd;
-					pipe->if_id.active = TRUE;
+					cpu_.cstat[pipe_.if_id.IR] &= 0xfd;
+					pipe_.if_id.active = TRUE;
 					return status;
 				}
 				// tell IF to re-fetch from here + 4 - costs another stall!
-				pipe->branch = TRUE;
-				pipe->destination = pipe->if_id.IR + 4;
+				pipe_.branch = TRUE;
+				pipe_.destination = pipe_.if_id.IR + 4;
 
 			}
 		}
@@ -848,18 +848,18 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 	}
 
 
-	pipe->integer.NPC = pipe->if_id.NPC;
-	pipe->integer.IR = pipe->if_id.IR;
-	pipe->integer.ins = ins;
-	pipe->integer.Imm = ins.Imm;
+	pipe_.integer.NPC = pipe_.if_id.NPC;
+	pipe_.integer.IR = pipe_.if_id.IR;
+	pipe_.integer.ins = ins;
+	pipe_.integer.Imm = ins.Imm;
 
 	/* If branch instruction has completed - deactivate it so as
-	   not to cause problems further down the pipe.               */
+	   not to cause problems further down the pipe_.               */
 
-	   /*	if (branch_complete)	pipe->integer.active=FALSE;
+	   /*	if (branch_complete)	pipe_.integer.active=FALSE;
 		   else		*/
-	pipe->integer.active = TRUE;
-	pipe->if_id.active = FALSE;
+	pipe_.integer.active = TRUE;
+	pipe_.if_id.active = FALSE;
 
 	(void)branch_complete; // kept for parity with the original algorithm
 
@@ -1875,7 +1875,7 @@ int PipelineEngine::tick(RESULT& result_ref)
 	result->DIVIDER = EX_DIV(pipe, mips, forwarding, &result->divrr);
 	result->EX = EX_INT(pipe, mips, forwarding, &result->exrr);
 	//	}
-	result->ID = ID(pipe, mips, forwarding, branch_target_buffer, &result->idrr);
+	result->ID = id_stage(&result->idrr);
 	result->IF = if_stage();
 
 	/* Copy Write to Read registers */
