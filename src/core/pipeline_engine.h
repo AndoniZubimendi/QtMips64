@@ -27,6 +27,8 @@ public:
 	int tick(RESULT& result);
 
 private:
+	int if_stage();
+
 	processor& cpu_;
 	pipeline& pipe_;
 	PipelineConfig config_;

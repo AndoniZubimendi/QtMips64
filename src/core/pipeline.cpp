@@ -44,6 +44,7 @@
    Copyright (c) Mike Scott 2003
 */
 
+#include "pipeline_engine.h"
 #include "types.h"
 #include "utils.h"
 
@@ -369,7 +370,7 @@ static BOOL waw(pipeline* pipe, int type, int function, int r)
 	return FALSE;
 }
 
-static int IF(pipeline* pipe, processor* cpu, BOOL delay_slot, BOOL branch_target_buffer)
+int PipelineEngine::if_stage()
 {
 	int status;
 	instruction ins;
@@ -377,67 +378,67 @@ static int IF(pipeline* pipe, processor* cpu, BOOL delay_slot, BOOL branch_targe
 
 	/* instruction fetch */
 
-	if (pipe->if_id.active) return STALLED;
+	if (pipe_.if_id.active) return STALLED;
 	/*
-		if (!cpu->cstat.empty())
-			if (cpu->cstat[cpu->PC])
+		if (!cpu_.cstat.empty())
+			if (cpu_.cstat[cpu_.PC])
 			{
-		 //       cpu->cstat[cpu->PC]=0; // Clear Break-point
+		 //       cpu_.cstat[cpu_.PC]=0; // Clear Break-point
 				return BREAK;          // Break
 
 			}
 	*/
-	if (pipe->active)
+	if (pipe_.active)
 	{
-		pipe->if_id.IR = cpu->PC;
-		codeword = loadRaw<WORD32>(&cpu->code[cpu->PC]);
+		pipe_.if_id.IR = cpu_.PC;
+		codeword = loadRaw<WORD32>(&cpu_.code[cpu_.PC]);
 		parse(codeword, &ins);
 	}
 	else
 	{ /* if pipeline is inactive, deactivate the pipe */
-		pipe->if_id.active = FALSE;
+		pipe_.if_id.active = FALSE;
 		return OK;
 	}
 
-	pipe->if_id.ins = ins;
+	pipe_.if_id.ins = ins;
 
 
 	/* Instruction just fetched may need to be nullified */
 
-	pipe->if_id.active = TRUE;
-	if (!delay_slot && pipe->branch)
+	pipe_.if_id.active = TRUE;
+	if (!config_.delay_slot && pipe_.branch)
 	{
-		pipe->if_id.active = FALSE;
-		pipe->if_id.ins.type = NOP;
+		pipe_.if_id.active = FALSE;
+		pipe_.if_id.ins.type = NOP;
 	}
 
-	if (pipe->if_id.ins.type == HALT) pipe->active = FALSE;
+	if (pipe_.if_id.ins.type == HALT) pipe_.active = FALSE;
 
 	/* check for branches */
 
-	pipe->if_id.NPC = cpu->PC + 4;
-	pipe->if_id.predicted = FALSE;
+	pipe_.if_id.NPC = cpu_.PC + 4;
+	pipe_.if_id.predicted = FALSE;
 
-	if (!pipe->branch && branch_target_buffer && (cpu->cstat[cpu->PC] & 2))
+	if (!pipe_.branch && config_.branch_target_buffer && (cpu_.cstat[cpu_.PC] & 2))
 	{ // predict branch taken
-		pipe->if_id.NPC = cpu->PC + 4 + 4 * ins.Imm;
-		pipe->if_id.predicted = TRUE;
+		pipe_.if_id.NPC = cpu_.PC + 4 + 4 * ins.Imm;
+		pipe_.if_id.predicted = TRUE;
 
 	}
 	else
 	{
-		if (pipe->branch && pipe->active) pipe->if_id.NPC = pipe->destination;
+		if (pipe_.branch && pipe_.active) pipe_.if_id.NPC = pipe_.destination;
 	}
 	status = OK;
-	if (pipe->if_id.NPC >= cpu->codesize)
+	if (pipe_.if_id.NPC >= cpu_.codesize)
 	{
 		status = NO_SUCH_CODE_MEMORY;
-		pipe->active = FALSE;
-		//		pipe->halting=TRUE;
+		pipe_.active = FALSE;
+		//		pipe_.halting=TRUE;
 	}
-	else cpu->PC = pipe->if_id.NPC;
+	else cpu_.PC = pipe_.if_id.NPC;
 
-	pipe->branch = FALSE;
+	pipe_.branch = FALSE;
 
 	return status;
 }
@@ -1822,11 +1823,16 @@ static int WB(pipeline* pipe, processor* cpu, BOOL forwarding)
 	return status;
 }
 
-int clock_tick(pipeline* pipe, processor* mips, BOOL forwarding, BOOL delay_slot, BOOL branch_target_buffer, RESULT* result)
+int PipelineEngine::tick(RESULT& result_ref)
 {
-
+	pipeline* pipe = &pipe_;
+	processor* mips = &cpu_;
+	const BOOL forwarding = config_.forwarding;
+	const BOOL branch_target_buffer = config_.branch_target_buffer;
+	RESULT* result = &result_ref;
 	int i, status;
 	BOOL empty;
+
 
 	/* activate WB first as it activates on leading edge */
 
@@ -1870,7 +1876,7 @@ int clock_tick(pipeline* pipe, processor* mips, BOOL forwarding, BOOL delay_slot
 	result->EX = EX_INT(pipe, mips, forwarding, &result->exrr);
 	//	}
 	result->ID = ID(pipe, mips, forwarding, branch_target_buffer, &result->idrr);
-	result->IF = IF(pipe, mips, delay_slot, branch_target_buffer);
+	result->IF = if_stage();
 
 	/* Copy Write to Read registers */
 
