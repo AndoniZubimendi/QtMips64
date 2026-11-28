@@ -3,7 +3,7 @@
 
 namespace qtmips64 {
 
-bool SimulationStats::countDataHazard(int status)
+bool SimulationStats::countDataHazard(const int status)
 {
 	switch (status)
 	{

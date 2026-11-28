@@ -92,9 +92,9 @@ void Simulator::fullReset()
 	resetState();
 }
 
-void Simulator::setArchitecture(unsigned codeBits, unsigned dataBits,
-                                 unsigned addLatency, unsigned mulLatency,
-                                 unsigned divLatency)
+void Simulator::setArchitecture(const unsigned codeBits, const unsigned dataBits,
+                                 const unsigned addLatency, const unsigned mulLatency,
+                                 const unsigned divLatency)
 {
 	codeSize_ = 1u << std::clamp(codeBits, 8u, 13u);
 	dataSize_ = 1u << std::clamp(dataBits, 4u, 11u);
@@ -118,7 +118,7 @@ void Simulator::setArchitecture(unsigned codeBits, unsigned dataBits,
 	statusText_ = "Arquitectura actualizada";
 }
 
-void Simulator::toggleBreakpoint(WORD32 address)
+void Simulator::toggleBreakpoint(const WORD32 address)
 {
 	if (address >= codeSize_) return;
 	if ((cpu_.cstat[address] & 1) == 0)
@@ -133,7 +133,7 @@ void Simulator::toggleBreakpoint(WORD32 address)
 	}
 }
 
-int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
+int Simulator::one_cycle(const pipeline* pipearg, processor* cpuarg, const BOOL show)
 {
 	int status = 0;
 	RESULT result{};
@@ -156,7 +156,7 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 	return status;
 }
 
-int Simulator::step(bool showStatus)
+int Simulator::step(const bool showStatus)
 {
 	if (cpu_.status == HALTED)
 	{
@@ -164,13 +164,13 @@ int Simulator::step(bool showStatus)
 		return HALTED;
 	}
 
-	int status = one_cycle(&pipe_, &cpu_, showStatus ? TRUE : FALSE);
+	const int status = one_cycle(&pipe_, &cpu_, showStatus ? TRUE : FALSE);
 	if (status == WAITING_FOR_INPUT)
 		statusText_ = "Esperando Entrada";
 	return status;
 }
 
-int Simulator::stepMulti(int count, bool showStatus)
+int Simulator::stepMulti(const int count, const bool showStatus)
 {
 	int status = 0;
 	simulationRunning_ = true;

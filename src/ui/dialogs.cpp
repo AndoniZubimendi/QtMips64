@@ -16,7 +16,7 @@ namespace qtmips64 {
 
 HexValueDialog::HexValueDialog(QWidget* parent, const QString& title,
                                const QString& name, const QString& value,
-                               int maxDigits)
+                               const int maxDigits)
 	: QDialog(parent),
 	  edit_(new QLineEdit(this))
 {
@@ -47,7 +47,7 @@ QString HexValueDialog::value() const
 }
 
 IntegerValueDialog::IntegerValueDialog(QWidget* parent, const QString& title,
-                                       const QString& name, quint64 value)
+                                       const QString& name, const quint64 value)
 	: QDialog(parent),
 	  edit_(new QLineEdit(this)),
 	  value_(value)
@@ -168,8 +168,8 @@ QString DoubleValueDialog::value() const
 	return edit_->text();
 }
 
-ArchitectureDialog::ArchitectureDialog(QWidget* parent, int codeBits, int dataBits,
-                                       int addLatency, int mulLatency, int divLatency)
+ArchitectureDialog::ArchitectureDialog(QWidget* parent, const int codeBits, const int dataBits,
+                                       const int addLatency, const int mulLatency, const int divLatency)
 	: QDialog(parent)
 {
 	setWindowTitle("Configurar Arquitectura");

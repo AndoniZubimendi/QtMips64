@@ -39,16 +39,16 @@ public:
 	unsigned divLatency() const { return divLatency_; }
 
 	bool forwarding() const { return forwarding_; }
-	void setForwarding(bool value) { forwarding_ = value; }
+	void setForwarding(const bool value) { forwarding_ = value; }
 
 	bool delaySlot() const { return delaySlot_; }
-	void setDelaySlot(bool value) { delaySlot_ = value; }
+	void setDelaySlot(const bool value) { delaySlot_ = value; }
 
 	bool branchTargetBuffer() const { return branchTargetBuffer_; }
-	void setBranchTargetBuffer(bool value) { branchTargetBuffer_ = value; }
+	void setBranchTargetBuffer(const bool value) { branchTargetBuffer_ = value; }
 
 	bool registersAsNumbers() const { return registersAsNumbers_; }
-	void setRegistersAsNumbers(bool value) { registersAsNumbers_ = value; }
+	void setRegistersAsNumbers(const bool value) { registersAsNumbers_ = value; }
 
 	// ---------------------------------------------------------------------
 	// Simulation state
@@ -78,13 +78,13 @@ public:
 	const std::filesystem::path& lastFile() const { return lastFile_; }
 
 	int multiSteps() const { return multiSteps_; }
-	void setMultiSteps(int value) { multiSteps_ = value; }
+	void setMultiSteps(const int value) { multiSteps_ = value; }
 
 	bool simulationRunning() const { return simulationRunning_; }
-	void setSimulationRunning(bool value) { simulationRunning_ = value; }
+	void setSimulationRunning(const bool value) { simulationRunning_ = value; }
 
 	bool restart() const { return restart_; }
-	void setRestart(bool value) { restart_ = value; }
+	void setRestart(const bool value) { restart_ = value; }
 
 	// Human readable feedback for the status bar (Spanish, like the original).
 	const std::string& statusText() const { return statusText_; }
@@ -176,8 +176,8 @@ private:
 
 	int openfile(const std::filesystem::path& path);
 
-	void process_result(RESULT* result, BOOL show);
-	int one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show);
+	void process_result(const RESULT* result, BOOL show);
+	int one_cycle(const pipeline* pipearg, processor* cpuarg, BOOL show);
 	void check_stalls(int status, const char* str, int rawreg, std::string& txt);
 
 	void setParseError(int line, const std::string& detail = std::string());

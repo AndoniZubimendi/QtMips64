@@ -13,7 +13,7 @@
 
 namespace qtmips64 {
 
-inline QFont monospaceFont(int pointSize = 10)
+inline QFont monospaceFont(const int pointSize = 10)
 {
 	QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
 	font.setPointSize(pointSize);
@@ -21,14 +21,14 @@ inline QFont monospaceFont(int pointSize = 10)
 	return font;
 }
 
-inline QFont uiFont(int pointSize = 9)
+inline QFont uiFont(const int pointSize = 9)
 {
 	QFont font = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
 	font.setPointSize(pointSize);
 	return font;
 }
 
-inline QColor mipsColor(WORD32 color)
+inline QColor mipsColor(const WORD32 color)
 {
 	return QColor::fromRgb((color >> 16) & 0xff,
 	                       (color >> 8) & 0xff,

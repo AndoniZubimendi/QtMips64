@@ -5,7 +5,7 @@
 
 namespace qtmips64 {
 
-void Memory::resize(std::size_t codeSize, std::size_t dataSize)
+void Memory::resize(const std::size_t codeSize, const std::size_t dataSize)
 {
 	code_.assign(codeSize, 0);
 	codeStats_.assign(codeSize, 0);
@@ -16,27 +16,27 @@ void Memory::resize(std::size_t codeSize, std::size_t dataSize)
 
 void Memory::resetCode()
 {
-	std::fill(code_.begin(), code_.end(), BYTE(0));
+	std::ranges::fill(code_, static_cast<BYTE>(0));
 }
 
 void Memory::resetCodeStats()
 {
-	std::fill(codeStats_.begin(), codeStats_.end(), BYTE(0));
+	std::ranges::fill(codeStats_, static_cast<BYTE>(0));
 }
 
 void Memory::resetData()
 {
-	std::fill(data_.begin(), data_.end(), BYTE(0));
+	std::ranges::fill(data_, static_cast<BYTE>(0));
 }
 
 void Memory::resetDataStats()
 {
-	std::fill(dataStats_.begin(), dataStats_.end(), BYTE(0));
+	std::ranges::fill(dataStats_, static_cast<BYTE>(0));
 }
 
 void Memory::resetScreen()
 {
-	std::fill(screen_.begin(), screen_.end(), MIPS_WHITE);
+	std::ranges::fill(screen_, MIPS_WHITE);
 }
 
 } // namespace qtmips64

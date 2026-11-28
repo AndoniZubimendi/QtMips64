@@ -40,12 +40,11 @@ public:
 		setFocusPolicy(Qt::NoFocus);
 	}
 
-	int lineHeight() const
-	{
+	static int lineHeight() {
 		return QFontMetrics(monospaceFont(10)).height() + 2;
 	}
 
-	void refreshCanvas(bool followPc)
+	void refreshCanvas(const bool followPc)
 	{
 		const int total = static_cast<int>(sim_->codeSize() / 4);
 		const int lh = lineHeight();
@@ -126,7 +125,7 @@ protected:
 	{
 		if (event->button() != Qt::LeftButton) return;
 		const int line = event->position().toPoint().y() / lineHeight();
-		WORD32 address = static_cast<WORD32>(line * 4);
+		const auto address = static_cast<WORD32>(line * 4);
 		if (address >= sim_->codeSize()) return;
 		sim_->toggleBreakpoint(address);
 		view_->notifyChanged();
@@ -157,8 +156,7 @@ void CodeView::resizeEvent(QResizeEvent* event)
 	refresh(false);
 }
 
-void CodeView::refresh(bool followPc)
-{
+void CodeView::refresh(const bool followPc) const {
 	canvas_->refreshCanvas(followPc);
 }
 

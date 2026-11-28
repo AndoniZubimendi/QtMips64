@@ -5,7 +5,7 @@
 
 namespace qtmips64 {
 
-void Simulator::check_stalls(int status, const char* str, int rawreg, std::string& txt)
+void Simulator::check_stalls(const int status, const char* str, const int rawreg, std::string& txt)
 {
 	if (!stats_.countDataHazard(status)) return;
 
@@ -17,7 +17,7 @@ void Simulator::check_stalls(int status, const char* str, int rawreg, std::strin
 	txt += mess;
 }
 
-void Simulator::process_result(RESULT* result, BOOL show)
+void Simulator::process_result(const RESULT* result, const BOOL show)
 {
 	std::string txt;
 

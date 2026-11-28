@@ -35,7 +35,7 @@ namespace {
 constexpr int CycleRowHeight = 14;
 constexpr int CycleColumnWidth = 32;
 
-QColor cycleStageColor(int stage)
+QColor cycleStageColor(const int stage)
 {
 	switch (stage)
 	{
@@ -87,7 +87,7 @@ public:
 		return static_cast<int>(width);
 	}
 
-	QVariant data(const QModelIndex& index, int role) const override
+	QVariant data(const QModelIndex& index, const int role) const override
 	{
 		if (!index.isValid()) return QVariant();
 		const int row = index.row();
@@ -118,7 +118,7 @@ public:
 		return QVariant();
 	}
 
-	QVariant headerData(int section, Qt::Orientation orientation, int role) const override
+	QVariant headerData(const int section, const Qt::Orientation orientation, const int role) const override
 	{
 		if (orientation == Qt::Horizontal)
 		{
@@ -168,7 +168,7 @@ public:
 	void paint(QPainter* painter, const QStyleOptionViewItem& option,
 	           const QModelIndex& index) const override
 	{
-		QRect rect = option.rect;
+		const auto rect = option.rect;
 		painter->fillRect(rect, Qt::white);
 
 		const int stage = index.data(CyclesModel::StageRole).toInt();
@@ -196,7 +196,7 @@ CyclesView::CyclesView(Simulator* sim, QWidget* parent)
 	  model_(new CyclesModel(sim, this)),
 	  cornerLabel_(new QLabel("Instrucción", this))
 {
-	setModel(model_);
+	QTableView::setModel(model_);
 	setItemDelegate(new CyclesDelegate(this));
 	setShowGrid(false);
 	setWordWrap(false);
@@ -234,8 +234,7 @@ CyclesView::CyclesView(Simulator* sim, QWidget* parent)
 	refresh(false);
 }
 
-void CyclesView::updateCorner()
-{
+void CyclesView::updateCorner() const {
 	if (!cornerLabel_) return;
 	cornerLabel_->setGeometry(0, 0, qMax(1, verticalHeader()->width()),
 	                          qMax(1, horizontalHeader()->height()));
@@ -254,8 +253,7 @@ void CyclesView::showEvent(QShowEvent* event)
 	updateCorner();
 }
 
-void CyclesView::refresh(bool follow)
-{
+void CyclesView::refresh(const bool follow) const {
 	const int oldH = horizontalScrollBar()->value();
 	const int oldV = verticalScrollBar()->value();
 

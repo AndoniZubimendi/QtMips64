@@ -8,7 +8,7 @@ void Simulator::refreshTerminalMetrics()
 	terminal_.refreshMetrics();
 }
 
-bool Simulator::inputChar(unsigned int nChar)
+bool Simulator::inputChar(const unsigned int nChar)
 {
 	const auto result = terminal_.inputChar(nChar, restart_);
 	if (result.consumed)

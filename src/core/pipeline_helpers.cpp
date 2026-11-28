@@ -5,9 +5,9 @@
 
 namespace qtmips64 {
 
-int get_type(WORD32 instruct)
+int get_type(const WORD32 instruct)
 {
-	int type, fmt, function, opcode, op3;
+	int type, function, opcode, op3;
 	type = 0;
 	opcode = (instruct >> 26);
 	if (opcode == I_SPECIAL)
@@ -27,6 +27,7 @@ int get_type(WORD32 instruct)
 
 	if (opcode == I_COP1)
 	{
+		int fmt;
 		fmt = (instruct >> 21) & 0x1F;
 		function = (instruct & 0x3F);
 		if (fmt == I_DOUBLE)
@@ -58,7 +59,7 @@ int get_type(WORD32 instruct)
 	return type;
 }
 
-int parse(WORD32 instruct, instruction* ins)
+int parse(const WORD32 instruct, instruction* ins)
 { // decode the instruction
 	SIGNED32 extend;
 	int type, r1, r2, r3, r4;
@@ -216,14 +217,14 @@ int parse(WORD32 instruct, instruction* ins)
 	return type;
 }
 
-BOOL available(processor* cpu, int r)
+BOOL available(const processor* cpu, const int r)
 {
 	if (r == 0) return TRUE;
 	if (cpu->rreg[r].source <= NOT_AVAILABLE) return FALSE;
 	return TRUE;
 }
 
-void unavail(processor* cpu, int type, int r)
+void unavail(processor* cpu, const int type, const int r)
 {
 	if (type == READ || type == BOTH)
 	{
@@ -239,7 +240,7 @@ void unavail(processor* cpu, int type, int r)
 	}
 }
 
-void make_available(processor* cpu, int r, WORD64 lmd)
+void make_available(processor* cpu, const int r, const WORD64 lmd)
 {
 	if (cpu->rreg[r].source < NOT_AVAILABLE)
 		cpu->rreg[r].source++;
@@ -265,7 +266,7 @@ void make_available(processor* cpu, int r, WORD64 lmd)
    by one of the FP units.... it may be necessary to stall
 */
 
-BOOL waw(pipeline* pipe, int type, int function, int r)
+BOOL waw(const pipeline* pipe, const int type, const int function, const int r)
 {
 	int i;
 	switch (type)
@@ -322,7 +323,7 @@ BOOL waw(pipeline* pipe, int type, int function, int r)
 }
 
 
-BOOL already_target(pipeline* pipe, int reg)
+BOOL already_target(const pipeline* pipe, const int reg)
 {
 	if (pipe->div.active && pipe->div.cycles == pipe->DIV_LATENCY && pipe->div.ins.rd == reg)
 		return TRUE;
@@ -339,7 +340,7 @@ BOOL already_target(pipeline* pipe, int reg)
 	return FALSE;
 }
 
-BOOL already_waitedfor(pipeline* pipe, int reg)
+BOOL already_waitedfor(const pipeline* pipe, const int reg)
 {
 	if (pipe->m[0].active)
 	{

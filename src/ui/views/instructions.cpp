@@ -39,8 +39,7 @@ public:
 		setAttribute(Qt::WA_OpaquePaintEvent);
 	}
 
-	int lineHeight() const
-	{
+	static int lineHeight() {
 		return QFontMetrics(monospaceFont(10)).height() + 2;
 	}
 
@@ -57,7 +56,7 @@ protected:
 		QPainter p(this);
 		p.fillRect(event->rect(), Qt::white);
 		p.setFont(monospaceFont(10));
-		QFontMetrics fm(p.font());
+		const QFontMetrics fm(p.font());
 		const int lh = lineHeight();
 		const int first = qMax(0, event->rect().top() / lh);
 		const int last = qMin(static_cast<int>(sim_->history().entries()) - 1,
@@ -65,7 +64,7 @@ protected:
 
 		for (int i = first; i <= last; ++i)
 		{
-			unsigned index = sim_->history()[i].IR / 4;
+			const auto index = sim_->history()[i].IR / 4;
 			QString text = index < sim_->assembly().size()
 				? fromUtf8(sim_->assembly()[index]) : QString();
 			const unsigned now = sim_->stats().cycles >= sim_->history()[i].start_cycle
@@ -99,8 +98,7 @@ InstructionsView::InstructionsView(Simulator* sim, QWidget* parent)
 	setWidget(canvas_);
 }
 
-void InstructionsView::refresh(bool follow)
-{
+void InstructionsView::refresh(const bool follow) const {
 	canvas_->refreshCanvas();
 	if (follow)
 		verticalScrollBar()->setValue(verticalScrollBar()->maximum());

@@ -89,10 +89,10 @@ private:
 	void createActions();
 	void createMenus();
 	void createViews();
-	void arrangeDefault();
+	void arrangeDefault() const;
 	void createStatusBar();
 	void loadSettings();
-	void saveSettings();
+	void saveSettings() const;
 
 	void openFileDialog();
 	void loadFileInternal(const QString& path);
@@ -117,13 +117,13 @@ private:
 
 	void refreshAll(bool followPc = false);
 	void refreshStatus();
-	void syncActions();
+	void syncActions() const;
 	void updateTitle();
 	void showError(const QString& text);
-	void showView(QWidget* view, QMdiSubWindow* window);
+	void showView(const QWidget* view, QMdiSubWindow* window) const;
 
 	QMdiSubWindow* addView(const QString& title, QWidget* view,
-	                       int width, int height, bool visible);
+	                       int width, int height, bool visible) const;
 };
 
 } // namespace qtmips64

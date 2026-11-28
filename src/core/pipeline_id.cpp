@@ -7,8 +7,7 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::id_stage(int* rawreg)
-{
+int PipelineEngine::id_stage(int* rawreg) const {
 	int status, type, branch_status;
 	instruction ins;
 	BOOL predictable;

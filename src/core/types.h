@@ -64,7 +64,7 @@ using SIGNED64 = std::int64_t;
 using DWORD32 = std::uint32_t;
 using BOOL = bool;
 
-constexpr WORD32 makeRgb(int r, int g, int b)
+constexpr WORD32 makeRgb(const int r, const int g, const int b)
 {
 	return (static_cast<WORD32>(r & 0xff) << 16) |
 	       (static_cast<WORD32>(g & 0xff) << 8) |
@@ -264,9 +264,9 @@ struct op_code_info
 	WORD32 op_code;
 };
 
-constexpr WORD32 SI(WORD32 x) { return x << 26; }
-constexpr WORD32 SR(WORD32 x) { return x | (I_SPECIAL << 26); }
-constexpr WORD32 SF(WORD32 x) { return x | (I_COP1 << 26) | (I_DOUBLE << 21); }
+constexpr WORD32 SI(const WORD32 x) { return x << 26; }
+constexpr WORD32 SR(const WORD32 x) { return x | (I_SPECIAL << 26); }
+constexpr WORD32 SF(const WORD32 x) { return x | (I_COP1 << 26) | (I_DOUBLE << 21); }
 constexpr auto SMTC1 = (I_COP1 << 26 | I_MTC1 << 21);
 constexpr auto SMFC1 = (I_COP1 << 26 | I_MFC1 << 21);
 constexpr auto SBC1F = (I_COP1 << 26 | I_BC << 21);
@@ -413,7 +413,7 @@ struct record
 template <typename T>
 inline T loadRaw(const void* ptr)
 {
-	const BYTE* bytes = static_cast<const BYTE*>(ptr);
+	auto bytes = static_cast<const BYTE*>(ptr);
 	T value = 0;
 	for (std::size_t i = 0; i < sizeof(T); ++i)
 		value |= static_cast<T>(bytes[i]) << (8 * i);
@@ -423,7 +423,7 @@ inline T loadRaw(const void* ptr)
 template <typename T>
 inline void storeRaw(void* ptr, T value)
 {
-	BYTE* bytes = static_cast<BYTE*>(ptr);
+	const auto bytes = static_cast<BYTE*>(ptr);
 	for (std::size_t i = 0; i < sizeof(T); ++i)
 		bytes[i] = static_cast<BYTE>(value >> (8 * i));
 }

@@ -25,8 +25,8 @@ public:
 	unsigned entries() const { return entries_; }
 	unsigned offset() const { return offset_; }
 
-	const record& operator[](unsigned index) const { return history_[index]; }
-	record& operator[](unsigned index) { return history_[index]; }
+	const record& operator[](const unsigned index) const { return history_[index]; }
+	record& operator[](const unsigned index) { return history_[index]; }
 
 private:
 	record history_[MaxEntries]{};

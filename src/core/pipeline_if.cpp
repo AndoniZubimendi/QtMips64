@@ -7,11 +7,9 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::if_stage()
-{
+int PipelineEngine::if_stage() const {
 	int status;
 	instruction ins;
-	WORD32 codeword;
 
 	/* instruction fetch */
 
@@ -27,6 +25,7 @@ int PipelineEngine::if_stage()
 	*/
 	if (pipe_.active)
 	{
+		WORD32 codeword;
 		pipe_.if_id.IR = cpu_.PC;
 		codeword = loadRaw<WORD32>(&cpu_.code[cpu_.PC]);
 		parse(codeword, &ins);

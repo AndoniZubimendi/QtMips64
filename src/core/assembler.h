@@ -39,11 +39,12 @@ public:
 	unsigned assembledCodeSize() const { return codeptr_; }
 
 private:
-	int mygets(char* line, int max, std::istream& fp);
+	static int mygets(char* line, int max, std::istream& fp);
 
-	BOOL getcodesym(const char*& ptr, WORD32* m);
-	BOOL getdatasym(const char*& ptr, WORD32* m);
-	int instruction(const char* start);
+	BOOL getcodesym(const char*& ptr, WORD32* m) const;
+	BOOL getdatasym(const char*& ptr, WORD32* m) const;
+
+	static int instruction(const char* start);
 	BOOL directive(int pass, const char* ptr, const char* line);
 	int first_pass(const char* line, int lineptr);
 	int second_pass(const char* line, int lineptr);

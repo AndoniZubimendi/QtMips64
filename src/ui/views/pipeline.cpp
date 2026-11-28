@@ -84,7 +84,7 @@ void PipelineView::paintEvent(QPaintEvent*)
 	};
 
 	auto stage = [&](const QRectF& rectBox, const QString& title,
-	                 const QPointF& titlePos, bool active,
+	                 const QPointF& titlePos, const bool active,
 	                 const QColor& activeColor, const QString& mnemonic,
 	                 const QPointF& mnemonicPos) {
 		p.setPen(Qt::black);

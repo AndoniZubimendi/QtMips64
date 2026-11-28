@@ -117,13 +117,13 @@ op_code_info codes[] = {
 } // namespace
 
 
-Assembler::Assembler(Memory& memory, unsigned codeSize, unsigned dataSize)
+Assembler::Assembler(Memory& memory, const unsigned codeSize, const unsigned dataSize)
 	: memory_(memory), codeSize_(codeSize), dataSize_(dataSize)
 {
 	resize(codeSize_, dataSize_);
 }
 
-void Assembler::resize(unsigned codeSize, unsigned dataSize)
+void Assembler::resize(const unsigned codeSize, const unsigned dataSize)
 {
 	codeSize_ = codeSize;
 	dataSize_ = dataSize;
@@ -142,8 +142,8 @@ void Assembler::reset()
 	for (auto& line : assembly_) line.clear();
 	for (auto& line : mnemonic_) line.clear();
 	for (auto& line : datalines_) line.clear();
-	std::fill(std::begin(codeTable_), std::end(codeTable_), symbol_table{});
-	std::fill(std::begin(dataTable_), std::end(dataTable_), symbol_table{});
+	std::ranges::fill(codeTable_, symbol_table{});
+	std::ranges::fill(dataTable_, symbol_table{});
 }
 
 void Assembler::clearDatalines()
@@ -152,7 +152,7 @@ void Assembler::clearDatalines()
 }
 
 // This function reads a line even if not terminated by CR/LF.
-int Assembler::mygets(char* line, int max, std::istream& fp)
+int Assembler::mygets(char* line, const int max, std::istream& fp)
 {
 	int i = 0;
 	char ch = 0;
@@ -296,32 +296,30 @@ int Assembler::assemble(const std::filesystem::path& path)
 	return 0;
 }
 
-void Assembler::setParseError(int line, const std::string& detail)
+void Assembler::setParseError(const int line, const std::string& detail)
 {
 	parseError_ = "Pasada 1 - Error en línea " + std::to_string(line);
 	if (!detail.empty()) parseError_ += "\n" + detail;
 }
 
-void Assembler::setDataLine(unsigned index, const char* line)
+void Assembler::setDataLine(const unsigned index, const char* line)
 {
 	if (index < datalines_.size())
 		datalines_[index] = line ? std::string(line) : std::string();
 }
 
-void Assembler::setCodeLine(unsigned index, const char* line)
+void Assembler::setCodeLine(const unsigned index, const char* line)
 {
 	if (index < codelines_.size())
 		codelines_[index] = line ? std::string(line) : std::string();
 }
 
 
-BOOL Assembler::getcodesym(const char*& ptr, WORD32* m)
-{
+BOOL Assembler::getcodesym(const char*& ptr, WORD32* m) const {
 	return getsym(codeTable_, static_cast<int>(codeSymptr_), ptr, m);
 }
 
-BOOL Assembler::getdatasym(const char*& ptr, WORD32* m)
-{
+BOOL Assembler::getdatasym(const char*& ptr, WORD32* m) const {
 	return getsym(dataTable_, static_cast<int>(dataSymptr_), ptr, m);
 }
 
@@ -348,14 +346,14 @@ int Assembler::instruction(const char* start)
 	return i;
 }
 
-BOOL Assembler::directive(int pass, const char* ptr, const char* line)
+BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 {
 	BOOL zero, bs;
-	WORD32 num, m;
+	WORD32 num;
 	WORD64 fw;
 	DOUBLE64 db;
 	int k, i;
-	int sc, ch;
+	int sc;
 	BYTE b[10];
 	char* iptr;
 
@@ -420,6 +418,8 @@ BOOL Assembler::directive(int pass, const char* ptr, const char* line)
 			}
 			if (pass == 2)
 			{
+				int ch;
+				WORD32 m;
 				setDataLine(dataptr_ / STEP, line);
 				if (zero) *iptr = 0;
 				m = 0;
@@ -701,7 +701,7 @@ BOOL Assembler::directive(int pass, const char* ptr, const char* line)
 }
 
 // Fill in symbol tables and check for syntax errors.
-int Assembler::first_pass(const char* line, int lineptr)
+int Assembler::first_pass(const char* line, const int lineptr)
 {
 	int len;
 	const char* ptr = line;
@@ -773,7 +773,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 	WORD32 flags = 0;
 	BYTE b[4];
 	int i, instruct;
-	const char* start, * end, * fin;
+	const char* start, * fin;
 	int rs, rt, rd, sub, type;
 	BOOL error = TRUE;
 
@@ -1032,6 +1032,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 	}
 	else
 	{
+		const char* end;
 		end = ptr;
 		int len = static_cast<int>(end - start);
 		if (len > 25) len = 25;

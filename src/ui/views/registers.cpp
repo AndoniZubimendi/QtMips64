@@ -40,8 +40,7 @@ public:
 		setMouseTracking(true);
 	}
 
-	int lineHeight() const
-	{
+	static int lineHeight() {
 		return QFontMetrics(monospaceFont(10)).height() + 2;
 	}
 
@@ -60,7 +59,7 @@ protected:
 		QPainter p(this);
 		p.fillRect(event->rect(), Qt::white);
 		p.setFont(monospaceFont(10));
-		QFontMetrics fm(p.font());
+		const QFontMetrics fm(p.font());
 		const int lh = lineHeight();
 		const int baseline = fm.ascent() + 1;
 
@@ -163,8 +162,7 @@ private:
 	static constexpr int FpValueX = 420;
 	static constexpr int FpColumnX = 340;
 
-	QString conventionNameFor(int reg) const
-	{
+	static QString conventionNameFor(const int reg) {
 		char buffer[32];
 		registerName(reg, buffer, FALSE);
 		QString name = QString::fromLatin1(buffer).trimmed();
@@ -176,13 +174,13 @@ private:
 		return name;
 	}
 
-	QString tooltipFor(int reg) const
+	QString tooltipFor(const int reg) const
 	{
 		const QString formal = QString("R%1").arg(reg);
 		const QString conventional = conventionNameFor(reg);
 		const QString primary = sim_->registersAsNumbers() ? formal : conventional;
 		const QString secondary = sim_->registersAsNumbers() ? conventional : formal;
-		const qint64 value = static_cast<qint64>(sim_->cpu().rreg[reg].val);
+		const auto value = static_cast<qint64>(sim_->cpu().rreg[reg].val);
 
 		return QString("%1 (%2)\nDecimal: %3\nHex: 0x%4")
 			.arg(primary, secondary)
@@ -190,7 +188,7 @@ private:
 			.arg(word64ToHex(sim_->cpu().rreg[reg].val));
 	}
 
-	QString nameFor(int reg) const
+	QString nameFor(const int reg) const
 	{
 		char buffer[32];
 		registerName(reg, buffer, sim_->registersAsNumbers());
@@ -214,8 +212,7 @@ RegistersView::RegistersView(Simulator* sim, QWidget* parent)
 	setWidget(canvas_);
 }
 
-void RegistersView::refresh()
-{
+void RegistersView::refresh() const {
 	canvas_->refreshCanvas();
 }
 

@@ -32,7 +32,7 @@ extern WORD64 strtoint64(const char*, const char**, int);
 extern BOOL getdouble(const char*& ptr, double*);
 extern BOOL getfullnum(const char*&, WORD64*);
 extern BOOL getnum(const char*&, WORD32*);
-extern BOOL getsym(symbol_table*, int, const char*&, WORD32*);
+extern BOOL getsym(const symbol_table*, int, const char*&, WORD32*);
 extern void init_processor(processor*, int, int);
 extern void init_pipeline(pipeline*, int, int, int);
 extern char* registerName(int regnum, char* buffer, BOOL registerAsNumber);

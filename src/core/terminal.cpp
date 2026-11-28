@@ -17,8 +17,8 @@ Terminal::Terminal(Memory& memory)
 
 int Terminal::update()
 {
-	WORD32 func = loadRaw<WORD32>(&mm_[0]);
-	int i, x, y, status = 0;
+	const auto func = loadRaw<WORD32>(&mm_[0]);
+	int x, y, status = 0;
 
 	if (!func) return status;
 
@@ -46,7 +46,7 @@ int Terminal::update()
 		if (fp.u < data.size())
 		{
 			const std::size_t max = data.size() - static_cast<std::size_t>(fp.u);
-			const char* p = reinterpret_cast<const char*>(data.data() + fp.u);
+			const auto p = reinterpret_cast<const char*>(data.data() + fp.u);
 			std::size_t n = 0;
 			while (n < max && p[n] != 0) n++;
 			text_.append(p, n);
@@ -70,6 +70,7 @@ int Terminal::update()
 		break;
 	case static_cast<WORD32>(7):
 	{
+		int i;
 		auto screen = memory_.screen();
 		for (i = 0; i < GBYTES; i++) screen[i] = MIPS_WHITE;
 		drawit_ = FALSE;
@@ -96,7 +97,7 @@ void Terminal::refreshMetrics()
 {
 	int nlines = 0;
 	int ncols = 0;
-	for (char c : text_)
+	for (const char c : text_)
 	{
 		if (c == '\n')
 		{
@@ -110,7 +111,7 @@ void Terminal::refreshMetrics()
 	ncols_ = static_cast<WORD32>(ncols);
 }
 
-Terminal::InputResult Terminal::inputChar(unsigned int nChar, bool restart)
+Terminal::InputResult Terminal::inputChar(const unsigned int nChar, const bool restart)
 {
 	if (keyboard_ == 2)
 	{

@@ -48,7 +48,7 @@ MainWindow::MainWindow(const QString& initialFile, QWidget* parent)
 	syncActions();
 	refreshStatus();
 
-	QSettings settings;
+	const QSettings settings;
 	if (settings.contains("window/geometry"))
 		restoreGeometry(settings.value("window/geometry").toByteArray());
 	if (settings.contains("window/state"))
@@ -197,7 +197,7 @@ void MainWindow::configureMultiStep()
 	settings.setValue("options/multi", sim_.multiSteps());
 }
 
-void MainWindow::toggleForwarding(bool enabled)
+void MainWindow::toggleForwarding(const bool enabled)
 {
 	sim_.setForwarding(enabled);
 	sim_.reset();
@@ -206,7 +206,7 @@ void MainWindow::toggleForwarding(bool enabled)
 	refreshAll(true);
 }
 
-void MainWindow::toggleDelaySlot(bool enabled)
+void MainWindow::toggleDelaySlot(const bool enabled)
 {
 	sim_.setDelaySlot(enabled);
 	if (enabled) sim_.setBranchTargetBuffer(false);
@@ -217,7 +217,7 @@ void MainWindow::toggleDelaySlot(bool enabled)
 	refreshAll(true);
 }
 
-void MainWindow::toggleBranchTargetBuffer(bool enabled)
+void MainWindow::toggleBranchTargetBuffer(const bool enabled)
 {
 	sim_.setBranchTargetBuffer(enabled);
 	if (enabled) sim_.setDelaySlot(false);
@@ -228,7 +228,7 @@ void MainWindow::toggleBranchTargetBuffer(bool enabled)
 	refreshAll(true);
 }
 
-void MainWindow::toggleRegisterNumbers(bool enabled)
+void MainWindow::toggleRegisterNumbers(const bool enabled)
 {
 	sim_.setRegistersAsNumbers(enabled);
 	QSettings settings;
@@ -236,7 +236,7 @@ void MainWindow::toggleRegisterNumbers(bool enabled)
 	refreshAll(true);
 }
 
-void MainWindow::refreshAll(bool followPc)
+void MainWindow::refreshAll(const bool followPc)
 {
 	codeView_->refresh(followPc);
 	registersView_->refresh();
@@ -264,8 +264,7 @@ void MainWindow::refreshStatus()
 	}
 }
 
-void MainWindow::syncActions()
-{
+void MainWindow::syncActions() const {
 	const bool busy = running_ || sim_.waitingForInput();
 	const bool halted = sim_.halted();
 

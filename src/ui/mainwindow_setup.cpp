@@ -25,7 +25,7 @@ namespace qtmips64 {
 
 void MainWindow::loadSettings()
 {
-	QSettings settings;
+	const QSettings settings;
 
 	const int codeBits = qBound(8, settings.value("arch/codeBits", 10).toInt(), 13);
 	const int dataBits = qBound(4, settings.value("arch/dataBits", 10).toInt(), 11);
@@ -168,15 +168,15 @@ void MainWindow::createMenus()
 	configMenu->addAction(registerNumbersAction_);
 
 	QMenu* windowMenu = menuBar()->addMenu("&Ventana");
-	QAction* cascadeAction = windowMenu->addAction("&Cascada");
+	const auto cascadeAction = windowMenu->addAction("&Cascada");
 	connect(cascadeAction, &QAction::triggered, this, [this]() { mdi_->cascadeSubWindows(); });
-	QAction* tileAction = windowMenu->addAction("&Mosaico");
+	const auto tileAction = windowMenu->addAction("&Mosaico");
 	connect(tileAction, &QAction::triggered, this, [this]() { mdi_->tileSubWindows(); });
-	QAction* arrangeAction = windowMenu->addAction("&Acomodar ventanas");
+	const QAction* arrangeAction = windowMenu->addAction("&Acomodar ventanas");
 	connect(arrangeAction, &QAction::triggered, this, [this]() { mdi_->tileSubWindows(); });
 	windowMenu->addSeparator();
 	auto addViewAction = [this, windowMenu](const QString& text, QWidget* view, QMdiSubWindow* window) {
-		QAction* action = windowMenu->addAction(text);
+		const QAction* action = windowMenu->addAction(text);
 		connect(action, &QAction::triggered, this, [this, view, window]() { showView(view, window); });
 	};
 	addViewAction("&Código", codeView_, codeWindow_);
@@ -192,8 +192,7 @@ void MainWindow::createMenus()
 	helpMenu->addAction(aboutAction_);
 }
 QMdiSubWindow* MainWindow::addView(const QString& title, QWidget* view,
-                                   int width, int height, bool visible)
-{
+                                   const int width, const int height, const bool visible) const {
 	auto* window = new QMdiSubWindow;
 	window->setWidget(view);
 	window->setWindowTitle(title);
@@ -242,8 +241,7 @@ void MainWindow::createViews()
 		syncActions();
 	});
 }
-void MainWindow::arrangeDefault()
-{
+void MainWindow::arrangeDefault() const {
 	const QRect area = mdi_->viewport()->rect();
 	if (area.width() < 100 || area.height() < 100) return;
 
@@ -256,7 +254,7 @@ void MainWindow::arrangeDefault()
 	const int rightTop = static_cast<int>(area.height() * 0.36);
 	const int rightMiddle = static_cast<int>(area.height() * 0.30);
 
-	auto place = [](QMdiSubWindow* w, int x, int y, int width, int height) {
+	auto place = [](QMdiSubWindow* w, const int x, const int y, const int width, const int height) {
 		if (w) w->setGeometry(x, y, qMax(160, width), qMax(120, height));
 	};
 
@@ -282,8 +280,7 @@ void MainWindow::createStatusBar()
 	cycleLabel_ = new QLabel(this);
 	statusBar()->addPermanentWidget(cycleLabel_);
 }
-void MainWindow::showView(QWidget* view, QMdiSubWindow* window)
-{
+void MainWindow::showView(const QWidget* view, QMdiSubWindow* window) const {
 	Q_UNUSED(view);
 	if (!window) return;
 	window->show();
@@ -291,8 +288,7 @@ void MainWindow::showView(QWidget* view, QMdiSubWindow* window)
 	mdi_->setActiveSubWindow(window);
 	window->widget()->setFocus();
 }
-void MainWindow::saveSettings()
-{
+void MainWindow::saveSettings() const {
 	QSettings settings;
 	settings.setValue("arch/codeBits", bits(static_cast<int>(sim_.codeSize())));
 	settings.setValue("arch/dataBits", bits(static_cast<int>(sim_.dataSize())));

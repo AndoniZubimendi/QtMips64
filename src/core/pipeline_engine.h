@@ -28,14 +28,14 @@ public:
 	int tick(RESULT& result);
 
 private:
-	int if_stage();
-	int id_stage(int* rawreg);
-	int ex_div(int* rawreg);
-	void ex_mul(int* rawreg, int* status);
-	void ex_add(int* rawreg, int* status);
-	int ex_int(int* rawreg);
-	int mem_stage(int* rawreg);
-	int wb_stage();
+	int if_stage() const;
+	int id_stage(int* rawreg) const;
+	int ex_div(int* rawreg) const;
+	void ex_mul(int* rawreg, int* status) const;
+	void ex_add(int* rawreg, int* status) const;
+	int ex_int(int* rawreg) const;
+	int mem_stage(int* rawreg) const;
+	int wb_stage() const;
 
 	processor& cpu_;
 	pipeline& pipe_;

@@ -11,7 +11,7 @@
 
 namespace qtmips64 {
 
-inline QString word64ToHex(WORD64 value)
+inline QString word64ToHex(const WORD64 value)
 {
 	char buffer[32];
 	snprintf(buffer, sizeof(buffer), "%016llx",
@@ -19,30 +19,30 @@ inline QString word64ToHex(WORD64 value)
 	return QString::fromLatin1(buffer);
 }
 
-inline QString word32ToHex(WORD32 value)
+inline QString word32ToHex(const WORD32 value)
 {
 	char buffer[16];
 	snprintf(buffer, sizeof(buffer), "%08x", static_cast<unsigned>(value));
 	return QString::fromLatin1(buffer);
 }
 
-inline QString doubleToText(double value)
+inline QString doubleToText(const double value)
 {
 	char buffer[64];
 	snprintf(buffer, sizeof(buffer), "%016.8lf", value);
 	return QString::fromLatin1(buffer);
 }
 
-inline QString addressToHex(WORD32 address, unsigned memorySize)
+inline QString addressToHex(const WORD32 address, const unsigned memorySize)
 {
-	int addressBits = bits(static_cast<int>(memorySize));
+	const int addressBits = bits(static_cast<int>(memorySize));
 	int bytes = (addressBits + 7) / 8;
 	if (bytes <= 0) bytes = 1;
-	QString text = QString::number(address, 16);
+	const auto text = QString::number(address, 16);
 	return text.rightJustified(bytes * 2, QLatin1Char('0'));
 }
 
-inline QColor sourceColor(SIGNED32 source, bool fp)
+inline QColor sourceColor(const SIGNED32 source, const bool fp)
 {
 	if (source == FROM_ID) return mipsColor(MIPS_CYAN);
 	if (source == FROM_EX) return mipsColor(MIPS_RED);
@@ -57,7 +57,7 @@ inline QColor sourceColor(SIGNED32 source, bool fp)
 	return Qt::black;
 }
 
-inline QString mnemonicAt(Simulator* sim, WORD32 address)
+inline QString mnemonicAt(const Simulator* sim, const WORD32 address)
 {
 	unsigned index = address / 4;
 	if (index < sim->mnemonic().size())

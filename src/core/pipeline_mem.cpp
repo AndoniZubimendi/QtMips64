@@ -8,15 +8,12 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::mem_stage(int* rawreg)
-{
+int PipelineEngine::mem_stage(int* rawreg) const {
 	int i, opcode, function, status, type, rB;
 	instruction ins;
 	BYTE   b;
 	WORD16 h;
 	WORD32 w, ptr;
-	WORD64  u;
-	SIGNED64 s;
 	BOOL condition, mmio;
 	BYTE* mmioBytes = terminal_.mmio().data();
 
@@ -47,6 +44,8 @@ int PipelineEngine::mem_stage(int* rawreg)
 		}
 		else
 		{
+			SIGNED64 s;
+			WORD64 u;
 			if (ptr >= MMIO && ptr < (MMIO + 16)) mmio = TRUE;
 			else mmio = FALSE;
 
@@ -205,7 +204,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 				}
 
 				if (!mmio) for (i = 0; i < 2; i++) cpu_.dstat[ptr + i] = WRITTEN;
-				h = (WORD16)cpu_.rreg[rB].val;
+				h = static_cast<WORD16>(cpu_.rreg[rB].val);
 				if (!mmio) storeRaw<WORD16>(&cpu_.data[ptr], h);
 				else storeRaw<WORD16>(&mmioBytes[ptr - MMIO], h);
 				break;

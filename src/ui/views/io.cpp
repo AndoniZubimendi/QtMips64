@@ -40,14 +40,14 @@ public:
 		setFocusPolicy(Qt::StrongFocus);
 	}
 
-	int lineHeight()
+	static int lineHeight()
 	{
 		return QFontMetrics(monospaceFont(9)).height();
 	}
 
-	int charWidth()
+	static int charWidth()
 	{
-		int width = QFontMetrics(monospaceFont(9)).horizontalAdvance(QLatin1Char('M'));
+		const int width = QFontMetrics(monospaceFont(9)).horizontalAdvance(QLatin1Char('M'));
 		return qMax(7, width);
 	}
 
@@ -70,13 +70,13 @@ protected:
 
 		const int cw = charWidth();
 		const int lh = lineHeight();
-		const int originX = 200;
-		const int originY = 10;
 		const int cell = 8;
 		const int size = GSXY * cell;
 
 		if (sim_->terminal().drawit())
 		{
+			const int originX = 200;
+			const int originY = 10;
 			p.setPen(Qt::black);
 			p.setBrush(Qt::NoBrush);
 			p.drawRect(originX, originY, size + 1, size + 1);
@@ -95,10 +95,10 @@ protected:
 			}
 		}
 
-		QFont font = monospaceFont(9);
+		const auto font = monospaceFont(9);
 		p.setFont(font);
-		QFontMetrics fm(font);
-		QString terminal = fromUtf8(sim_->terminal().text());
+		const QFontMetrics fm(font);
+		const QString terminal = fromUtf8(sim_->terminal().text());
 		const QStringList lines = terminal.split(QLatin1Char('\n'));
 		int lineIndex = 0;
 		for (const auto& line : lines)
@@ -187,8 +187,7 @@ void IOView::refresh()
 	canvas_->update();
 }
 
-void IOView::focusInput()
-{
+void IOView::focusInput() const {
 	canvas_->setFocus(Qt::OtherFocusReason);
 }
 

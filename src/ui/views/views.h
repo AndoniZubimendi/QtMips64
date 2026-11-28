@@ -25,7 +25,7 @@ class CodeView : public QScrollArea
 	Q_OBJECT
 public:
 	explicit CodeView(Simulator* sim, QWidget* parent = nullptr);
-	void refresh(bool followPc = false);
+	void refresh(bool followPc = false) const;
 	void notifyChanged();
 
 signals:
@@ -44,7 +44,7 @@ class RegistersView : public QScrollArea
 	Q_OBJECT
 public:
 	explicit RegistersView(Simulator* sim, QWidget* parent = nullptr);
-	void refresh();
+	void refresh() const;
 	void notifyChanged();
 
 signals:
@@ -60,7 +60,7 @@ class DataView : public QScrollArea
 	Q_OBJECT
 public:
 	explicit DataView(Simulator* sim, QWidget* parent = nullptr);
-	void refresh();
+	void refresh() const;
 	void notifyChanged();
 
 signals:
@@ -98,14 +98,14 @@ class CyclesView : public QTableView
 {
 public:
 	explicit CyclesView(Simulator* sim, QWidget* parent = nullptr);
-	void refresh(bool follow = false);
+	void refresh(bool follow = false) const;
 
 protected:
 	void resizeEvent(QResizeEvent* event) override;
 	void showEvent(QShowEvent* event) override;
 
 private:
-	void updateCorner();
+	void updateCorner() const;
 
 	Simulator* sim_;
 	CyclesModel* model_;
@@ -116,7 +116,7 @@ class InstructionsView : public QScrollArea
 {
 public:
 	explicit InstructionsView(Simulator* sim, QWidget* parent = nullptr);
-	void refresh(bool follow = false);
+	void refresh(bool follow = false) const;
 
 private:
 	Simulator* sim_;
@@ -129,7 +129,7 @@ class IOView : public QScrollArea
 public:
 	explicit IOView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh();
-	void focusInput();
+	void focusInput() const;
 	void notifyInputReady();
 	void notifyInputChanged();
 

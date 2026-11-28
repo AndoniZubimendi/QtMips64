@@ -7,11 +7,10 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::ex_div(int* rawreg)
-{
+int PipelineEngine::ex_div(int* rawreg) const {
 	int rA, rB;
 	instruction ins;
-	DOUBLE64 fpA, fpB, fpR;
+	DOUBLE64 fpR;
 	int status = EMPTY;
 
 	fpR.d = 0.0;
@@ -28,7 +27,10 @@ int PipelineEngine::ex_div(int* rawreg)
 	{ /* Have I got a result ?? */
 
 		if (pipe_.div.cycles == pipe_.DIV_LATENCY)
-		{ // Trying to start a new one...
+		{
+			DOUBLE64 fpA;
+			DOUBLE64 fpB;
+			// Trying to start a new one...
 			if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
 			if (!available(&cpu_, rB)) { *rawreg = rB; return RAW; }
 			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { *rawreg = ins.rd; return WAW; } //new
@@ -97,8 +99,7 @@ int PipelineEngine::ex_div(int* rawreg)
 // Note that both the instruction at the front AND the instruction at the back
 // can suffer stalls... so seperate status for each
 
-void PipelineEngine::ex_mul(int* rawreg, int* status)
-{
+void PipelineEngine::ex_mul(int* rawreg, int* status) const {
 	int i, rA, rB, MULS;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;
@@ -188,8 +189,7 @@ void PipelineEngine::ex_mul(int* rawreg, int* status)
 
 }
 
-void PipelineEngine::ex_add(int* rawreg, int* status)
-{
+void PipelineEngine::ex_add(int* rawreg, int* status) const {
 	int i, rA, rB, ADDS;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;
@@ -271,8 +271,7 @@ void PipelineEngine::ex_add(int* rawreg, int* status)
 
 }
 
-int PipelineEngine::ex_int(int* rawreg)
-{
+int PipelineEngine::ex_int(int* rawreg) const {
 	int rA, rB, opcode, type, function;
 	SIGNED64 rlt;
 	instruction ins;
@@ -555,7 +554,7 @@ int PipelineEngine::ex_int(int* rawreg)
 		switch (function)
 		{
 		case F_CVT_D_L:
-			fpR.d = (double)fpA.s;
+			fpR.d = static_cast<double>(fpA.s);
 			pipe_.ex_mem.ALUOutput = fpR.u;
 			break;
 		case F_CVT_L_D:

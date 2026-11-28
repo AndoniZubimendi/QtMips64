@@ -7,11 +7,10 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::wb_stage()
-{
+int PipelineEngine::wb_stage() const {
 	int status, type;
 	BOOL condition;
-	instruction ins = pipe_.mem_wb.ins;
+	const instruction ins = pipe_.mem_wb.ins;
 
 	if (!pipe_.mem_wb.active) return EMPTY;
 

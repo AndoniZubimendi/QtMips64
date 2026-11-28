@@ -5,7 +5,7 @@ namespace qtmips64 {
 
 namespace {
 
-const char* causeName(int cause)
+const char* causeName(const int cause)
 {
 	switch (cause)
 	{
@@ -19,18 +19,18 @@ const char* causeName(int cause)
 	}
 }
 
-bool isVisibleCause(int cause)
+bool isVisibleCause(const int cause)
 {
 	const char* name = causeName(cause);
 	return name[0] != '\0';
 }
 
-bool isDataCause(int cause)
+bool isDataCause(const int cause)
 {
 	return cause == RAW || cause == WAW || cause == WAR || cause == STRUCTURAL;
 }
 
-bool isDataHazard(int status)
+bool isDataHazard(const int status)
 {
 	return status == RAW || status == WAW || status == WAR;
 }
@@ -54,7 +54,7 @@ int idHistoryCause(const RESULT& result)
 	return STALLED;
 }
 
-bool sameStageRun(int stageA, int substageA, int stageB, int substageB)
+bool sameStageRun(const int stageA, const int substageA, const int stageB, const int substageB)
 {
 	if (stageA != stageB) return false;
 	if (stageA == MULEX || stageA == ADDEX)
@@ -62,7 +62,7 @@ bool sameStageRun(int stageA, int substageA, int stageB, int substageB)
 	return true;
 }
 
-std::string stageName(int stage, int substage)
+std::string stageName(const int stage, const int substage)
 {
 	switch (stage)
 	{
@@ -96,7 +96,7 @@ void History::reset()
 }
 
 void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
-                     unsigned cycles)
+                     const unsigned cycles)
 {
 	int substage, stage;
 	unsigned int i, cc;
@@ -320,15 +320,15 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 	}
 }
 
-std::string cycleCellLabel(const record& history, int index)
+std::string cycleCellLabel(const record& history, const int index)
 {
-	if (index < 0 || index >= static_cast<int>(sizeof(history.status) / sizeof(history.status[0])))
+	if (index < 0 || index >= static_cast<int>(std::size(history.status)))
 		return std::string();
 
 	const entry& cell = history.status[index];
 	if (cell.stage == 0) return std::string();
 
-	const int maxIndex = static_cast<int>(sizeof(history.status) / sizeof(history.status[0])) - 1;
+	const int maxIndex = static_cast<int>(std::size(history.status)) - 1;
 	int runStart = index;
 	int runEnd = index;
 	while (runStart > 0)

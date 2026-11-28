@@ -13,14 +13,15 @@ int PipelineEngine::tick(RESULT& result_ref)
 	processor* mips = &cpu_;
 	RESULT* result = &result_ref;
 	int i, status;
-	BOOL empty;
 
 
 	/* activate WB first as it activates on leading edge */
 
 	status = wb_stage();
 	if (status == HALTED || pipe->halting)
-	{ // check that pipeline is empty...
+	{
+		BOOL empty;
+		// check that pipeline is empty...
 		pipe->halting = TRUE;
 		empty = TRUE;
 		for (i = 0; i < pipe->MUL_LATENCY; i++) if (pipe->m[i].active) empty = FALSE;

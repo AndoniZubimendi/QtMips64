@@ -24,7 +24,7 @@ int bits(int num)
 
 
 // TODO: should pass txt size
-int sprintnbits(char* txt, WORD32 addr, int n)
+int sprintnbits(char* txt, const WORD32 addr, const int n)
 {
 	int i, nbytes = n / 8;
 	if (n % 8 != 0) nbytes++;
@@ -42,7 +42,7 @@ SIGNED16 pack16(const BYTE* b)
 	return res;
 }
 
-void unpack16(SIGNED16 a, BYTE* b)
+void unpack16(const SIGNED16 a, BYTE* b)
 { /* unpack bytes from a half-word */
 	b[0] = static_cast<BYTE>(a);
 	b[1] = static_cast<BYTE>(a >> 8);
@@ -53,7 +53,7 @@ WORD32 pack32(const BYTE* b)
 	return (static_cast<WORD32>(b[3]) << 24) | (static_cast<WORD32>(b[2]) << 16) | (static_cast<WORD32>(b[1]) << 8) | static_cast<WORD32>(b[0]);
 }
 
-void unpack32(WORD32 a, BYTE* b)
+void unpack32(const WORD32 a, BYTE* b)
 { /* unpack bytes from a word */
 	b[0] = static_cast<BYTE>(a);
 	b[1] = static_cast<BYTE>(a >> 8);
@@ -84,9 +84,9 @@ void unpack(WORD64 a, BYTE* b)
 }
 
 // TODO: should pass txt size
-void sprintword32(char* txt, WORD32 addr)
+void sprintword32(char* txt, const WORD32 addr)
 {
-	snprintf(txt, 9, "%08x", (unsigned)addr);
+	snprintf(txt, 9, "%08x", static_cast<unsigned>(addr));
 }
 
 
@@ -100,14 +100,14 @@ void sprintword(char* txt, WORD64 val)
 	for (i = 0; i < STEP; i++) snprintf(&txt[2 * i], 3, "%02x", a[STEP - i - 1]);
 }
 
-void sprintdouble(char* txt, double db)
+void sprintdouble(char* txt, const double db)
 {
 	snprintf(txt, 26, "%016.8lf", db);
 }
 
-BOOL in_range(WORD32 num, WORD32 mask)
+BOOL in_range(const WORD32 num, const WORD32 mask)
 { // check that num will fit into the number of bits in mask
-	int n = num;
+	const int n = num;
 	if (n >= 0 && (num & mask) != num) return FALSE;
 	if (n < 0 && (num | mask) != 0xffffffffu)  return FALSE;
 	return TRUE;
@@ -115,7 +115,7 @@ BOOL in_range(WORD32 num, WORD32 mask)
 
 /* align objects on num-byte boundaries */
 
-int alignment(int ptr, int num)
+int alignment(const int ptr, const int num)
 {
 	int t, r = ptr;
 	t = r % num;
@@ -123,7 +123,7 @@ int alignment(int ptr, int num)
 	return r;
 }
 
-int delimiter(int c)
+int delimiter(const int c)
 {
 	if (c == ';' || c == '#') return COMMENT;
 	if (c == 0 || c == '\n') return ENDLINE;
@@ -131,7 +131,7 @@ int delimiter(int c)
 	return 0;
 }
 
-int compare(std::string_view s1, std::string_view s2)
+int compare(const std::string_view s1, const std::string_view s2)
 { // compare strings, up to 0 in the second with all of the first
 	const char* ptr1 = s1.data();
 	const char* ptr2 = s2.data();
@@ -147,7 +147,7 @@ int compare(std::string_view s1, std::string_view s2)
 
 }
 
-const char* skipover(const char* ptr, char c)
+const char* skipover(const char* ptr, const char c)
 { // skip over anything to get to c
 
 	int res;
@@ -163,7 +163,7 @@ const char* skipover(const char* ptr, char c)
 	return ptr;
 }
 
-const char* skip(const char* ptr, char c)
+const char* skip(const char* ptr, const char c)
 { // skip over next c
 
 	ptr = eatwhite(ptr);
@@ -283,7 +283,7 @@ int fgetreg(const char*& ptr)
 	return n;
 }
 
-WORD64 strtoint64(const char* ptr, const char** end, int b)
+WORD64 strtoint64(const char* ptr, const char** end, const int b)
 {
 	WORD64 n = 0;
 	int ch, s = 0;
@@ -394,7 +394,7 @@ BOOL getnum(const char*& ptr, WORD32* n)
    This should use a hash table....
 */
 
-BOOL getsym(symbol_table* table, int size, const char*& ptr, WORD32* n)
+BOOL getsym(const symbol_table* table, const int size, const char*& ptr, WORD32* n)
 {
 	int k, incr;
 	WORD32 m;
@@ -429,7 +429,7 @@ BOOL getsym(symbol_table* table, int size, const char*& ptr, WORD32* n)
 	return FALSE;
 }
 
-void init_processor(processor* cpu, int codesize, int datasize)
+void init_processor(processor* cpu, const int codesize, const int datasize)
 {
 	int i;
 	for (i = 0; i < 64; i++)
@@ -447,7 +447,7 @@ void init_processor(processor* cpu, int codesize, int datasize)
 	cpu->status = RUNNING;
 }
 
-void init_pipeline(pipeline* pipe, int ADDS, int MULS, int DIVS)
+void init_pipeline(pipeline* pipe, const int ADDS, const int MULS, const int DIVS)
 {
 	int i;
 	pipe->branch = FALSE;
@@ -505,7 +505,7 @@ static std::array<char const*, 32> conventionRegisterName = {
   "ra"
 };
 
-char* registerName(int regnum, char* buffer, BOOL registerAsNumber) {
+char* registerName(const int regnum, char* buffer, const BOOL registerAsNumber) {
 	// TODO buffer size 10 is fixed, should be passed as parameter
 	if (registerAsNumber == TRUE) {
 		snprintf(buffer, 10, "R%d=  ", regnum);
