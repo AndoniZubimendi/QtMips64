@@ -310,7 +310,7 @@ protected:
 		else
 		{
 			IntegerValueDialog dialog(this, "Registro",
-			                          QString::fromLatin1(nameFor(row)),
+			                          nameFor(row),
 			                          sim_->cpu.rreg[index].val);
 			if (dialog.exec() != QDialog::Accepted) return;
 			const WORD64 value = static_cast<WORD64>(dialog.value());
@@ -386,11 +386,11 @@ private:
 			.arg(word64ToHex(sim_->cpu.rreg[reg].val));
 	}
 
-	const char* nameFor(int reg) const
+	QString nameFor(int reg) const
 	{
-		static char buffer[32];
+		char buffer[32];
 		registerName(reg, buffer, sim_->registers_as_numbers);
-		return buffer;
+		return QString::fromLatin1(buffer).trimmed();
 	}
 
 	Simulator* sim_;
