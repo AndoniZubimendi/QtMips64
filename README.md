@@ -186,6 +186,37 @@ bug en WinMIPS64, conviene revisar si también afecta a QtMips64.
   pipeline, los ciclos y la terminal se dibujan con `QPainter`; no se
   reutilizaron los recursos `.rc` de MFC.
 
+## Visualización de atascos en la vista de ciclos
+
+La vista de ciclos de QtMips64 tiene una diferencia **intencional de
+presentación** respecto de WinMIPS64. Los conteos de ciclos, instrucciones y
+atascos siguen siendo los de la referencia; solo cambia cómo se etiqueta el
+gráfico.
+
+En un atasco de datos, QtMips64 mueve la etiqueta de etapa al final del tramo
+para reflejar que la instrucción permanece esperando en esa etapa:
+
+```text
+QtMips64:   IF | RAW | RAW | ID | EX | MEM | WB
+Referencia: IF | ID  | RAW | RAW | EX | MEM | WB
+```
+
+Los atascos de branch, que el original contaba pero no marcaba, ahora se
+muestran como `BTS` (Branch Taken Stall) y `BMS` (Branch Misprediction Stall):
+
+```text
+IF | ID | RAW | RAW | BMS | EX | MEM | WB
+```
+
+Con BTB desactivado no aparece el ciclo de misprediction. Las celdas de IF sin
+texto representan esperas de la instrucción en IF, no atascos propios de IF;
+el `STALLED` genérico de backpressure no se marca. Tampoco se inventan celdas
+RAW: el máximo visible por instrucción es 2.
+
+Esta diferencia está cubierta por `qtmips64_reference_tests`, que compara los
+valores numéricos contra el pipeline oficial y no las etiquetas gráficas. Ver
+[`tests/README.md`](tests/README.md).
+
 ## Diferencias conocidas
 
 - El port mantiene un único programa/documento cargado a la vez. Las

@@ -614,9 +614,9 @@ void testCycleCellLabels()
 	cell(0, IFETCH); cell(1, IDECODE); cell(2, IDECODE, RAW);
 	cell(3, IDECODE, RAW); cell(4, INTEX); cell(5, MEMORY); cell(6, WRITEB);
 	check(cycleCellLabel(history, 0) == "IF", "ID: IF");
-	check(cycleCellLabel(history, 1) == "ID", "ID: etiqueta al inicio");
-	check(cycleCellLabel(history, 2) == "Raw", "ID: primer RAW");
-	check(cycleCellLabel(history, 3) == "Raw", "ID: segundo RAW");
+	check(cycleCellLabel(history, 1) == "Raw", "ID: primer RAW");
+	check(cycleCellLabel(history, 2) == "Raw", "ID: segundo RAW");
+	check(cycleCellLabel(history, 3) == "ID", "ID: etiqueta al final");
 	check(cycleCellLabel(history, 4) == "EX", "ID: EX");
 
 	// Atasco en EX: mismo criterio.
@@ -624,16 +624,16 @@ void testCycleCellLabels()
 	history = exStall;
 	cell(0, IFETCH); cell(1, IDECODE); cell(2, INTEX);
 	cell(3, INTEX, RAW); cell(4, MEMORY); cell(5, WRITEB);
-	check(cycleCellLabel(history, 2) == "EX", "EX: etiqueta al inicio");
-	check(cycleCellLabel(history, 3) == "Raw", "EX: RAW después");
+	check(cycleCellLabel(history, 2) == "Raw", "EX: RAW antes");
+	check(cycleCellLabel(history, 3) == "EX", "EX: etiqueta al final");
 
 	// Atasco en MEM: mismo criterio.
 	record memStall{};
 	history = memStall;
 	cell(0, IDECODE); cell(1, MEMORY); cell(2, MEMORY, RAW);
 	cell(3, WRITEB);
-	check(cycleCellLabel(history, 1) == "Mem", "MEM: etiqueta al inicio");
-	check(cycleCellLabel(history, 2) == "Raw", "MEM: RAW después");
+	check(cycleCellLabel(history, 1) == "Raw", "MEM: RAW antes");
+	check(cycleCellLabel(history, 2) == "Mem", "MEM: etiqueta al final");
 
 	// IF esperando a ID no es un atasco visible: no debe mostrar Stl.
 	record ifWait{};
@@ -649,8 +649,8 @@ void testCycleCellLabels()
 	history = fpStall;
 	cell(0, MULEX, 0, 0); cell(1, MULEX, RAW, 0);
 	cell(2, MULEX, 0, 1); cell(3, MEMORY);
-	check(cycleCellLabel(history, 0) == "M0", "MUL: M0 al inicio");
-	check(cycleCellLabel(history, 1) == "Raw", "MUL: RAW después de M0");
+	check(cycleCellLabel(history, 0) == "Raw", "MUL: RAW antes de M0");
+	check(cycleCellLabel(history, 1) == "M0", "MUL: M0 al final");
 	check(cycleCellLabel(history, 2) == "M1", "MUL: siguiente subetapa");
 
 	// Dos RAW reales más un stall de branch no deben mostrar tres RAW.
@@ -662,14 +662,14 @@ void testCycleCellLabels()
 	check(cycleCellLabel(history, 1) == "ID", "mixto: ID al inicio del tramo");
 	check(cycleCellLabel(history, 2) == "Raw", "mixto: primer RAW real");
 	check(cycleCellLabel(history, 3) == "Raw", "mixto: segundo RAW real");
-	check(cycleCellLabel(history, 4).empty(), "mixto: sin tercer RAW");
+	check(cycleCellLabel(history, 4) == "BTS", "mixto: BTS al final");
 
 	// Un atasco estructural real sí se muestra como Str.
 	record structuralStall{};
 	history = structuralStall;
 	cell(0, INTEX); cell(1, INTEX, STRUCTURAL); cell(2, MEMORY);
-	check(cycleCellLabel(history, 0) == "EX", "EX: etiqueta al inicio");
-	check(cycleCellLabel(history, 1) == "Str", "EX: Str después");
+	check(cycleCellLabel(history, 0) == "Str", "EX: Str antes");
+	check(cycleCellLabel(history, 1) == "EX", "EX: etiqueta después de Str");
 }
 
 void testErrors()

@@ -38,10 +38,10 @@ referencia:
 
 - **Presentación de la UI**: colores, tooltips, disposición de ventanas y
   etiquetas del gráfico de ciclos.
-- **Historial gráfico**: la etiqueta de etapa queda al inicio de cada tramo,
-  como la referencia; los RAW/WAW/WAR visibles aparecen en las celdas
-  siguientes. No se muestra el `STALLED` genérico de backpressure ni se
-  inventan celdas RAW.
+- **Historial gráfico**: los RAW/WAW/WAR/estructurales visibles mueven la
+  etiqueta de etapa al final del tramo. Los stalls de branch se muestran como
+  `BTS`/`BMS` al inicio del tramo. No se muestra el `STALLED` genérico de
+  backpressure ni se inventan celdas RAW.
 - **Configuración**: `QSettings` reemplaza `winmips64.ini/.las/.pth`.
 - **Extensiones del port**: ventana de instrucciones, gráfico de ciclos
   funcional y edición con entrada decimal/hexadecimal.

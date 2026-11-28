@@ -6,8 +6,7 @@
 #include <string>
 
 // Returns the text shown in one cell of the cycles chart for a history entry.
-// The stage label is shown at the beginning of each stage/substage run, as in
-// the reference implementation.  Visible hazards (RAW/WAW/WAR/structural) are
-// shown in the following cells.  Generic STALLED backpressure is not displayed:
-// an instruction waiting in IF for ID to unblock is not stalling in IF.
+// Visible data hazards (RAW/WAW/WAR/structural) move the stage label to the
+// end of the run, followed by the hazard cells.  Branch stalls are shown as
+// BTS/BMS after the stage label.  Generic STALLED backpressure is not shown.
 std::string cycleCellLabel(const record& history, int index);
