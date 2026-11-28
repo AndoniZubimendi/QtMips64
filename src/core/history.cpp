@@ -94,24 +94,29 @@ void History::reset()
 	history_[0].status[0].cause = 0;
 }
 
-void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
+RESULT normalizeForHistory(const pipeline& pipe, const RESULT& result)
+{
+	RESULT normalized = result;
+	if (normalized.MEM == RAW) return normalized;
+
+	if (normalized.EX == STALLED) normalized.EX = STRUCTURAL;
+	if (normalized.DIVIDER == STALLED) normalized.DIVIDER = STRUCTURAL;
+	if (normalized.MULTIPLIER[pipe.MUL_LATENCY - 1] == STALLED)
+		normalized.MULTIPLIER[pipe.MUL_LATENCY - 1] = STRUCTURAL;
+	if (normalized.ADDER[pipe.ADD_LATENCY - 1] == STALLED)
+		normalized.ADDER[pipe.ADD_LATENCY - 1] = STRUCTURAL;
+	return normalized;
+}
+
+void History::update(const pipeline& pipe, const processor& cpu, const RESULT& result,
                      const unsigned cycles)
 {
 	int substage, stage;
 	unsigned int i, cc;
 	WORD32 previous;
 	bool passed;
-	const int idCause = idHistoryCause(result);
-
-	if (result.MEM != RAW)
-	{
-		if (result.EX == STALLED) result.EX = STRUCTURAL;
-		if (result.DIVIDER == STALLED) result.DIVIDER = STRUCTURAL;
-		if (result.MULTIPLIER[pipe.MUL_LATENCY - 1] == STALLED)
-			result.MULTIPLIER[pipe.MUL_LATENCY - 1] = STRUCTURAL;
-		if (result.ADDER[pipe.ADD_LATENCY - 1] == STALLED)
-			result.ADDER[pipe.ADD_LATENCY - 1] = STRUCTURAL;
-	}
+	const RESULT normalized = normalizeForHistory(pipe, result);
+	const int idCause = idHistoryCause(normalized);
 
 	for (i = 0; i < entries_; i++)
 	{
@@ -134,7 +139,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 				else
 				{
 					history_[i].status[cc].stage = IFETCH;
-					history_[i].status[cc].cause = static_cast<BYTE>(result.IF);
+					history_[i].status[cc].cause = static_cast<BYTE>(normalized.IF);
 				}
 			}
 			else
@@ -146,14 +151,14 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 		case IDECODE:
 			passed = false;
 			if (pipe.integer.active && pipe.integer.IR == previous &&
-			    result.ID != STALLED)
+			    normalized.ID != STALLED)
 			{
 				passed = true;
 				history_[i].status[cc].stage = INTEX;
 				history_[i].status[cc].cause = 0;
 			}
 			if (pipe.m[0].active && pipe.m[0].IR == previous &&
-			    result.ID != STALLED)
+			    normalized.ID != STALLED)
 			{
 				passed = true;
 				history_[i].status[cc].stage = MULEX;
@@ -161,7 +166,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 				history_[i].status[cc].cause = 0;
 			}
 			if (pipe.a[0].active && pipe.a[0].IR == previous &&
-			    result.ID != STALLED)
+			    normalized.ID != STALLED)
 			{
 				passed = true;
 				history_[i].status[cc].stage = ADDEX;
@@ -169,7 +174,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 				history_[i].status[cc].cause = 0;
 			}
 			if (pipe.div.active && pipe.div.IR == previous &&
-			    result.ID != STALLED)
+			    normalized.ID != STALLED)
 			{
 				passed = true;
 				history_[i].status[cc].stage = DIVEX;
@@ -190,7 +195,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 			else
 			{
 				history_[i].status[cc].stage = INTEX;
-				history_[i].status[cc].cause = static_cast<BYTE>(result.EX);
+				history_[i].status[cc].cause = static_cast<BYTE>(normalized.EX);
 			}
 			break;
 
@@ -207,7 +212,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 					history_[i].status[cc].stage = MULEX;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
-						static_cast<BYTE>(result.MULTIPLIER[pipe.MUL_LATENCY - 1]);
+						static_cast<BYTE>(normalized.MULTIPLIER[pipe.MUL_LATENCY - 1]);
 				}
 			}
 			else
@@ -224,7 +229,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 					history_[i].status[cc].stage = MULEX;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
-						static_cast<BYTE>(result.MULTIPLIER[substage]);
+						static_cast<BYTE>(normalized.MULTIPLIER[substage]);
 				}
 			}
 			break;
@@ -242,7 +247,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 					history_[i].status[cc].stage = ADDEX;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
-						static_cast<BYTE>(result.ADDER[pipe.ADD_LATENCY - 1]);
+						static_cast<BYTE>(normalized.ADDER[pipe.ADD_LATENCY - 1]);
 				}
 			}
 			else
@@ -259,7 +264,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 					history_[i].status[cc].stage = ADDEX;
 					history_[i].status[cc].substage = static_cast<BYTE>(substage);
 					history_[i].status[cc].cause =
-						static_cast<BYTE>(result.ADDER[substage]);
+						static_cast<BYTE>(normalized.ADDER[substage]);
 				}
 			}
 			break;
@@ -272,7 +277,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 			else
 			{
 				history_[i].status[cc].stage = DIVEX;
-				history_[i].status[cc].cause = static_cast<BYTE>(result.DIVIDER);
+				history_[i].status[cc].cause = static_cast<BYTE>(normalized.DIVIDER);
 			}
 			break;
 
@@ -285,7 +290,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 			else
 			{
 				history_[i].status[cc].stage = MEMORY;
-				history_[i].status[cc].cause = static_cast<BYTE>(result.MEM);
+				history_[i].status[cc].cause = static_cast<BYTE>(normalized.MEM);
 			}
 			break;
 
@@ -301,7 +306,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 	}
 
 	// make a new entry
-	if ((result.ID == OK || result.ID == EMPTY ||
+	if ((normalized.ID == OK || normalized.ID == EMPTY ||
 	     cpu.PC != history_[entries_ - 1].IR) && pipe.active &&
 	    entries_ < MaxEntries)
 	{

@@ -7,6 +7,10 @@
 
 namespace qtmips64 {
 
+// Returns a copy of a cycle result with the generic STALLED backpressure
+// converted to STRUCTURAL for the cycles chart.  The input is not modified.
+RESULT normalizeForHistory(const pipeline& pipe, const RESULT& result);
+
 // Per-instruction timeline shown by the cycles/instructions views.  It owns
 // the fixed-size record array and advances it once per simulated cycle.
 class History
@@ -19,7 +23,7 @@ public:
 
 	void reset();
 
-	void update(const pipeline& pipe, const processor& cpu, RESULT& result,
+	void update(const pipeline& pipe, const processor& cpu, const RESULT& result,
 	            unsigned cycles);
 
 	unsigned entries() const { return entries_; }

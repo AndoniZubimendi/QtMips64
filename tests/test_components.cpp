@@ -247,10 +247,21 @@ void testHistory()
 	cpu.PC = 4;
 	RESULT stalled{};
 	stalled.EX = STALLED;
+	const RESULT normalized = normalizeForHistory(pipe, stalled);
+	check(normalized.EX == STRUCTURAL,
+	      "normalizeForHistory debe convertir STALLED en STRUCTURAL");
+	check(stalled.EX == STALLED,
+	      "normalizeForHistory no debe modificar el resultado original");
 	history.update(pipe, cpu, stalled, 2);
-	check(stalled.EX == STRUCTURAL,
-	      "update debe convertir STALLED en STRUCTURAL para el gráfico");
+	check(stalled.EX == STALLED,
+	      "History::update no debe modificar el resultado original");
 	check(history.entries() == 3, "update debe seguir agregando entradas");
+
+	RESULT rawResult{};
+	rawResult.MEM = RAW;
+	rawResult.EX = STALLED;
+	check(normalizeForHistory(pipe, rawResult).EX == STALLED,
+	      "normalizeForHistory debe preservar STALLED cuando MEM es RAW");
 
 	history.reset();
 	check(history.entries() == 1, "reset debe volver a una sola entrada");
