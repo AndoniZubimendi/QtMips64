@@ -32,20 +32,22 @@ qt_add_executable(qtmips64
     src/ui/main.cpp
     src/ui/mainwindow.h
     src/ui/mainwindow.cpp
-    src/ui/views.h
-    src/ui/views_common.h
-    src/ui/views_code.cpp
-    src/ui/views_registers.cpp
-    src/ui/views_data.cpp
-    src/ui/views_stats.cpp
-    src/ui/views_pipeline.cpp
-    src/ui/views_cycles.cpp
-    src/ui/views_instructions.cpp
-    src/ui/views_io.cpp
+    src/ui/views/views.h
+    src/ui/views/views_common.h
+    src/ui/views/code.cpp
+    src/ui/views/registers.cpp
+    src/ui/views/data.cpp
+    src/ui/views/stats.cpp
+    src/ui/views/pipeline.cpp
+    src/ui/views/cycles.cpp
+    src/ui/views/instructions.cpp
+    src/ui/views/io.cpp
     src/ui/dialogs.h
     src/ui/dialogs.cpp
     resources/qtmips64.qrc
 )
+
+target_include_directories(qtmips64 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/ui)
 
 target_link_libraries(qtmips64 PRIVATE qtmips64_core Qt6::Widgets)
 

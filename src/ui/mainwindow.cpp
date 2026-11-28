@@ -5,7 +5,7 @@
 
 #include "dialogs.h"
 #include "ui_utils.h"
-#include "views.h"
+#include "views/views.h"
 
 #include <QAction>
 #include <QApplication>
