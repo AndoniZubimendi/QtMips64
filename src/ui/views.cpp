@@ -677,6 +677,8 @@ protected:
 	{
 		QPainter p(this);
 		p.fillRect(event->rect(), Qt::white);
+		p.setBrush(Qt::NoBrush);
+		p.setPen(Qt::black);
 		QFont font = uiFont();
 		font.setPixelSize(11);
 		p.setFont(font);
@@ -731,7 +733,11 @@ protected:
 				}
 
 				if (stage != 0)
+				{
 					p.fillRect(box, color);
+					p.setPen(Qt::black);
+					p.drawRect(QRectF(box));
+				}
 				if (!label.isEmpty())
 					p.drawText(box, Qt::AlignLeft | Qt::AlignVCenter, label);
 
