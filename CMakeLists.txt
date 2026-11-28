@@ -19,6 +19,13 @@ add_library(qtmips64_core STATIC
     src/core/utils.h
     src/core/utils.cpp
     src/core/pipeline.cpp
+    src/core/pipeline_internal.h
+    src/core/pipeline_helpers.cpp
+    src/core/pipeline_if.cpp
+    src/core/pipeline_id.cpp
+    src/core/pipeline_ex.cpp
+    src/core/pipeline_mem.cpp
+    src/core/pipeline_wb.cpp
     src/core/history.h
     src/core/history.cpp
     src/core/memory.h

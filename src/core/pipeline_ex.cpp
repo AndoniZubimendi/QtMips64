@@ -1,0 +1,595 @@
+// QtMips64 - port portable a Qt6 de WinMIPS64.
+#include "pipeline_engine.h"
+
+#include "pipeline_internal.h"
+#include "types.h"
+#include "utils.h"
+
+namespace qtmips64 {
+
+int PipelineEngine::ex_div(int* rawreg)
+{
+	int rA, rB;
+	instruction ins;
+	DOUBLE64 fpA, fpB, fpR;
+	int status = EMPTY;
+
+	fpR.d = 0.0;
+
+	/*
+	   if the division unit is active, count it down by one
+	   if cycles = 0 and active is TRUE, then result is available
+	*/
+
+	ins = pipe_.div.ins;
+	rA = pipe_.div.rA;
+	rB = pipe_.div.rB;
+	if (pipe_.div.active)
+	{ /* Have I got a result ?? */
+
+		if (pipe_.div.cycles == pipe_.DIV_LATENCY)
+		{ // Trying to start a new one...
+			if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+			if (!available(&cpu_, rB)) { *rawreg = rB; return RAW; }
+			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { *rawreg = ins.rd; return WAW; } //new
+
+			unavail(&cpu_, BOTH, ins.rd);
+			fpA.u = cpu_.rreg[rA].val;
+			fpB.u = cpu_.rreg[rB].val;
+
+			status = OK;
+			switch (ins.function)
+			{
+			case F_DIV_D:
+				if (fpB.d != 0.0) fpR.d = fpA.d / fpB.d;
+				else            status = DIVIDE_BY_ZERO;
+				break;
+			case R_DDIV:
+				if (fpB.s != 0)	fpR.s = fpA.s / fpB.s;
+				else            status = DIVIDE_BY_ZERO;
+				break;
+			case R_DDIVU:
+				if (fpB.u != 0)	fpR.u = fpA.u / fpB.u;
+				else            status = DIVIDE_BY_ZERO;
+
+				break;
+			default:
+				break;
+			}
+
+			pipe_.div.ALUOutput = fpR.u;
+			pipe_.div.cycles--;
+		}
+		else
+			if (pipe_.div.cycles > 0)
+			{
+				pipe_.div.cycles--;
+				status = OK;
+			}
+		if (pipe_.div.cycles == 0)
+		{
+			if (!pipe_.ex_mem.active)
+			{ /*  finish divide  */
+
+				pipe_.ex_mem.ins = ins;
+				pipe_.ex_mem.IR = pipe_.div.IR;
+
+				pipe_.ex_mem.ALUOutput = pipe_.div.ALUOutput;
+				if (config_.forwarding)
+				{
+					cpu_.wreg[ins.rd].val = pipe_.div.ALUOutput;
+					cpu_.wreg[ins.rd].source = FROM_DIV;
+				}
+				pipe_.ex_mem.active = TRUE;
+				pipe_.ex_mem.NPC = pipe_.div.NPC;
+				pipe_.ex_mem.rB = pipe_.div.rB;
+				pipe_.div.active = FALSE;
+				return status;
+			}
+			else return STALLED;
+		}
+	}
+
+	return status;
+}
+
+
+// Note that both the instruction at the front AND the instruction at the back
+// can suffer stalls... so seperate status for each
+
+void PipelineEngine::ex_mul(int* rawreg, int* status)
+{
+	int i, rA, rB, MULS;
+	instruction ins;
+	DOUBLE64 fpA, fpB, fpR;
+	fpR.d = 0.0;
+
+	id_ex_reg idle;
+
+	MULS = pipe_.MUL_LATENCY;
+	for (i = 0; i < MULS; i++) status[i] = OK;
+	ins = pipe_.m[MULS - 1].ins;
+	idle.active = FALSE;
+	if (pipe_.m[MULS - 1].active)   // last one active
+	{
+		if (!pipe_.ex_mem.active)
+		{ /* execute multiply */
+
+			pipe_.ex_mem.ins = ins;
+			pipe_.ex_mem.IR = pipe_.m[MULS - 1].IR;
+
+			pipe_.ex_mem.ALUOutput = pipe_.m[MULS - 1].ALUOutput;
+			if (config_.forwarding)
+			{
+				cpu_.wreg[ins.rd].val = pipe_.m[MULS - 1].ALUOutput;
+				cpu_.wreg[ins.rd].source = FROM_MUL;
+			}
+
+			pipe_.m[MULS - 1].active = FALSE;
+			pipe_.ex_mem.active = TRUE;
+			pipe_.ex_mem.NPC = pipe_.m[MULS - 1].NPC;
+			pipe_.ex_mem.rB = pipe_.m[MULS - 1].rB;
+		}
+		else status[MULS - 1] = STALLED;
+	}
+	else status[MULS - 1] = EMPTY;
+
+	// shift them over if possible
+	for (i = MULS - 1; i > 1; i--)
+	{
+		if (!pipe_.m[i].active)
+		{
+			pipe_.m[i] = pipe_.m[i - 1];
+			pipe_.m[i - 1].active = FALSE;
+		}
+		else if (pipe_.m[i - 1].active) status[i - 1] = STALLED;
+	}
+
+	if (!pipe_.m[1].active)
+	{
+
+		if (pipe_.m[0].active)
+		{ // Trying to start a new one...
+			rA = pipe_.m[0].rA;
+			rB = pipe_.m[0].rB;
+			ins = pipe_.m[0].ins;
+
+			if (!available(&cpu_, rA)) { *rawreg = rA; status[0] = RAW; return; }
+			if (!available(&cpu_, rB)) { *rawreg = rB; status[0] = RAW; return; }
+
+			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { *rawreg = ins.rd; status[0] = WAW; return; } // new
+
+			unavail(&cpu_, BOTH, ins.rd);
+
+			fpA.u = cpu_.rreg[rA].val;
+			fpB.u = cpu_.rreg[rB].val;
+			switch (ins.function)
+			{
+			case F_MUL_D:
+				fpR.d = fpA.d * fpB.d;
+				break;
+			case R_DMUL:
+				fpR.s = fpA.s * fpB.s;
+				break;
+			case R_DMULU:
+				fpR.u = fpA.u * fpB.u;
+				break;
+			default:
+				break;
+			}
+
+			pipe_.m[0].ALUOutput = fpR.u;
+
+		}
+		pipe_.m[1] = pipe_.m[0];
+		pipe_.m[0] = idle;
+	}
+	else if (pipe_.m[0].active) status[0] = STALLED;
+
+}
+
+void PipelineEngine::ex_add(int* rawreg, int* status)
+{
+	int i, rA, rB, ADDS;
+	instruction ins;
+	DOUBLE64 fpA, fpB, fpR;
+	id_ex_reg idle;
+	fpR.d = 0.0;
+
+	ADDS = pipe_.ADD_LATENCY;
+	for (i = 0; i < ADDS; i++) status[i] = OK;
+	ins = pipe_.a[ADDS - 1].ins;
+	idle.active = FALSE;
+	if (pipe_.a[ADDS - 1].active)
+	{
+		if (!pipe_.ex_mem.active)
+		{ /* execute addition */
+
+			pipe_.ex_mem.ins = ins;
+			pipe_.ex_mem.IR = pipe_.a[ADDS - 1].IR;
+
+			pipe_.ex_mem.ALUOutput = pipe_.a[ADDS - 1].ALUOutput;
+			if (config_.forwarding)
+			{
+				cpu_.wreg[ins.rd].val = pipe_.a[ADDS - 1].ALUOutput;
+				cpu_.wreg[ins.rd].source = FROM_ADD;
+			}
+
+			pipe_.a[ADDS - 1].active = FALSE;
+			pipe_.ex_mem.active = TRUE;
+			pipe_.ex_mem.NPC = pipe_.a[ADDS - 1].NPC;
+			pipe_.ex_mem.rB = pipe_.a[ADDS - 1].rB;
+		}
+		else status[ADDS - 1] = STALLED;
+	}
+	else status[ADDS - 1] = EMPTY;
+
+	/* shift forward by one and put NOP in the start */
+	for (i = ADDS - 1; i > 1; i--)
+	{
+		if (!pipe_.a[i].active)
+		{
+			pipe_.a[i] = pipe_.a[i - 1];
+			pipe_.a[i - 1].active = FALSE;
+		}
+		else if (pipe_.a[i - 1].active) status[i - 1] = STALLED;
+	}
+
+	if (!pipe_.a[1].active)
+	{
+		if (pipe_.a[0].active)
+		{ // Trying to start a new one...
+			rA = pipe_.a[0].rA;
+			rB = pipe_.a[0].rB;
+			ins = pipe_.a[0].ins;
+
+			if (!available(&cpu_, rA)) { *rawreg = rA; status[0] = RAW; return; }
+			if (!available(&cpu_, rB)) { *rawreg = rB; status[0] = RAW; return; }
+			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { *rawreg = ins.rd; status[0] = WAW; return; }
+
+			unavail(&cpu_, BOTH, ins.rd);
+
+			fpA.u = cpu_.rreg[rA].val;
+			fpB.u = cpu_.rreg[rB].val;
+			switch (ins.function)
+			{
+			case F_ADD_D:
+				fpR.d = fpA.d + fpB.d;
+				break;
+			case F_SUB_D:
+				fpR.d = fpA.d - fpB.d;
+			default:
+				break;
+			}
+			pipe_.a[0].ALUOutput = fpR.u;
+
+		}
+		pipe_.a[1] = pipe_.a[0];
+		pipe_.a[0] = idle;
+	}
+	else if (pipe_.a[0].active) status[0] = STALLED;
+
+}
+
+int PipelineEngine::ex_int(int* rawreg)
+{
+	int rA, rB, opcode, type, function;
+	SIGNED64 rlt;
+	instruction ins;
+	BOOL condition = TRUE;
+	int status = OK;
+
+	DOUBLE64 fpA, fpB, fpR;
+
+	if (pipe_.integer.active)
+	{
+		if (pipe_.ex_mem.active) return STALLED;
+	}
+	else return EMPTY;
+
+	ins = pipe_.integer.ins;
+	type = ins.type;
+	function = ins.function;
+	opcode = ins.opcode;
+
+	/* All systems go. Get instruction, and pass to appropriate unit
+	   Mark destination register as not available for earlier stages...
+	*/
+	rA = pipe_.integer.rA;
+	rB = pipe_.integer.rB;
+
+	switch (type)
+	{
+	case FLOAD:
+		if (waw(&pipe_, type, function, ins.rt)) { *rawreg = ins.rt; return WAW; }
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		unavail(&cpu_, READ, ins.rt);
+		fpA.u = cpu_.rreg[rA].val;
+		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
+		break;
+	case LOAD:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		unavail(&cpu_, READ, ins.rt);
+		fpA.u = cpu_.rreg[rA].val;
+		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
+		break;
+	case FSTORE:
+	case STORE:
+		if (waw(&pipe_, type, function, ins.rt)) { *rawreg = ins.rt; return RAW; }
+		/* bodge */
+
+/* calculate address for memory access - same for all flavours */
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		fpA.u = cpu_.rreg[rA].val;
+		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
+		break;
+	case REG1I:
+		if (waw(&pipe_, type, function, ins.rt)) { *rawreg = ins.rt; return WAW; } //new
+		unavail(&cpu_, BOTH, ins.rt);
+		switch (opcode)
+		{
+		case I_LUI:
+			pipe_.ex_mem.ALUOutput = (static_cast<SIGNED64>(ins.Imm) << 16); /* thanks Katia */
+		default:
+			break;
+		}
+		if (config_.forwarding && ins.rt != 0)
+		{
+			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rt].source = FROM_EX;
+		}
+		break;
+	case REG2I:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (waw(&pipe_, type, function, ins.rt)) { *rawreg = ins.rt; return WAW; } //new
+		unavail(&cpu_, BOTH, ins.rt);
+
+		fpA.u = cpu_.rreg[rA].val;
+		switch (opcode)
+		{
+		case I_DADDI:
+			rlt = fpA.s + ins.Imm;
+			pipe_.ex_mem.ALUOutput = rlt;
+			if (ins.Imm > 0 && rlt < fpA.s) status = INTEGER_OVERFLOW;
+			if (ins.Imm<0 && rlt>fpA.s) status = INTEGER_OVERFLOW;
+			break;
+		case I_DADDIU:
+			pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
+			break;
+		case I_ANDI:
+			pipe_.ex_mem.ALUOutput = fpA.u & (ins.Imm & 0xffff);
+			break;
+		case I_ORI:
+			pipe_.ex_mem.ALUOutput = fpA.u | (ins.Imm & 0xffff);
+			break;
+		case I_XORI:
+			pipe_.ex_mem.ALUOutput = fpA.u ^ (ins.Imm & 0xffff);
+			break;
+		case I_SLTI:
+			if (fpA.s < ins.Imm) pipe_.ex_mem.ALUOutput = 1;
+			else                 pipe_.ex_mem.ALUOutput = 0;
+			break;
+		case I_SLTIU:
+			if (fpA.u < static_cast<WORD64>(static_cast<SIGNED64>(ins.Imm))) pipe_.ex_mem.ALUOutput = 1;
+			else                 pipe_.ex_mem.ALUOutput = 0;
+			break;
+		}
+		if (config_.forwarding && ins.rt != 0)
+		{
+			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rt].source = FROM_EX;
+		}
+		break;
+	case REG2S:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (waw(&pipe_, type, function, ins.rd)) { *rawreg = ins.rd; return WAW; } //new
+		unavail(&cpu_, BOTH, ins.rd);
+		fpA.u = cpu_.rreg[rA].val;
+		switch (function)
+		{
+		case R_DSLL:
+			pipe_.ex_mem.ALUOutput = fpA.u << ins.Imm;
+			break;
+		case R_DSRL:
+			pipe_.ex_mem.ALUOutput = fpA.u >> ins.Imm;
+			break;
+		case R_DSRA:
+			pipe_.ex_mem.ALUOutput = fpA.s >> ins.Imm;
+			break;
+		default:
+			break;
+		}
+		if (config_.forwarding && ins.rd != 0)
+		{
+			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rd].source = FROM_EX;
+		}
+		break;
+	case JUMP:
+	case JREG:
+		if (ins.opcode == I_JAL || (ins.opcode == I_SPECIAL && ins.function == R_JALR))
+		{
+			unavail(&cpu_, BOTH, 31);
+			if (config_.forwarding)
+			{
+				cpu_.wreg[31].val = pipe_.integer.NPC;
+				cpu_.wreg[31].source = FROM_EX;
+			}
+			//   else
+		   //		unavail(&cpu_,WRITE,31);
+		}
+		//  if (config_.forwarding && opcode==I_JAL || (opcode==I_SPECIAL && function==R_JALR))
+		//      cpu_.wreg[31].source = FROM_EX;
+		break;
+	case HALT:
+		break;
+
+	case REG3:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (!available(&cpu_, rB)) { *rawreg = rB; return RAW; }
+		if (waw(&pipe_, type, function, ins.rd)) { *rawreg = ins.rd; return WAW; } //new
+		fpA.u = cpu_.rreg[rA].val;
+		fpB.u = cpu_.rreg[rB].val;
+
+		switch (function)
+		{
+		case R_AND:
+			pipe_.ex_mem.ALUOutput = fpA.u & fpB.u;
+			break;
+		case R_OR:
+			pipe_.ex_mem.ALUOutput = fpA.u | fpB.u;
+			break;
+		case R_XOR:
+			pipe_.ex_mem.ALUOutput = fpA.u ^ fpB.u;
+			break;
+		case R_SLT:
+			if (fpA.s < fpB.s) pipe_.ex_mem.ALUOutput = 1;
+			else               pipe_.ex_mem.ALUOutput = 0;
+			break;
+		case R_SLTU:
+			if (fpA.u < fpB.u) pipe_.ex_mem.ALUOutput = 1;
+			else               pipe_.ex_mem.ALUOutput = 0;
+			break;
+		case R_DADD:
+			rlt = fpA.s + fpB.s;
+			pipe_.ex_mem.ALUOutput = rlt;
+			if (rlt < fpA.s) status = INTEGER_OVERFLOW;
+			break;
+		case R_DADDU:
+			pipe_.ex_mem.ALUOutput = fpA.u + fpB.u;
+			break;
+		case R_DSUB:
+			rlt = fpA.s - fpB.s;
+			pipe_.ex_mem.ALUOutput = rlt;
+			if (rlt > fpA.s) status = INTEGER_OVERFLOW;
+			break;
+		case R_DSUBU:
+			pipe_.ex_mem.ALUOutput = fpA.u - fpB.u;
+			break;
+
+		case R_DSLLV:
+			pipe_.ex_mem.ALUOutput = fpA.u << (fpB.u & 0x3F);
+			break;
+		case R_DSRLV:
+			pipe_.ex_mem.ALUOutput = fpA.u >> (fpB.u & 0x3F);
+			break;
+		case R_DSRAV:
+			pipe_.ex_mem.ALUOutput = fpA.s >> (fpB.u & 0x3F);
+			break;
+		case R_MOVZ:
+			if (fpB.u == 0) pipe_.ex_mem.ALUOutput = fpA.u;
+			else condition = FALSE;
+			break;
+		case R_MOVN:
+			if (fpB.u != 0) pipe_.ex_mem.ALUOutput = fpA.u;
+			else condition = FALSE;
+			break;
+		default:
+			break;
+		}
+		if (condition)
+		{
+			unavail(&cpu_, BOTH, ins.rd);
+		}
+		if (condition && config_.forwarding && ins.rd != 0)
+		{
+			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rd].source = FROM_EX;
+		}
+		break;
+	case REGID:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (waw(&pipe_, type, function, ins.rd)) { *rawreg = ins.rd; return WAW; }
+		unavail(&cpu_, BOTH, ins.rd);
+		fpA.u = cpu_.rreg[rA].val;
+		pipe_.ex_mem.ALUOutput = fpA.s;
+		if (config_.forwarding && ins.rd != 0)
+		{
+			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rd].source = FROM_EX;
+		}
+		break;
+	case REGDI:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (waw(&pipe_, type, function, ins.rt)) { *rawreg = ins.rt; return WAW; }
+		unavail(&cpu_, BOTH, ins.rt);
+		fpA.u = cpu_.rreg[rA].val;
+		pipe_.ex_mem.ALUOutput = fpA.s;
+		if (config_.forwarding && ins.rt != 0)
+		{
+			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rt].source = FROM_EX;
+		}
+		break;
+	case JREGN:
+		break;
+
+	case REG2C:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (!available(&cpu_, rB)) { *rawreg = rB; return RAW; }
+		fpA.u = cpu_.rreg[rA].val;
+		fpB.u = cpu_.rreg[rB].val;
+		cpu_.fp_cc = FALSE;
+		switch (function)
+		{
+		case F_C_LT_D:
+			if (fpA.d < fpB.d) cpu_.fp_cc = TRUE;
+			break;
+		case F_C_LE_D:
+			if (fpA.d <= fpB.d) cpu_.fp_cc = TRUE;
+			break;
+		case F_C_EQ_D:
+			if (fpA.d == fpB.d) cpu_.fp_cc = TRUE;
+			break;
+
+		}
+		break;
+
+	case REG2F:
+		if (!available(&cpu_, rA)) { *rawreg = rA; return RAW; }
+		if (waw(&pipe_, type, function, ins.rd)) { *rawreg = ins.rd; return WAW; } //new
+
+		unavail(&cpu_, BOTH, ins.rd);
+
+		fpA.u = cpu_.rreg[rA].val;
+		switch (function)
+		{
+		case F_CVT_D_L:
+			fpR.d = (double)fpA.s;
+			pipe_.ex_mem.ALUOutput = fpR.u;
+			break;
+		case F_CVT_L_D:
+			fpR.s = static_cast<SIGNED64>(fpA.d);
+			pipe_.ex_mem.ALUOutput = fpR.u;
+			break;
+		case F_MOV_D:
+			fpR.u = fpA.u;
+			pipe_.ex_mem.ALUOutput = fpR.u;
+			break;
+		default:
+			break;
+		}
+		if (config_.forwarding && ins.rd != 0)
+		{
+			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
+			cpu_.wreg[ins.rd].source = FROM_EX;
+		}
+		break;
+
+	case NOP:
+	default:
+		break;
+	}
+	pipe_.ex_mem.IR = pipe_.integer.IR;
+	pipe_.ex_mem.ins = ins;
+	pipe_.ex_mem.NPC = pipe_.integer.NPC;
+	pipe_.ex_mem.rB = pipe_.integer.rB;
+	pipe_.ex_mem.active = TRUE;
+	pipe_.ex_mem.condition = condition;
+	pipe_.integer.active = FALSE;
+
+	return status;
+}
+
+
+} // namespace qtmips64
