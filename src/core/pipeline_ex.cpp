@@ -17,7 +17,7 @@ int PipelineEngine::ex_div(int* rawreg) const {
 
 	/*
 	   if the division unit is active, count it down by one
-	   if cycles = 0 and active is TRUE, then result is available
+	   if cycles = 0 and active is true, then result is available
 	*/
 
 	ins = pipe_.div.ins;
@@ -82,10 +82,10 @@ int PipelineEngine::ex_div(int* rawreg) const {
 					cpu_.wreg[ins.rd].val = pipe_.div.ALUOutput;
 					cpu_.wreg[ins.rd].source = FROM_DIV;
 				}
-				pipe_.ex_mem.active = TRUE;
+				pipe_.ex_mem.active = true;
 				pipe_.ex_mem.NPC = pipe_.div.NPC;
 				pipe_.ex_mem.rB = pipe_.div.rB;
-				pipe_.div.active = FALSE;
+				pipe_.div.active = false;
 				return status;
 			}
 			else return STALLED;
@@ -110,7 +110,7 @@ void PipelineEngine::ex_mul(int* rawreg, int* status) const {
 	MULS = pipe_.MUL_LATENCY;
 	for (i = 0; i < MULS; i++) status[i] = OK;
 	ins = pipe_.m[MULS - 1].ins;
-	idle.active = FALSE;
+	idle.active = false;
 	if (pipe_.m[MULS - 1].active)   // last one active
 	{
 		if (!pipe_.ex_mem.active)
@@ -126,8 +126,8 @@ void PipelineEngine::ex_mul(int* rawreg, int* status) const {
 				cpu_.wreg[ins.rd].source = FROM_MUL;
 			}
 
-			pipe_.m[MULS - 1].active = FALSE;
-			pipe_.ex_mem.active = TRUE;
+			pipe_.m[MULS - 1].active = false;
+			pipe_.ex_mem.active = true;
 			pipe_.ex_mem.NPC = pipe_.m[MULS - 1].NPC;
 			pipe_.ex_mem.rB = pipe_.m[MULS - 1].rB;
 		}
@@ -141,7 +141,7 @@ void PipelineEngine::ex_mul(int* rawreg, int* status) const {
 		if (!pipe_.m[i].active)
 		{
 			pipe_.m[i] = pipe_.m[i - 1];
-			pipe_.m[i - 1].active = FALSE;
+			pipe_.m[i - 1].active = false;
 		}
 		else if (pipe_.m[i - 1].active) status[i - 1] = STALLED;
 	}
@@ -199,7 +199,7 @@ void PipelineEngine::ex_add(int* rawreg, int* status) const {
 	ADDS = pipe_.ADD_LATENCY;
 	for (i = 0; i < ADDS; i++) status[i] = OK;
 	ins = pipe_.a[ADDS - 1].ins;
-	idle.active = FALSE;
+	idle.active = false;
 	if (pipe_.a[ADDS - 1].active)
 	{
 		if (!pipe_.ex_mem.active)
@@ -215,8 +215,8 @@ void PipelineEngine::ex_add(int* rawreg, int* status) const {
 				cpu_.wreg[ins.rd].source = FROM_ADD;
 			}
 
-			pipe_.a[ADDS - 1].active = FALSE;
-			pipe_.ex_mem.active = TRUE;
+			pipe_.a[ADDS - 1].active = false;
+			pipe_.ex_mem.active = true;
 			pipe_.ex_mem.NPC = pipe_.a[ADDS - 1].NPC;
 			pipe_.ex_mem.rB = pipe_.a[ADDS - 1].rB;
 		}
@@ -230,7 +230,7 @@ void PipelineEngine::ex_add(int* rawreg, int* status) const {
 		if (!pipe_.a[i].active)
 		{
 			pipe_.a[i] = pipe_.a[i - 1];
-			pipe_.a[i - 1].active = FALSE;
+			pipe_.a[i - 1].active = false;
 		}
 		else if (pipe_.a[i - 1].active) status[i - 1] = STALLED;
 	}
@@ -275,7 +275,7 @@ int PipelineEngine::ex_int(int* rawreg) const {
 	int rA, rB, opcode, type, function;
 	SIGNED64 rlt;
 	instruction ins;
-	BOOL condition = TRUE;
+	bool condition = true;
 	int status = OK;
 
 	DOUBLE64 fpA, fpB, fpR;
@@ -477,11 +477,11 @@ int PipelineEngine::ex_int(int* rawreg) const {
 			break;
 		case R_MOVZ:
 			if (fpB.u == 0) pipe_.ex_mem.ALUOutput = fpA.u;
-			else condition = FALSE;
+			else condition = false;
 			break;
 		case R_MOVN:
 			if (fpB.u != 0) pipe_.ex_mem.ALUOutput = fpA.u;
-			else condition = FALSE;
+			else condition = false;
 			break;
 		default:
 			break;
@@ -528,17 +528,17 @@ int PipelineEngine::ex_int(int* rawreg) const {
 		if (!available(&cpu_, rB)) { *rawreg = rB; return RAW; }
 		fpA.u = cpu_.rreg[rA].val;
 		fpB.u = cpu_.rreg[rB].val;
-		cpu_.fp_cc = FALSE;
+		cpu_.fp_cc = false;
 		switch (function)
 		{
 		case F_C_LT_D:
-			if (fpA.d < fpB.d) cpu_.fp_cc = TRUE;
+			if (fpA.d < fpB.d) cpu_.fp_cc = true;
 			break;
 		case F_C_LE_D:
-			if (fpA.d <= fpB.d) cpu_.fp_cc = TRUE;
+			if (fpA.d <= fpB.d) cpu_.fp_cc = true;
 			break;
 		case F_C_EQ_D:
-			if (fpA.d == fpB.d) cpu_.fp_cc = TRUE;
+			if (fpA.d == fpB.d) cpu_.fp_cc = true;
 			break;
 
 		}
@@ -583,9 +583,9 @@ int PipelineEngine::ex_int(int* rawreg) const {
 	pipe_.ex_mem.ins = ins;
 	pipe_.ex_mem.NPC = pipe_.integer.NPC;
 	pipe_.ex_mem.rB = pipe_.integer.rB;
-	pipe_.ex_mem.active = TRUE;
+	pipe_.ex_mem.active = true;
 	pipe_.ex_mem.condition = condition;
-	pipe_.integer.active = FALSE;
+	pipe_.integer.active = false;
 
 	return status;
 }

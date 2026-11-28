@@ -221,7 +221,7 @@ void testGraphics()
 	std::string error;
 	check(sim.loadFile(path, &error) == 0, "carga del programa gráfico: " + error);
 	runToHalt(sim);
-	check(sim.terminal().drawit() == TRUE, "el programa gráfico debe activar el modo gráfico");
+	check(sim.terminal().drawit() == true, "el programa gráfico debe activar el modo gráfico");
 	check(sim.terminal().screen()[GSXY * 2 + 1] == 0x00ff0000,
 	      "el píxel (1,2) debe quedar en rojo");
 	std::filesystem::remove(path);

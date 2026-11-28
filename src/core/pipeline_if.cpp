@@ -32,7 +32,7 @@ int PipelineEngine::if_stage() const {
 	}
 	else
 	{ /* if pipeline is inactive, deactivate the pipe */
-		pipe_.if_id.active = FALSE;
+		pipe_.if_id.active = false;
 		return OK;
 	}
 
@@ -41,24 +41,24 @@ int PipelineEngine::if_stage() const {
 
 	/* Instruction just fetched may need to be nullified */
 
-	pipe_.if_id.active = TRUE;
+	pipe_.if_id.active = true;
 	if (!config_.delay_slot && pipe_.branch)
 	{
-		pipe_.if_id.active = FALSE;
+		pipe_.if_id.active = false;
 		pipe_.if_id.ins.type = NOP;
 	}
 
-	if (pipe_.if_id.ins.type == HALT) pipe_.active = FALSE;
+	if (pipe_.if_id.ins.type == HALT) pipe_.active = false;
 
 	/* check for branches */
 
 	pipe_.if_id.NPC = cpu_.PC + 4;
-	pipe_.if_id.predicted = FALSE;
+	pipe_.if_id.predicted = false;
 
 	if (!pipe_.branch && config_.branch_target_buffer && (cpu_.cstat[cpu_.PC] & 2))
 	{ // predict branch taken
 		pipe_.if_id.NPC = cpu_.PC + 4 + 4 * ins.Imm;
-		pipe_.if_id.predicted = TRUE;
+		pipe_.if_id.predicted = true;
 
 	}
 	else
@@ -69,12 +69,12 @@ int PipelineEngine::if_stage() const {
 	if (pipe_.if_id.NPC >= cpu_.codesize)
 	{
 		status = NO_SUCH_CODE_MEMORY;
-		pipe_.active = FALSE;
-		//		pipe_.halting=TRUE;
+		pipe_.active = false;
+		//		pipe_.halting=true;
 	}
 	else cpu_.PC = pipe_.if_id.NPC;
 
-	pipe_.branch = FALSE;
+	pipe_.branch = false;
 
 	return status;
 }

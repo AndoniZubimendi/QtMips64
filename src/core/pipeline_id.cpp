@@ -10,10 +10,10 @@ namespace qtmips64 {
 int PipelineEngine::id_stage(int* rawreg) const {
 	int status, type, branch_status;
 	instruction ins;
-	BOOL predictable;
+	bool predictable;
 	WORD64 A = 0;
 	WORD64 B = 0;
-	BOOL branch_complete;
+	bool branch_complete;
 
 	if (!pipe_.if_id.active) return EMPTY;      /* nothing to do   */
 
@@ -108,9 +108,9 @@ int PipelineEngine::id_stage(int* rawreg) const {
 	}
 
 	/* jumps and branches (and FPs) */
-	branch_complete = FALSE;
+	branch_complete = false;
 	branch_status = NOT_A_BRANCH;
-	predictable = FALSE;
+	predictable = false;
 	/*
 	   Lots of good reasons for holding an instruction back in ID
 	   For example output register is waiting to be read by instruction in front -
@@ -168,7 +168,7 @@ int PipelineEngine::id_stage(int* rawreg) const {
 			if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
 			pipe_.a[0].rA = ins.rs;
 			pipe_.a[0].rB = ins.rt;
-			pipe_.a[0].active = TRUE;
+			pipe_.a[0].active = true;
 			pipe_.a[0].NPC = pipe_.if_id.NPC;
 			pipe_.a[0].IR = pipe_.if_id.IR;
 			pipe_.a[0].ins = ins;
@@ -186,7 +186,7 @@ int PipelineEngine::id_stage(int* rawreg) const {
 			if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
 			pipe_.m[0].rA = ins.rs;
 			pipe_.m[0].rB = ins.rt;
-			pipe_.m[0].active = TRUE;
+			pipe_.m[0].active = true;
 			pipe_.m[0].NPC = pipe_.if_id.NPC;
 			pipe_.m[0].IR = pipe_.if_id.IR;
 			pipe_.m[0].ins = ins;
@@ -202,7 +202,7 @@ int PipelineEngine::id_stage(int* rawreg) const {
 			if (already_waitedfor(&pipe_, ins.rd)) { *rawreg = ins.rd; return WAR; }
 			pipe_.div.rA = ins.rs;
 			pipe_.div.rB = ins.rt;
-			pipe_.div.active = TRUE;
+			pipe_.div.active = true;
 			pipe_.div.NPC = pipe_.if_id.NPC;
 			pipe_.div.IR = pipe_.if_id.IR;
 			pipe_.div.ins = ins;
@@ -211,82 +211,82 @@ int PipelineEngine::id_stage(int* rawreg) const {
 		default:
 			break;
 		}
-		pipe_.if_id.active = FALSE;
+		pipe_.if_id.active = false;
 		return OK;
 	case BRANCH:
 		if (already_target(&pipe_, ins.rs)) { *rawreg = ins.rs; return RAW; }
 		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 
-		branch_complete = TRUE;
+		branch_complete = true;
 		branch_status = BRANCH_NOT_TAKEN;
-		predictable = TRUE;
+		predictable = true;
 		if (ins.opcode == I_BEQ && (A == B))
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (ins.opcode == I_BNE && (A != B))
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		pipe_.if_id.active = FALSE;
+		pipe_.if_id.active = false;
 		break;
 
 	case BC:
-		branch_complete = TRUE;
+		branch_complete = true;
 		branch_status = BRANCH_NOT_TAKEN;
-		predictable = TRUE;
+		predictable = true;
 		if (ins.tf && cpu_.fp_cc)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (!ins.tf && !cpu_.fp_cc)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		pipe_.if_id.active = FALSE;
+		pipe_.if_id.active = false;
 		break;
 
 	case JREGN:
 		if (already_target(&pipe_, ins.rt)) { *rawreg = ins.rt; return RAW; }
 
-		branch_complete = TRUE;
+		branch_complete = true;
 		branch_status = BRANCH_NOT_TAKEN;
-		predictable = TRUE;
+		predictable = true;
 		if (B == 0 && ins.opcode == I_BEQZ)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
 		if (B != 0 && ins.opcode == I_BNEZ)
 		{
 			branch_status = BRANCH_TAKEN;
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 		}
-		pipe_.if_id.active = FALSE;
+		pipe_.if_id.active = false;
 		break;
 	case JUMP:
-		predictable = TRUE;
+		predictable = true;
 		branch_status = BRANCH_TAKEN;
 		if (ins.opcode == I_J)
 		{
-			branch_complete = TRUE;
-			pipe_.branch = TRUE;
+			branch_complete = true;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
-			pipe_.if_id.active = FALSE;
+			pipe_.if_id.active = false;
 		}
 		if (ins.opcode == I_JAL)
 		{
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = pipe_.if_id.NPC + 4 * pipe_.if_id.ins.Imm;
 			//     if (config_.forwarding)
 			//     {
@@ -303,15 +303,15 @@ int PipelineEngine::id_stage(int* rawreg) const {
 		branch_status = BRANCH_TAKEN;
 		if (ins.opcode == I_SPECIAL && ins.function == R_JR)
 		{
-			branch_complete = TRUE;
-			pipe_.branch = TRUE;
+			branch_complete = true;
+			pipe_.branch = true;
 			pipe_.destination = static_cast<WORD32>(B);
-			pipe_.if_id.active = FALSE;
+			pipe_.if_id.active = false;
 		}
 		//    break;
 		if (ins.opcode == I_SPECIAL && ins.function == R_JALR)
 		{
-			pipe_.branch = TRUE;
+			pipe_.branch = true;
 			pipe_.destination = static_cast<WORD32>(B);
 			//    if (config_.forwarding)
 			//    {
@@ -339,12 +339,12 @@ int PipelineEngine::id_stage(int* rawreg) const {
 			if ((cpu_.cstat[pipe_.if_id.IR] & 2) == 0)
 			{ // throw in an extra stall...
 				cpu_.cstat[pipe_.if_id.IR] |= 2;
-				pipe_.if_id.active = TRUE;
+				pipe_.if_id.active = true;
 				return status;
 			}
 			if (pipe_.if_id.predicted)
 			{
-				pipe_.branch = FALSE;
+				pipe_.branch = false;
 				status = OK;
 			}
 		}
@@ -356,11 +356,11 @@ int PipelineEngine::id_stage(int* rawreg) const {
 				if (cpu_.cstat[pipe_.if_id.IR] & 2)
 				{
 					cpu_.cstat[pipe_.if_id.IR] &= 0xfd;
-					pipe_.if_id.active = TRUE;
+					pipe_.if_id.active = true;
 					return status;
 				}
 				// tell IF to re-fetch from here + 4 - costs another stall!
-				pipe_.branch = TRUE;
+				pipe_.branch = true;
 				pipe_.destination = pipe_.if_id.IR + 4;
 
 			}
@@ -380,10 +380,10 @@ int PipelineEngine::id_stage(int* rawreg) const {
 	/* If branch instruction has completed - deactivate it so as
 	   not to cause problems further down the pipe_.               */
 
-	   /*	if (branch_complete)	pipe_.integer.active=FALSE;
+	   /*	if (branch_complete)	pipe_.integer.active=false;
 		   else		*/
-	pipe_.integer.active = TRUE;
-	pipe_.if_id.active = FALSE;
+	pipe_.integer.active = true;
+	pipe_.if_id.active = false;
 
 	(void)branch_complete; // kept for parity with the original algorithm
 

@@ -41,11 +41,11 @@ public:
 private:
 	static int mygets(char* line, int max, std::istream& fp);
 
-	BOOL getcodesym(const char*& ptr, WORD32* m) const;
-	BOOL getdatasym(const char*& ptr, WORD32* m) const;
+	bool getcodesym(const char*& ptr, WORD32* m) const;
+	bool getdatasym(const char*& ptr, WORD32* m) const;
 
 	static int instruction(const char* start);
-	BOOL directive(int pass, const char* ptr, const char* line);
+	bool directive(int pass, const char* ptr, const char* line);
 	int first_pass(const char* line, int lineptr);
 	int second_pass(const char* line, int lineptr);
 

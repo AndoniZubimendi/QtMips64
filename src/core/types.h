@@ -5,7 +5,7 @@
 //
 // The original project used the MFC/Windows typedefs (WORD32 = unsigned long,
 // BOOL = int, CString, ...).  WORD32 must be exactly 32 bits on every
-// platform; BOOL is now a real bool in this port.
+// platform; BOOL was replaced by plain bool in this port.
 // platform, so this header uses the fixed width types from <cstdint>.
 //
 
@@ -16,9 +16,6 @@
 #include <string>
 
 namespace qtmips64 {
-
-constexpr bool FALSE = false;
-constexpr bool TRUE = true;
 
 constexpr auto READ = 0;
 constexpr auto WRITE = 1;
@@ -62,7 +59,6 @@ using SIGNED32 = std::int32_t;
 using SIGNED64 = std::int64_t;
 
 using DWORD32 = std::uint32_t;
-using BOOL = bool;
 
 constexpr WORD32 makeRgb(const int r, const int g, const int b)
 {
@@ -329,7 +325,7 @@ struct processor
 	WORD32 PC;
 	reg    rreg[64];
 	reg    wreg[64];
-	BOOL fp_cc;
+	bool fp_cc;
 };
 
 struct if_id_reg
@@ -337,8 +333,8 @@ struct if_id_reg
 	WORD32 IR;  /* pointer to instruction in memory */
 	instruction ins;
 	WORD32 NPC;
-	BOOL active;
-	BOOL predicted;
+	bool active;
+	bool predicted;
 };
 
 struct id_ex_reg
@@ -349,7 +345,7 @@ struct id_ex_reg
 	WORD32 NPC;
 	WORD64 ALUOutput;
 	SIGNED32 Imm;
-	BOOL active;
+	bool active;
 	int cycles;
 };
 
@@ -360,8 +356,8 @@ struct ex_mem_reg
 	int rB;
 	WORD64 ALUOutput;
 	WORD32 NPC;
-	BOOL active;
-	BOOL condition;
+	bool active;
+	bool condition;
 };
 
 struct mem_wb_reg
@@ -370,15 +366,15 @@ struct mem_wb_reg
 	instruction ins;
 	WORD64 ALUOutput, LMD;
 	WORD32 NPC;
-	BOOL active;
-	BOOL condition;
+	bool active;
+	bool condition;
 };
 
 struct pipeline
 {
-	BOOL active;
-	BOOL halting;
-	BOOL branch;
+	bool active;
+	bool halting;
+	bool branch;
 	WORD32 destination;
 	int ADD_LATENCY;
 	int MUL_LATENCY;

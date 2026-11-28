@@ -14,10 +14,10 @@ int PipelineEngine::mem_stage(int* rawreg) const {
 	BYTE   b;
 	WORD16 h;
 	WORD32 w, ptr;
-	BOOL condition, mmio;
+	bool condition, mmio;
 	BYTE* mmioBytes = terminal_.mmio().data();
 
-	pipe_.mem_wb.active = FALSE;
+	pipe_.mem_wb.active = false;
 	if (!pipe_.ex_mem.active) return EMPTY;
 
 	condition = pipe_.ex_mem.condition;
@@ -46,8 +46,8 @@ int PipelineEngine::mem_stage(int* rawreg) const {
 		{
 			SIGNED64 s;
 			WORD64 u;
-			if (ptr >= MMIO && ptr < (MMIO + 16)) mmio = TRUE;
-			else mmio = FALSE;
+			if (ptr >= MMIO && ptr < (MMIO + 16)) mmio = true;
+			else mmio = false;
 
 			switch (opcode)
 			{
@@ -185,8 +185,8 @@ int PipelineEngine::mem_stage(int* rawreg) const {
 		}
 		else
 		{
-			if (ptr >= MMIO && ptr < (MMIO + 16)) mmio = TRUE;
-			else mmio = FALSE;
+			if (ptr >= MMIO && ptr < (MMIO + 16)) mmio = true;
+			else mmio = false;
 
 			switch (opcode)
 			{
@@ -259,8 +259,8 @@ int PipelineEngine::mem_stage(int* rawreg) const {
 		break;
 	}
 
-	pipe_.ex_mem.active = FALSE;
-	pipe_.mem_wb.active = TRUE;
+	pipe_.ex_mem.active = false;
+	pipe_.mem_wb.active = true;
 	pipe_.mem_wb.ALUOutput = pipe_.ex_mem.ALUOutput;
 	pipe_.mem_wb.IR = pipe_.ex_mem.IR;
 	pipe_.mem_wb.ins = ins;

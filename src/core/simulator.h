@@ -176,8 +176,8 @@ private:
 
 	int openfile(const std::filesystem::path& path);
 
-	void process_result(const RESULT* result, BOOL show);
-	int one_cycle(const pipeline* pipearg, processor* cpuarg, BOOL show);
+	void process_result(const RESULT* result, bool show);
+	int one_cycle(const pipeline* pipearg, processor* cpuarg, bool show);
 	void check_stalls(int status, const char* str, int rawreg, std::string& txt);
 
 	void setParseError(int line, const std::string& detail = std::string());

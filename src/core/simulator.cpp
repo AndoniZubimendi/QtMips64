@@ -24,7 +24,7 @@ Simulator::Simulator()
 	allocateMemory();
 
 	cpu_.status = RUNNING;
-	cpu_.fp_cc = FALSE;
+	cpu_.fp_cc = false;
 	terminal_.reset();
 
 	clear();
@@ -74,7 +74,7 @@ void Simulator::resetState()
 	cpu_.status = RUNNING;
 	clear();
 	terminal_.reset();
-	cpu_.fp_cc = FALSE;
+	cpu_.fp_cc = false;
 	statusText_ = "Listo";
 	errorText_.clear();
 }
@@ -113,7 +113,7 @@ void Simulator::setArchitecture(const unsigned codeBits, const unsigned dataBits
 	assembler_.reset();
 	clear();
 	cpu_.status = RUNNING;
-	cpu_.fp_cc = FALSE;
+	cpu_.fp_cc = false;
 	terminal_.reset();
 	statusText_ = "Arquitectura actualizada";
 }
@@ -133,7 +133,7 @@ void Simulator::toggleBreakpoint(const WORD32 address)
 	}
 }
 
-int Simulator::one_cycle(const pipeline* pipearg, processor* cpuarg, const BOOL show)
+int Simulator::one_cycle(const pipeline* pipearg, processor* cpuarg, const bool show)
 {
 	int status = 0;
 	RESULT result{};
@@ -164,7 +164,7 @@ int Simulator::step(const bool showStatus)
 		return HALTED;
 	}
 
-	const int status = one_cycle(&pipe_, &cpu_, showStatus ? TRUE : FALSE);
+	const int status = one_cycle(&pipe_, &cpu_, showStatus ? true : false);
 	if (status == WAITING_FOR_INPUT)
 		statusText_ = "Esperando Entrada";
 	return status;
@@ -176,11 +176,11 @@ int Simulator::stepMulti(const int count, const bool showStatus)
 	simulationRunning_ = true;
 	for (int i = 0; i < count - 1; i++)
 	{
-		status = one_cycle(&pipe_, &cpu_, FALSE);
+		status = one_cycle(&pipe_, &cpu_, false);
 		if (status) break;
 	}
 	if (status == 0)
-		status = one_cycle(&pipe_, &cpu_, showStatus ? TRUE : FALSE);
+		status = one_cycle(&pipe_, &cpu_, showStatus ? true : false);
 
 	if (status == WAITING_FOR_INPUT)
 		statusText_ = "Esperando Entrada";

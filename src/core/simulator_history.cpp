@@ -17,7 +17,7 @@ void Simulator::check_stalls(const int status, const char* str, const int rawreg
 	txt += mess;
 }
 
-void Simulator::process_result(const RESULT* result, const BOOL show)
+void Simulator::process_result(const RESULT* result, const bool show)
 {
 	std::string txt;
 

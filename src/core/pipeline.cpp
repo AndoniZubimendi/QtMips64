@@ -20,15 +20,15 @@ int PipelineEngine::tick(RESULT& result_ref)
 	status = wb_stage();
 	if (status == HALTED || pipe->halting)
 	{
-		BOOL empty;
+		bool empty;
 		// check that pipeline is empty...
-		pipe->halting = TRUE;
-		empty = TRUE;
-		for (i = 0; i < pipe->MUL_LATENCY; i++) if (pipe->m[i].active) empty = FALSE;
-		for (i = 0; i < pipe->ADD_LATENCY; i++) if (pipe->a[i].active) empty = FALSE;
-		if (pipe->div.active && pipe->div.cycles > 0) empty = FALSE;
-		if (pipe->ex_mem.active) empty = FALSE;
-		if (pipe->mem_wb.active) empty = FALSE;
+		pipe->halting = true;
+		empty = true;
+		for (i = 0; i < pipe->MUL_LATENCY; i++) if (pipe->m[i].active) empty = false;
+		for (i = 0; i < pipe->ADD_LATENCY; i++) if (pipe->a[i].active) empty = false;
+		if (pipe->div.active && pipe->div.cycles > 0) empty = false;
+		if (pipe->ex_mem.active) empty = false;
+		if (pipe->mem_wb.active) empty = false;
 		if (empty)
 		{
 			result->WB = result->MEM = result->DIVIDER = result->EX = result->ID = result->IF = OK;

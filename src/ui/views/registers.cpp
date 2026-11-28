@@ -164,7 +164,7 @@ private:
 
 	static QString conventionNameFor(const int reg) {
 		char buffer[32];
-		registerName(reg, buffer, FALSE);
+		registerName(reg, buffer, false);
 		QString name = QString::fromLatin1(buffer).trimmed();
 		if (name.endsWith(QLatin1Char('=')))
 		{

@@ -217,11 +217,11 @@ int parse(const WORD32 instruct, instruction* ins)
 	return type;
 }
 
-BOOL available(const processor* cpu, const int r)
+bool available(const processor* cpu, const int r)
 {
-	if (r == 0) return TRUE;
-	if (cpu->rreg[r].source <= NOT_AVAILABLE) return FALSE;
-	return TRUE;
+	if (r == 0) return true;
+	if (cpu->rreg[r].source <= NOT_AVAILABLE) return false;
+	return true;
 }
 
 void unavail(processor* cpu, const int type, const int r)
@@ -266,7 +266,7 @@ void make_available(processor* cpu, const int r, const WORD64 lmd)
    by one of the FP units.... it may be necessary to stall
 */
 
-BOOL waw(const pipeline* pipe, const int type, const int function, const int r)
+bool waw(const pipeline* pipe, const int type, const int function, const int r)
 {
 	int i;
 	switch (type)
@@ -283,11 +283,11 @@ BOOL waw(const pipeline* pipe, const int type, const int function, const int r)
 	case REG1I:
 	case REG2I:
 	case REG2S:
-		if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return TRUE;
+		if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return true;
 		for (i = 1; i < pipe->MUL_LATENCY; i++)
-			if (pipe->m[i].active && pipe->m[i].ins.rd == r) return TRUE;
+			if (pipe->m[i].active && pipe->m[i].ins.rd == r) return true;
 		for (i = 1; i < pipe->ADD_LATENCY; i++)
-			if (pipe->a[i].active && pipe->a[i].ins.rd == r) return TRUE;
+			if (pipe->a[i].active && pipe->a[i].ins.rd == r) return true;
 		break;
 
 	case REG3F:
@@ -301,15 +301,15 @@ BOOL waw(const pipeline* pipe, const int type, const int function, const int r)
 		case F_MUL_D:
 		case R_DMUL:
 		case R_DMULU:
-			if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return TRUE;
+			if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return true;
 			for (i = 1; i < pipe->ADD_LATENCY; i++)
-				if (pipe->a[i].active && pipe->a[i].ins.rd == r) return TRUE;
+				if (pipe->a[i].active && pipe->a[i].ins.rd == r) return true;
 			break;
 		case F_ADD_D:
 		case F_SUB_D:
-			if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return TRUE;
+			if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return true;
 			for (i = 1; i < pipe->MUL_LATENCY; i++)
-				if (pipe->m[i].active && pipe->m[i].ins.rd == r) return TRUE;
+				if (pipe->m[i].active && pipe->m[i].ins.rd == r) return true;
 			break;
 		default:
 			break;
@@ -319,47 +319,47 @@ BOOL waw(const pipeline* pipe, const int type, const int function, const int r)
 		break;
 	}
 
-	return FALSE;
+	return false;
 }
 
 
-BOOL already_target(const pipeline* pipe, const int reg)
+bool already_target(const pipeline* pipe, const int reg)
 {
 	if (pipe->div.active && pipe->div.cycles == pipe->DIV_LATENCY && pipe->div.ins.rd == reg)
-		return TRUE;
+		return true;
 	if (pipe->m[0].active && pipe->m[0].ins.rd == reg)
-		return TRUE;
+		return true;
 	if (pipe->a[0].active && pipe->a[0].ins.rd == reg)
-		return TRUE;
+		return true;
 
 	// check if there is an integer instruction in EX targetting reg
 
 	if (pipe->integer.active && pipe->integer.ins.target == reg)
-		return TRUE;
+		return true;
 
-	return FALSE;
+	return false;
 }
 
-BOOL already_waitedfor(const pipeline* pipe, const int reg)
+bool already_waitedfor(const pipeline* pipe, const int reg)
 {
 	if (pipe->m[0].active)
 	{
-		if (pipe->m[0].ins.rs == reg || pipe->m[0].ins.rt == reg) return TRUE;
+		if (pipe->m[0].ins.rs == reg || pipe->m[0].ins.rt == reg) return true;
 	}
 	if (pipe->a[0].active)
 	{
-		if (pipe->a[0].ins.rs == reg || pipe->a[0].ins.rt == reg) return TRUE;
+		if (pipe->a[0].ins.rs == reg || pipe->a[0].ins.rt == reg) return true;
 	}
 	if (pipe->div.active && pipe->div.cycles == pipe->DIV_LATENCY)
 	{
-		if (pipe->div.ins.rs == reg || pipe->div.ins.rt == reg) return TRUE;
+		if (pipe->div.ins.rs == reg || pipe->div.ins.rt == reg) return true;
 	}
 	/* V1.53 */
 	if (pipe->integer.active)
 	{
-		if (pipe->integer.ins.src1 == reg || pipe->integer.ins.src2 == reg) return TRUE;
+		if (pipe->integer.ins.src1 == reg || pipe->integer.ins.src2 == reg) return true;
 	}
-	return FALSE;
+	return false;
 }
 
 

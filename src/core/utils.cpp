@@ -105,12 +105,12 @@ void sprintdouble(char* txt, const double db)
 	snprintf(txt, 26, "%016.8lf", db);
 }
 
-BOOL in_range(const WORD32 num, const WORD32 mask)
+bool in_range(const WORD32 num, const WORD32 mask)
 { // check that num will fit into the number of bits in mask
 	const int n = num;
-	if (n >= 0 && (num & mask) != num) return FALSE;
-	if (n < 0 && (num | mask) != 0xffffffffu)  return FALSE;
-	return TRUE;
+	if (n >= 0 && (num & mask) != num) return false;
+	if (n < 0 && (num | mask) != 0xffffffffu)  return false;
+	return true;
 }
 
 /* align objects on num-byte boundaries */
@@ -340,44 +340,44 @@ WORD64 strtoint64(const char* ptr, const char** end, const int b)
 	return n;
 }
 
-BOOL getfullnum(const char*& ptr, WORD64* num)
+bool getfullnum(const char*& ptr, WORD64* num)
 {
 	WORD64 m;
 	*num = 0;
 	ptr = eatwhite(ptr);
-	if (ptr == nullptr) return FALSE;
+	if (ptr == nullptr) return false;
 	//   if (*ptr=='#') ptr++;   // skip over #
-	if (!isdigit(*ptr) && *ptr != '-' && *ptr != '+') return FALSE;
+	if (!isdigit(*ptr) && *ptr != '-' && *ptr != '+') return false;
 
 	m = strtoint64(ptr, &ptr, 0);
 
 	*num = m;
 
-	return TRUE;
+	return true;
 }
 
-BOOL getdouble(const char*& ptr, double* num)
+bool getdouble(const char*& ptr, double* num)
 {
 	double m;
 	ptr = eatwhite(ptr);
-	if (ptr == nullptr) return FALSE;
+	if (ptr == nullptr) return false;
 	//  if (*ptr=='#') ptr++;   /* skip over # */
-	if (!isdigit(*ptr) && *ptr != '.' && *ptr != '-' && *ptr != '+') return FALSE;
+	if (!isdigit(*ptr) && *ptr != '.' && *ptr != '-' && *ptr != '+') return false;
 
 	m = strtod(ptr, const_cast<char**>(&ptr));
 
 	*num = m;
 
-	return TRUE;
+	return true;
 }
 
-BOOL getnum(const char*& ptr, WORD32* n)
+bool getnum(const char*& ptr, WORD32* n)
 {
 	int sign = 1;
 	ptr = eatwhite(ptr);
-	if (ptr == nullptr) return FALSE;
+	if (ptr == nullptr) return false;
 	//    if (*ptr=='#') ptr++;   // skip over #
-	if (!isdigit(*ptr) && *ptr != '-' && *ptr != '+') return FALSE;
+	if (!isdigit(*ptr) && *ptr != '-' && *ptr != '+') return false;
 
 	if (*ptr == '-') { sign = -1; ptr++; }
 	if (*ptr == '+') ptr++;
@@ -386,7 +386,7 @@ BOOL getnum(const char*& ptr, WORD32* n)
 
 	*n *= sign;
 
-	return TRUE;
+	return true;
 }
 
 /*
@@ -394,17 +394,17 @@ BOOL getnum(const char*& ptr, WORD32* n)
    This should use a hash table....
 */
 
-BOOL getsym(const symbol_table* table, const int size, const char*& ptr, WORD32* n)
+bool getsym(const symbol_table* table, const int size, const char*& ptr, WORD32* n)
 {
 	int k, incr;
 	WORD32 m;
 	const char* sptr;
 	ptr = eatwhite(ptr);
-	if (ptr == nullptr) return FALSE;
+	if (ptr == nullptr) return false;
 	if (getnum(ptr, &m))
 	{ // its a number!
 		*n = m;
-		return TRUE;
+		return true;
 	}
 
 	for (k = 0; k < size; k++)
@@ -417,16 +417,16 @@ BOOL getsym(const symbol_table* table, const int size, const char*& ptr, WORD32*
 			*n = table[k].value;
 			// check for + or - an integer
 			ptr += incr;
-			if (eatwhite(ptr) == nullptr) return TRUE; // nothing else on the line
+			if (eatwhite(ptr) == nullptr) return true; // nothing else on the line
 			ptr = eatwhite(ptr);                    // move up to wahtever it is...
 			if (*ptr == '-' || *ptr == '+')
 			{
 				if (getnum(ptr, &m)) *n += m;
 			}
-			return TRUE;
+			return true;
 		}
 	}
-	return FALSE;
+	return false;
 }
 
 void init_processor(processor* cpu, const int codesize, const int datasize)
@@ -450,24 +450,24 @@ void init_processor(processor* cpu, const int codesize, const int datasize)
 void init_pipeline(pipeline* pipe, const int ADDS, const int MULS, const int DIVS)
 {
 	int i;
-	pipe->branch = FALSE;
+	pipe->branch = false;
 	pipe->destination = 0;
 	pipe->ADD_LATENCY = ADDS;
 	pipe->MUL_LATENCY = MULS;
 	pipe->DIV_LATENCY = DIVS;
 
-	pipe->if_id.active = FALSE;
-	pipe->integer.active = FALSE;
-	pipe->ex_mem.active = FALSE;
-	pipe->mem_wb.active = FALSE;
-	for (i = 0; i < ADDS; i++) pipe->a[i].active = FALSE;
-	for (i = 0; i < MULS; i++) pipe->m[i].active = FALSE;
-	pipe->div.active = FALSE;
+	pipe->if_id.active = false;
+	pipe->integer.active = false;
+	pipe->ex_mem.active = false;
+	pipe->mem_wb.active = false;
+	for (i = 0; i < ADDS; i++) pipe->a[i].active = false;
+	for (i = 0; i < MULS; i++) pipe->m[i].active = false;
+	pipe->div.active = false;
 	pipe->div.cycles = 0;
-	pipe->active = TRUE;
-	pipe->halting = FALSE;
-	pipe->mem_wb.condition = TRUE;
-	pipe->ex_mem.condition = TRUE;
+	pipe->active = true;
+	pipe->halting = false;
+	pipe->mem_wb.condition = true;
+	pipe->ex_mem.condition = true;
 }
 
 static std::array<char const*, 32> conventionRegisterName = {
@@ -505,9 +505,9 @@ static std::array<char const*, 32> conventionRegisterName = {
   "ra"
 };
 
-char* registerName(const int regnum, char* buffer, const BOOL registerAsNumber) {
+char* registerName(const int regnum, char* buffer, const bool registerAsNumber) {
 	// TODO buffer size 10 is fixed, should be passed as parameter
-	if (registerAsNumber == TRUE) {
+	if (registerAsNumber == true) {
 		snprintf(buffer, 10, "R%d=  ", regnum);
 	}
 	else {

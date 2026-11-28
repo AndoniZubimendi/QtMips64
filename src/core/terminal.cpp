@@ -57,7 +57,7 @@ int Terminal::update()
 	case static_cast<WORD32>(5):
 		y = static_cast<int>((fp.u >> 32) & 255);
 		x = static_cast<int>((fp.u >> 40) & 255);
-		drawit_ = TRUE;
+		drawit_ = true;
 		if (x < GSXY && y < GSXY)
 		{
 			auto screen = memory_.screen();
@@ -73,7 +73,7 @@ int Terminal::update()
 		int i;
 		auto screen = memory_.screen();
 		for (i = 0; i < GBYTES; i++) screen[i] = MIPS_WHITE;
-		drawit_ = FALSE;
+		drawit_ = false;
 		break;
 	}
 	case static_cast<WORD32>(8):
@@ -170,7 +170,7 @@ void Terminal::reset()
 	keyboard_ = 0;
 	nlines_ = 0;
 	ncols_ = 0;
-	drawit_ = FALSE;
+	drawit_ = false;
 	memory_.resetScreen();
 }
 

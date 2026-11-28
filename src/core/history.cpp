@@ -101,7 +101,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 	int substage, stage;
 	unsigned int i, cc;
 	WORD32 previous;
-	BOOL passed;
+	bool passed;
 	const int idCause = idHistoryCause(result);
 
 	if (result.MEM != RAW)
@@ -145,18 +145,18 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 			}
 			break;
 		case IDECODE:
-			passed = FALSE;
+			passed = false;
 			if (pipe.integer.active && pipe.integer.IR == previous &&
 			    result.ID != STALLED)
 			{
-				passed = TRUE;
+				passed = true;
 				history_[i].status[cc].stage = INTEX;
 				history_[i].status[cc].cause = 0;
 			}
 			if (pipe.m[0].active && pipe.m[0].IR == previous &&
 			    result.ID != STALLED)
 			{
-				passed = TRUE;
+				passed = true;
 				history_[i].status[cc].stage = MULEX;
 				history_[i].status[cc].substage = 0;
 				history_[i].status[cc].cause = 0;
@@ -164,7 +164,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 			if (pipe.a[0].active && pipe.a[0].IR == previous &&
 			    result.ID != STALLED)
 			{
-				passed = TRUE;
+				passed = true;
 				history_[i].status[cc].stage = ADDEX;
 				history_[i].status[cc].substage = 0;
 				history_[i].status[cc].cause = 0;
@@ -172,7 +172,7 @@ void History::update(const pipeline& pipe, const processor& cpu, RESULT& result,
 			if (pipe.div.active && pipe.div.IR == previous &&
 			    result.ID != STALLED)
 			{
-				passed = TRUE;
+				passed = true;
 				history_[i].status[cc].stage = DIVEX;
 				history_[i].status[cc].cause = 0;
 			}

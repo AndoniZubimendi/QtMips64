@@ -315,11 +315,11 @@ void Assembler::setCodeLine(const unsigned index, const char* line)
 }
 
 
-BOOL Assembler::getcodesym(const char*& ptr, WORD32* m) const {
+bool Assembler::getcodesym(const char*& ptr, WORD32* m) const {
 	return getsym(codeTable_, static_cast<int>(codeSymptr_), ptr, m);
 }
 
-BOOL Assembler::getdatasym(const char*& ptr, WORD32* m) const {
+bool Assembler::getdatasym(const char*& ptr, WORD32* m) const {
 	return getsym(dataTable_, static_cast<int>(dataSymptr_), ptr, m);
 }
 
@@ -346,9 +346,9 @@ int Assembler::instruction(const char* start)
 	return i;
 }
 
-BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
+bool Assembler::directive(const int pass, const char* ptr, const char* line)
 {
-	BOOL zero, bs;
+	bool zero, bs;
 	WORD32 num;
 	WORD64 fw;
 	DOUBLE64 db;
@@ -357,34 +357,34 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 	BYTE b[10];
 	char* iptr;
 
-	if (ptr == nullptr || *ptr != '.') return FALSE;
+	if (ptr == nullptr || *ptr != '.') return false;
 
 	for (k = 0;; k++)
 	{
-		if (directives[k] == nullptr) return FALSE;
+		if (directives[k] == nullptr) return false;
 		if (!compare(ptr, directives[k])) continue;
 		break;
 	}
 	while (!delimiter(*ptr)) ptr++;
-	zero = TRUE;
+	zero = true;
 	switch (k)
 	{
 	case 0:     // .space
-		if (codeOrData_ == CODE) return FALSE;
-		if (!getnum(ptr, &num)) return FALSE;
-		if (num == 0) return FALSE;
+		if (codeOrData_ == CODE) return false;
+		if (!getnum(ptr, &num)) return false;
+		if (num == 0) return false;
 		if (codeOrData_ == DATA)
 		{
 			if (pass == 2 && dataptr_ <= dataSize_)
 				setDataLine(dataptr_ / STEP, line);
 			dataptr_ += num;
 		}
-		return TRUE;
+		return true;
 	case 5:     // .ascii
-		zero = FALSE;
+		zero = false;
 		[[fallthrough]];
 	case 1:     // .asciiz
-		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == CODE) return false;
 		ptr = eatwhite(ptr);
 		if (ptr == nullptr) return -1;
 		if (*ptr != '"' && *ptr != '\'') return -1;
@@ -392,18 +392,18 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 		ptr++;
 		num = 0;
 		iptr = const_cast<char*>(ptr);
-		bs = FALSE;
+		bs = false;
 		while (*iptr != sc)
 		{
-			if (delimiter(*iptr) == ENDLINE) return FALSE;
+			if (delimiter(*iptr) == ENDLINE) return false;
 			if (bs)
 			{
 				num++;
-				bs = FALSE;
+				bs = false;
 			}
 			else
 			{
-				if (*ptr == '\\') bs = TRUE;
+				if (*ptr == '\\') bs = true;
 				else num++;
 			}
 			iptr++;
@@ -414,7 +414,7 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 			if (pass == 1)
 			{
 				dataptr_ += num;
-				if (dataptr_ > dataSize_) return FALSE;
+				if (dataptr_ > dataSize_) return false;
 			}
 			if (pass == 2)
 			{
@@ -423,7 +423,7 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				setDataLine(dataptr_ / STEP, line);
 				if (zero) *iptr = 0;
 				m = 0;
-				bs = FALSE;
+				bs = false;
 				while (m < num)
 				{
 					m++;
@@ -436,11 +436,11 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 							memory_.dataStats()[dataptr_] = WRITTEN;
 							memory_.data()[dataptr_++] = static_cast<BYTE>(ch);
 						}
-						bs = FALSE;
+						bs = false;
 					}
 					else
 					{
-						if (*ptr == '\\') bs = TRUE;
+						if (*ptr == '\\') bs = true;
 						else
 						{
 							if (dataptr_ < dataSize_)
@@ -454,20 +454,20 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				}
 			}
 		}
-		return TRUE;
+		return true;
 	case 2:            // .align
-		if (!getnum(ptr, &num)) return FALSE;
-		if (num < 2 || num > 16) return FALSE;
-		if (codeOrData_ == CODE) return FALSE;
+		if (!getnum(ptr, &num)) return false;
+		if (num < 2 || num > 16) return false;
+		if (codeOrData_ == CODE) return false;
 		if (codeOrData_ == DATA)
 		{
 			dataptr_ = alignment(static_cast<int>(dataptr_), static_cast<int>(num));
 			if (pass == 2)
 				setDataLine(dataptr_ / STEP, line);
 		}
-		return TRUE;
+		return true;
 	case 3:            // .word
-		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == CODE) return false;
 		if (pass == 1)
 		{
 			if (codeOrData_ == DATA)
@@ -475,39 +475,39 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				do {
 					dataptr_ += STEP;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr_ > dataSize_) return FALSE;
+				if (dataptr_ > dataSize_) return false;
 			}
 		}
 		if (pass == 2)
 		{
-			if (!getfullnum(ptr, &fw)) return FALSE;
+			if (!getfullnum(ptr, &fw)) return false;
 			if (codeOrData_ == DATA)
 			{
 				setDataLine(dataptr_ / STEP, line);
 				unpack(fw, b);
 				for (i = 0; i < STEP; i++)
 				{
-					if (dataptr_ >= dataSize_) return FALSE;
+					if (dataptr_ >= dataSize_) return false;
 					memory_.dataStats()[dataptr_] = WRITTEN;
 					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
-					if (!getfullnum(ptr, &fw)) return FALSE;
+					if (!getfullnum(ptr, &fw)) return false;
 					unpack(fw, b);
 					for (i = 0; i < STEP; i++)
 					{
-						if (dataptr_ >= dataSize_) return FALSE;
+						if (dataptr_ >= dataSize_) return false;
 						memory_.dataStats()[dataptr_] = WRITTEN;
 						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
 		}
-		return TRUE;
+		return true;
 
 	case 10:            // .word32
-		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == CODE) return false;
 		if (pass == 1)
 		{
 			if (codeOrData_ == DATA)
@@ -515,38 +515,38 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				do {
 					dataptr_ += 4;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr_ > dataSize_) return FALSE;
+				if (dataptr_ > dataSize_) return false;
 			}
 		}
 		if (pass == 2)
 		{
-			if (!getdatasym(ptr, &num)) return FALSE;
+			if (!getdatasym(ptr, &num)) return false;
 			if (codeOrData_ == DATA)
 			{
 				setDataLine(dataptr_ / STEP, line);
 				unpack32(num, b);
 				for (i = 0; i < 4; i++)
 				{
-					if (dataptr_ >= dataSize_) return FALSE;
+					if (dataptr_ >= dataSize_) return false;
 					memory_.dataStats()[dataptr_] = WRITTEN;
 					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
-					if (!getdatasym(ptr, &num)) return FALSE;
+					if (!getdatasym(ptr, &num)) return false;
 					unpack32(num, b);
 					for (i = 0; i < 4; i++)
 					{
-						if (dataptr_ >= dataSize_) return FALSE;
+						if (dataptr_ >= dataSize_) return false;
 						memory_.dataStats()[dataptr_] = WRITTEN;
 						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
 		}
-		return TRUE;
+		return true;
 	case 11:            // .word16
-		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == CODE) return false;
 		if (pass == 1)
 		{
 			if (codeOrData_ == DATA)
@@ -554,41 +554,41 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				do {
 					dataptr_ += 2;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr_ > dataSize_) return FALSE;
+				if (dataptr_ > dataSize_) return false;
 			}
 		}
 		if (pass == 2)
 		{
-			if (!getnum(ptr, &num)) return FALSE;
-			if (!in_range(num, 0xffff)) return FALSE;
+			if (!getnum(ptr, &num)) return false;
+			if (!in_range(num, 0xffff)) return false;
 			if (codeOrData_ == DATA)
 			{
 				setDataLine(dataptr_ / STEP, line);
 				unpack16(static_cast<WORD16>(num), b);
 				for (i = 0; i < 2; i++)
 				{
-					if (dataptr_ >= dataSize_) return FALSE;
+					if (dataptr_ >= dataSize_) return false;
 					memory_.dataStats()[dataptr_] = WRITTEN;
 					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
-					if (!getnum(ptr, &num)) return FALSE;
-					if (!in_range(num, 0xffff)) return FALSE;
+					if (!getnum(ptr, &num)) return false;
+					if (!in_range(num, 0xffff)) return false;
 					unpack16(static_cast<WORD16>(num), b);
 					for (i = 0; i < 2; i++)
 					{
-						if (dataptr_ >= dataSize_) return FALSE;
+						if (dataptr_ >= dataSize_) return false;
 						memory_.dataStats()[dataptr_] = WRITTEN;
 						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
 		}
-		return TRUE;
+		return true;
 
 	case 4:            // .byte
-		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == CODE) return false;
 		if (pass == 1)
 		{
 			if (codeOrData_ == DATA)
@@ -596,40 +596,40 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				do {
 					dataptr_ += 1;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr_ > dataSize_) return FALSE;
+				if (dataptr_ > dataSize_) return false;
 			}
 		}
 		if (pass == 2)
 		{
-			if (!getnum(ptr, &num)) return FALSE;
-			if (!in_range(num, 0xff)) return FALSE;
+			if (!getnum(ptr, &num)) return false;
+			if (!in_range(num, 0xff)) return false;
 			if (codeOrData_ == DATA)
 			{
 				setDataLine(dataptr_ / STEP, line);
-				if (dataptr_ >= dataSize_) return FALSE;
+				if (dataptr_ >= dataSize_) return false;
 				memory_.dataStats()[dataptr_] = WRITTEN;
 				memory_.data()[dataptr_++] = static_cast<unsigned char>(num);
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
-					if (!getnum(ptr, &num)) return FALSE;
-					if (!in_range(num, 0xff)) return FALSE;
-					if (dataptr_ >= dataSize_) return FALSE;
+					if (!getnum(ptr, &num)) return false;
+					if (!in_range(num, 0xff)) return false;
+					if (dataptr_ >= dataSize_) return false;
 					memory_.dataStats()[dataptr_] = WRITTEN;
 					memory_.data()[dataptr_++] = static_cast<unsigned char>(num);
 				}
 			}
 		}
-		return TRUE;
+		return true;
 	case 6:      // .global
 	case 7:      // .data
 		codeOrData_ = DATA;
 		if (pass == 1)
 		{
-			if (eatwhite(ptr) != nullptr) return FALSE;
+			if (eatwhite(ptr) != nullptr) return false;
 		}
-		return TRUE;
+		return true;
 	case 12:	// double (64 bits)
-		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == CODE) return false;
 		if (pass == 1)
 		{
 			if (codeOrData_ == DATA)
@@ -637,67 +637,67 @@ BOOL Assembler::directive(const int pass, const char* ptr, const char* line)
 				do {
 					dataptr_ += STEP;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr_ > dataSize_) return FALSE;
+				if (dataptr_ > dataSize_) return false;
 			}
 		}
 		if (pass == 2)
 		{
-			if (!getdouble(ptr, &db.d)) return FALSE;
+			if (!getdouble(ptr, &db.d)) return false;
 			if (codeOrData_ == DATA)
 			{
 				setDataLine(dataptr_ / STEP, line);
 				unpack(db.u, b);
 				for (i = 0; i < STEP; i++)
 				{
-					if (dataptr_ >= dataSize_) return FALSE;
+					if (dataptr_ >= dataSize_) return false;
 					memory_.dataStats()[dataptr_] = WRITTEN;
 					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
-					if (!getdouble(ptr, &db.d)) return FALSE;
+					if (!getdouble(ptr, &db.d)) return false;
 					unpack(db.u, b);
 					for (i = 0; i < STEP; i++)
 					{
-						if (dataptr_ >= dataSize_) return FALSE;
+						if (dataptr_ >= dataSize_) return false;
 						memory_.dataStats()[dataptr_] = WRITTEN;
 						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
 		}
-		return TRUE;
+		return true;
 
 	case 13:
 	case 8:      // .text
 		codeOrData_ = CODE;
 		if (pass == 1)
 		{
-			if (eatwhite(ptr) != nullptr) return FALSE;
+			if (eatwhite(ptr) != nullptr) return false;
 		}
-		return TRUE;
+		return true;
 
 	case 9:    // .org
 		if (codeOrData_ == DATA)
 		{
-			if (!getnum(ptr, &num)) return FALSE;
-			if (num < dataptr_) return FALSE;
+			if (!getnum(ptr, &num)) return false;
+			if (num < dataptr_) return false;
 			dataptr_ = alignment(static_cast<int>(num), STEP);
-			return TRUE;
+			return true;
 		}
 		if (codeOrData_ == CODE)
 		{
-			if (!getnum(ptr, &num)) return FALSE;
-			if (num < codeptr_ || num > codeSize_) return FALSE;
+			if (!getnum(ptr, &num)) return false;
+			if (num < codeptr_ || num > codeSize_) return false;
 			codeptr_ = alignment(static_cast<int>(num), 4);
-			return TRUE;
+			return true;
 		}
-		return FALSE;
+		return false;
 
 	default:
 		break;
 	}
-	return FALSE;
+	return false;
 }
 
 // Fill in symbol tables and check for syntax errors.
@@ -775,7 +775,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 	int i, instruct;
 	const char* start, * fin;
 	int rs, rt, rd, sub, type;
-	BOOL error = TRUE;
+	bool error = true;
 
 	const char* ptr = line;
 	ptr = eatwhite(ptr);
@@ -817,7 +817,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 	case NOP:
 	case HALT:
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case STORE:
@@ -834,7 +834,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = skip(ptr, ')');
 		if (ptr == nullptr) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 	case FSTORE:
 	case FLOAD:
@@ -849,7 +849,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = skip(ptr, ')');
 		if (ptr == nullptr) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG2I:
@@ -861,7 +861,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		if (!getdatasym(ptr, &w)) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG1I:
@@ -870,13 +870,13 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		if (!getdatasym(ptr, &w)) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case JREG:
 		rt = getreg(ptr); if (rt < 0) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG3:
@@ -888,7 +888,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		rt = getreg(ptr); if (rt < 0) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG3F:
@@ -900,7 +900,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		rt = fgetreg(ptr); if (rt < 0) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG2F:
@@ -909,7 +909,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		rs = fgetreg(ptr); if (rs < 0) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG2C:
@@ -918,7 +918,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		rt = fgetreg(ptr); if (rt < 0) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REGID:
@@ -928,7 +928,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		rd = fgetreg(ptr); if (rd < 0) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case REG2S:
@@ -940,7 +940,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		ptr = eatwhite(ptr);
 		if (!getdatasym(ptr, &flags)) break;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case JUMP:
@@ -949,7 +949,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		w -= (codeptr_ + 4);   /* relative jump */
 		w = static_cast<SIGNED32>(w) / 4;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case BRANCH:
@@ -963,7 +963,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		w -= (codeptr_ + 4);
 		w = static_cast<SIGNED32>(w) / 4;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	case JREGN:
@@ -974,11 +974,11 @@ int Assembler::second_pass(const char* line, int lineptr)
 		w -= (codeptr_ + 4);
 		w = static_cast<SIGNED32>(w) / 4;
 		if (eatwhite(ptr) != nullptr) break;
-		error = FALSE;
+		error = false;
 		break;
 
 	default:
-		error = FALSE;
+		error = false;
 		break;
 	}
 
@@ -987,16 +987,16 @@ int Assembler::second_pass(const char* line, int lineptr)
 	case I_TYPE:
 		if (in_range(w, 0xffff))
 			code_word = (op | rs << 21 | rt << 16 | (w & 0xffff));
-		else error = TRUE;
+		else error = true;
 		break;
 	case R_TYPE:
 		if (in_range(flags, 0x1F))
 			code_word = (op | rs << 21 | rt << 16 | rd << 11 | flags << 6);
-		else error = TRUE;
+		else error = true;
 		break;
 	case J_TYPE:
 		if (in_range(w, 0x3ffffff)) code_word = (op | (w & 0x3ffffff));
-		else error = TRUE;
+		else error = true;
 		break;
 	case F_TYPE:
 		code_word = (op | rs << 11 | rt << 16 | rd << 6);
@@ -1006,7 +1006,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 		break;
 	case B_TYPE:
 		if (in_range(w, 0xffff)) code_word = (op | (w & 0xffff));
-		else error = TRUE;
+		else error = true;
 		break;
 	}
 

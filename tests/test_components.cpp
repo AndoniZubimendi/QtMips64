@@ -230,8 +230,8 @@ void testHistory()
 	processor cpu{};
 	pipeline pipe{};
 	init_pipeline(&pipe, 4, 7, 24);
-	pipe.active = TRUE;
-	pipe.if_id.active = TRUE;
+	pipe.active = true;
+	pipe.if_id.active = true;
 	pipe.if_id.IR = 0;
 
 	RESULT result{};

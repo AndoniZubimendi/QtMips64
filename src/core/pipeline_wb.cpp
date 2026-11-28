@@ -9,7 +9,7 @@ namespace qtmips64 {
 
 int PipelineEngine::wb_stage() const {
 	int status, type;
-	BOOL condition;
+	bool condition;
 	const instruction ins = pipe_.mem_wb.ins;
 
 	if (!pipe_.mem_wb.active) return EMPTY;
@@ -109,7 +109,7 @@ int PipelineEngine::wb_stage() const {
 	default:
 		break;
 	}
-	pipe_.mem_wb.active = FALSE;
+	pipe_.mem_wb.active = false;
 	return status;
 }
 
