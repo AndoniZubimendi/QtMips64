@@ -1,0 +1,66 @@
+// QtMips64 - port portable a Qt6 de WinMIPS64.
+#pragma once
+
+#include "simulator.h"
+
+#include <cstdint>
+#include <filesystem>
+#include <fstream>
+#include <iostream>
+#include <string>
+
+namespace qtmips64::tests {
+
+inline int failures = 0;
+
+inline void check(bool condition, const std::string& message)
+{
+	if (!condition)
+	{
+		std::cerr << "FALLO: " << message << "\n";
+		failures++;
+	}
+}
+
+inline std::filesystem::path writeProgram(const std::string& name, const std::string& text)
+{
+	const auto path = std::filesystem::temp_directory_path() /
+		("qtmips64_test_" + name + "_" +
+		 std::to_string(reinterpret_cast<std::uintptr_t>(&text)) + ".s");
+	std::ofstream out(path, std::ios::binary);
+	out << text;
+	out.close();
+	return path;
+}
+
+inline void runToHalt(Simulator& sim, int maxCycles = 100000)
+{
+	for (int i = 0; i < maxCycles && !sim.halted(); ++i)
+	{
+		const int status = sim.step(false);
+		if (status == WAITING_FOR_INPUT) break;
+	}
+}
+
+void testArithmetic();
+void testBranchLoop();
+void testIo();
+void testDataDirectives();
+void testFloatingPoint();
+void testCrlfAndBom();
+void testExamples();
+void testGraphics();
+void testKeyboardInput();
+void testErrors();
+void testArchitectureAndReset();
+void testSimulatorAccessors();
+void testPipelineOptions();
+void testStructuralStallAccounting();
+void testStallLocations();
+void testFpStructuralStall();
+void testIdWbOverlap();
+void testMaxTwoRawLabelsPerInstruction();
+void testCycleCellLabels();
+void testMemoryModelConsistency();
+
+} // namespace qtmips64::tests

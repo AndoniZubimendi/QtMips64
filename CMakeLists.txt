@@ -8,6 +8,22 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+option(QTMIPS64_SANITIZE
+    "Build with AddressSanitizer and UndefinedBehaviorSanitizer" OFF)
+option(QTMIPS64_WCONVERSION
+    "Enable -Wconversion on the core library (GCC/Clang only)" OFF)
+
+if(QTMIPS64_SANITIZE)
+    if(MSVC)
+        message(FATAL_ERROR "QTMIPS64_SANITIZE requiere GCC o Clang")
+    endif()
+    add_compile_options(
+        -fsanitize=address,undefined
+        -fno-sanitize-recover=all
+        -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC OFF)
@@ -103,11 +119,18 @@ if (MSVC)
 else()
     target_compile_options(qtmips64_core PRIVATE -Wall -Wextra)
     target_compile_options(qtmips64 PRIVATE -Wall -Wextra)
+    if(QTMIPS64_WCONVERSION)
+        target_compile_options(qtmips64_core PRIVATE -Wconversion)
+    endif()
 endif()
 
 enable_testing()
 
-add_executable(qtmips64_tests tests/test_simulator.cpp)
+add_executable(qtmips64_tests
+    tests/test_simulator.cpp
+    tests/test_programs.cpp
+    tests/test_pipeline.cpp
+    tests/test_common.h)
 target_link_libraries(qtmips64_tests PRIVATE qtmips64_core)
 target_compile_definitions(qtmips64_tests PRIVATE
     QTMIPS64_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")

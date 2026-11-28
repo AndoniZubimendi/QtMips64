@@ -11,8 +11,6 @@ int PipelineEngine::tick(RESULT& result_ref)
 {
 	pipeline* pipe = &pipe_;
 	processor* mips = &cpu_;
-	const BOOL forwarding = config_.forwarding;
-	const BOOL branch_target_buffer = config_.branch_target_buffer;
 	RESULT* result = &result_ref;
 	int i, status;
 	BOOL empty;

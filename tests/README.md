@@ -1,8 +1,25 @@
 # Pruebas
 
+## `qtmips64_components_tests`
+
+Pruebas unitarias de los componentes del motor:
+
+- `Memory` (dimensiones, resets y pantalla gráfica);
+- `Assembler` (programas válidos, errores y directivas);
+- `Terminal` (MMIO, teclado, modo gráfico y métricas);
+- `SimulationStats` e `History`;
+- `PipelineEngine` (configuración y primer tick).
+
 ## `qtmips64_tests`
 
-Pruebas unitarias y de integración del motor:
+Pruebas de integración del motor, divididas por área:
+
+- `test_simulator.cpp`: runner y lista de casos;
+- `test_programs.cpp`: programas completos, E/S, directivas, FP y errores;
+- `test_pipeline.cpp`: arquitectura, opciones, hazards, stalls y ciclos;
+- `test_common.h`: helpers compartidos (`check`, programas temporales, etc.).
+
+Casos cubiertos:
 
 - ensamblador y directivas de datos;
 - aritmética entera y punto flotante;
@@ -50,3 +67,17 @@ referencia:
 
 Cualquier diferencia en los campos numéricos comparados por
 `qtmips64_reference_tests` se considera una regresión.
+
+## Sanitizers
+
+La opción `QTMIPS64_SANITIZE=ON` compila todo el proyecto con AddressSanitizer
+y UndefinedBehaviorSanitizer. El workflow `CI Linux` la ejecuta además de la
+build normal con `-Wconversion` y warnings como errores:
+
+```sh
+cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+      -DQTMIPS64_SANITIZE=ON
+cmake --build build-asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+      ctest --test-dir build-asan --output-on-failure
+```

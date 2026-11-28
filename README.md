@@ -122,6 +122,16 @@ El ejecutable de pruebas no depende de Qt. Verifica el ensamblador, la
 simulación, la memoria, la terminal, los gráficos, la entrada por teclado, los
 resets y los cambios de arquitectura.
 
+Para ejecutar la misma batería con AddressSanitizer y UndefinedBehaviorSanitizer:
+
+```sh
+cmake -S . -B build-asan -G Ninja -DCMAKE_BUILD_TYPE=Debug \
+      -DQTMIPS64_SANITIZE=ON
+cmake --build build-asan
+ASAN_OPTIONS=detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
+      ctest --test-dir build-asan --output-on-failure
+```
+
 Además, `qtmips64_reference_tests` ejecuta varios programas en distintas
 configuraciones de forwarding, delay slot y BTB contra valores de referencia
 generados con el `pipeline.cpp` oficial de WinMIPS64. Los detalles y las
