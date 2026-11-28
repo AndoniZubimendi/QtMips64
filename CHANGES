@@ -79,3 +79,9 @@ V1.58
 
 V1.60
 - Added option for alternative integer registers names.
+
+V1.60-qt (Qt6 port)
+- Portable Qt6/C++17 interface (see qt/README.md).
+- Fixed-width integer types and portable unaligned memory access.
+- CRLF and UTF-8 BOM assembly files are accepted.
+- QSettings replaces the Windows .ini/.las configuration files.
