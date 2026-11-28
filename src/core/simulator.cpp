@@ -1310,11 +1310,8 @@ void Simulator::process_result(RESULT* result, BOOL show)
 
 	if (result->MEM != RAW)
 	{
-		if (result->ID == STALLED)
-		{
-			structural_stalls++;
-			txt += "  Atasco Estructural en ID";
-		}
+		// WinMIPS64 oficial no cuenta los STALLED de ID como estructurales:
+		// son backpressure de un atasco de datos en EX/MEM.
 		if (result->EX == STALLED)
 		{
 			structural_stalls++;
@@ -1536,7 +1533,6 @@ void Simulator::update_history(pipeline* pipearg, processor* cpuarg, RESULT* res
 
 	if (result->MEM != RAW)
 	{
-		if (result->ID == STALLED) result->ID = STRUCTURAL;
 		if (result->EX == STALLED) result->EX = STRUCTURAL;
 		if (result->DIVIDER == STALLED) result->DIVIDER = STRUCTURAL;
 		if (result->MULTIPLIER[MUL_LATENCY - 1] == STALLED)

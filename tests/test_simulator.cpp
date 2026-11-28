@@ -371,6 +371,47 @@ void testKeyboardInput()
 	std::filesystem::remove(path);
 }
 
+
+void testStructuralStallAccounting()
+{
+	// Regresión: un RAW en EX no debe contarse además como atasco
+	// estructural en ID.  El programa suma los números impares de nums.
+	Simulator sim;
+	const auto path = writeProgram("stalls", R"(
+.data
+nums: .word 1, 6, 3, 4, 7
+cant: .word 5
+
+.code
+    daddi $t0, $0, nums
+    ld $t1, cant($0)
+    dadd $t2, $0, $0
+loop:
+    ld $t3, 0($t0)
+    andi $t4, $t3, 1
+    beqz $t4, es_par
+    dadd $t2, $t2, $t3
+es_par:
+    daddi $t0, $t0, 8
+    daddi $t1, $t1, -1
+    bnez $t1, loop
+    halt
+)");
+
+	std::string error;
+	check(sim.loadFile(path, &error) == 0,
+	      "carga del programa de atascos: " + error);
+	runToHalt(sim);
+	check(sim.halted(), "el programa de atascos debe terminar");
+	check(sim.cpu.rreg[10].val == 11,
+	      "la suma de los impares 1+3+7 debe ser 11");
+	check(sim.raw_stalls > 0, "debe haber atascos RAW reales");
+	check(sim.structural_stalls == 0,
+	      "no debe contarse un atasco estructural derivado de un RAW: " +
+	      std::to_string(sim.structural_stalls));
+	std::filesystem::remove(path);
+}
+
 void testErrors()
 {
 	Simulator sim;
@@ -405,6 +446,7 @@ int main()
 	testArchitectureAndReset();
 	testPipelineOptions();
 	testExamples();
+	testStructuralStallAccounting();
 	testGraphics();
 	testKeyboardInput();
 	testErrors();
