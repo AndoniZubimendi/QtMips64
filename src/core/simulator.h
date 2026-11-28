@@ -10,8 +10,10 @@
 //
 
 #include "assembler.h"
+#include "history.h"
 #include "memory.h"
 #include "pipeline_engine.h"
+#include "simulation_stats.h"
 #include "terminal.h"
 #include "types.h"
 #include "utils.h"
@@ -47,19 +49,14 @@ public:
 	const std::vector<std::string>& mnemonic() const { return assembler_.mnemonic(); }
 	unsigned assembledCodeSize() const { return assembler_.assembledCodeSize(); }
 
+	SimulationStats& stats() { return stats_; }
+	const SimulationStats& stats() const { return stats_; }
+
+	History& history() { return history_; }
+	const History& history() const { return history_; }
+
 	// Last loaded file.  It is used by reload() and shown in the title bar.
 	std::filesystem::path lastFile;
-
-	unsigned cycles = 0;
-	unsigned instructions = 0;
-	unsigned loads = 0;
-	unsigned stores = 0;
-	unsigned branch_taken_stalls = 0;
-	unsigned branch_misprediction_stalls = 0;
-	unsigned raw_stalls = 0;
-	unsigned waw_stalls = 0;
-	unsigned war_stalls = 0;
-	unsigned structural_stalls = 0;
 
 	int multi = 5;
 	bool simulation_running = false;
@@ -67,10 +64,6 @@ public:
 	int stall_type = 0;
 	int stalls = 0;
 	int amount = 0;
-
-	record history[50]{};
-	WORD32 entries = 1;
-	WORD32 offset = 0;
 
 	// Human readable feedback for the status bar (Spanish, like the original).
 	std::string statusText;
@@ -127,7 +120,9 @@ private:
 	Memory memory_;
 	Assembler assembler_;
 	Terminal terminal_;
-	PipelineEngine engine_; 
+	PipelineEngine engine_;
+	SimulationStats stats_;
+	History history_;
 
 	std::string errorText_;
 
@@ -141,7 +136,6 @@ private:
 	void process_result(RESULT* result, BOOL show);
 	int one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show);
 	void check_stalls(int status, const char* str, int rawreg, std::string& txt);
-	void update_history(pipeline* pipearg, processor* cpuarg, RESULT* result);
 
 	void setParseError(int line, const std::string& detail = std::string());
 	void setDataLine(unsigned index, const char* line);

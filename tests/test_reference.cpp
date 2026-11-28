@@ -167,15 +167,15 @@ void runCase(const ReferenceCase& test)
 		}
 
 		check(sim.halted(), std::string(test.name) + ": debe terminar");
-		checkField(test.name, "ciclos", sim.cycles, test.cycles);
-		checkField(test.name, "instrucciones", sim.instructions, test.instructions);
-		checkField(test.name, "RAW", sim.raw_stalls, test.raw);
-		checkField(test.name, "WAW", sim.waw_stalls, test.waw);
-		checkField(test.name, "WAR", sim.war_stalls, test.war);
-		checkField(test.name, "estructurales", sim.structural_stalls, test.structural);
-		checkField(test.name, "branch taken", sim.branch_taken_stalls, test.branch_taken);
+		checkField(test.name, "ciclos", sim.stats().cycles, test.cycles);
+		checkField(test.name, "instrucciones", sim.stats().instructions, test.instructions);
+		checkField(test.name, "RAW", sim.stats().raw_stalls, test.raw);
+		checkField(test.name, "WAW", sim.stats().waw_stalls, test.waw);
+		checkField(test.name, "WAR", sim.stats().war_stalls, test.war);
+		checkField(test.name, "estructurales", sim.stats().structural_stalls, test.structural);
+		checkField(test.name, "branch taken", sim.stats().branch_taken_stalls, test.branch_taken);
 		checkField(test.name, "branch misprediction",
-		           sim.branch_misprediction_stalls, test.branch_mispredicted);
+		           sim.stats().branch_misprediction_stalls, test.branch_mispredicted);
 		check(sim.cpu.rreg[test.register_index].val == test.register_value,
 		      std::string(test.name) + ": registro R" +
 		      std::to_string(test.register_index) + " esperado " +

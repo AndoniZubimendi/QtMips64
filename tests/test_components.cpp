@@ -1,7 +1,9 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "assembler.h"
+#include "history.h"
 #include "memory.h"
 #include "pipeline_engine.h"
+#include "simulation_stats.h"
 #include "terminal.h"
 #include "types.h"
 #include "utils.h"
@@ -144,6 +146,88 @@ void testTerminal()
 	check(cpu.nlines == 1 && cpu.ncols == 3, "refreshMetrics debe recalcular líneas y columnas");
 }
 
+void testSimulationStats()
+{
+	SimulationStats stats;
+	check(stats.cycles == 0 && stats.instructions == 0 &&
+	      stats.raw_stalls == 0 && stats.structural_stalls == 0,
+	      "SimulationStats debe empezar en cero");
+
+	stats.cycles = 7;
+	stats.countInstruction();
+	stats.countLoad();
+	stats.countLoad();
+	stats.countStore();
+	stats.countBranchTakenStall();
+	stats.countBranchMispredictionStall();
+	stats.countStructuralStall();
+	check(stats.countDataHazard(RAW), "countDataHazard debe reconocer RAW");
+	check(stats.countDataHazard(WAW), "countDataHazard debe reconocer WAW");
+	check(stats.countDataHazard(WAR), "countDataHazard debe reconocer WAR");
+	check(!stats.countDataHazard(STALLED),
+	      "countDataHazard no debe contar un STALLED genérico");
+
+	check(stats.cycles == 7, "SimulationStats debe conservar los ciclos");
+	check(stats.instructions == 1, "SimulationStats debe contar instrucciones");
+	check(stats.loads == 2 && stats.stores == 1,
+	      "SimulationStats debe contar loads y stores");
+	check(stats.raw_stalls == 1 && stats.waw_stalls == 1 &&
+	      stats.war_stalls == 1 && stats.structural_stalls == 1,
+	      "SimulationStats debe acumular atascos por tipo");
+	check(stats.branch_taken_stalls == 1 &&
+	      stats.branch_misprediction_stalls == 1,
+	      "SimulationStats debe contar atascos de branch");
+
+	stats.reset();
+	check(stats.cycles == 0 && stats.instructions == 0 && stats.loads == 0 &&
+	      stats.stores == 0 && stats.raw_stalls == 0 && stats.waw_stalls == 0 &&
+	      stats.war_stalls == 0 && stats.structural_stalls == 0 &&
+	      stats.branch_taken_stalls == 0 &&
+	      stats.branch_misprediction_stalls == 0,
+	      "reset debe limpiar todos los contadores");
+}
+
+void testHistory()
+{
+	History history;
+	check(history.entries() == 1, "History debe empezar con una entrada");
+	check(history.offset() == 0, "History debe empezar con offset cero");
+	check(history[0].IR == 0 && history[0].status[0].stage == IFETCH,
+	      "History debe sembrar la primera entrada en IF");
+
+	processor cpu{};
+	pipeline pipe{};
+	init_pipeline(&pipe, 4, 7, 24);
+	pipe.active = TRUE;
+	pipe.if_id.active = TRUE;
+	pipe.if_id.IR = 0;
+
+	RESULT result{};
+	result.ID = OK;
+	result.WB = OK;
+
+	history.update(pipe, cpu, result, 1);
+	check(history.entries() == 2, "update debe agregar una entrada nueva");
+	check(history[0].status[1].stage == IDECODE,
+	      "la primera instrucción debe avanzar de IF a ID");
+	check(history[1].IR == 0 && history[1].start_cycle == 1,
+	      "la entrada nueva debe registrar el PC y el ciclo");
+
+	cpu.PC = 4;
+	RESULT stalled{};
+	stalled.EX = STALLED;
+	history.update(pipe, cpu, stalled, 2);
+	check(stalled.EX == STRUCTURAL,
+	      "update debe convertir STALLED en STRUCTURAL para el gráfico");
+	check(history.entries() == 3, "update debe seguir agregando entradas");
+
+	history.reset();
+	check(history.entries() == 1 && history.offset() == 0,
+	      "reset debe volver a una sola entrada");
+	check(history[0].IR == 0 && history[0].status[0].stage == IFETCH,
+	      "reset debe restaurar la entrada inicial");
+}
+
 void testPipelineEngine()
 {
 	processor cpu{};
@@ -183,6 +267,8 @@ int main()
 	testMemory();
 	testAssembler();
 	testTerminal();
+	testSimulationStats();
+	testHistory();
 	testPipelineEngine();
 
 	if (failures != 0)

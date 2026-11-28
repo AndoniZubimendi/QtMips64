@@ -47,7 +47,7 @@ public:
 	void refreshCanvas()
 	{
 		const int lh = lineHeight();
-		setFixedSize(700, qMax(20, static_cast<int>(sim_->entries) * lh + 10));
+		setFixedSize(700, qMax(20, static_cast<int>(sim_->history().entries()) * lh + 10));
 		update();
 	}
 
@@ -60,19 +60,19 @@ protected:
 		QFontMetrics fm(p.font());
 		const int lh = lineHeight();
 		const int first = qMax(0, event->rect().top() / lh);
-		const int last = qMin(static_cast<int>(sim_->entries) - 1,
+		const int last = qMin(static_cast<int>(sim_->history().entries()) - 1,
 		                      event->rect().bottom() / lh + 1);
 
 		for (int i = first; i <= last; ++i)
 		{
-			unsigned index = sim_->history[i].IR / 4;
+			unsigned index = sim_->history()[i].IR / 4;
 			QString text = index < sim_->assembly().size()
 				? fromUtf8(sim_->assembly()[index]) : QString();
-			const unsigned now = sim_->cycles >= sim_->history[i].start_cycle
-				? sim_->cycles - sim_->history[i].start_cycle : 500;
+			const unsigned now = sim_->stats().cycles >= sim_->history()[i].start_cycle
+				? sim_->stats().cycles - sim_->history()[i].start_cycle : 500;
 			int cause = 0;
 			if (now < 500)
-				cause = sim_->history[i].status[now].cause;
+				cause = sim_->history()[i].status[now].cause;
 
 			if (cause == RAW || cause == WAW || cause == STRUCTURAL)
 				p.setPen(mipsColor(MIPS_BLUE));

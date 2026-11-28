@@ -57,17 +57,9 @@ void Simulator::bindProcessorPointers()
 
 void Simulator::clear()
 {
-	cycles = instructions = loads = stores = 0;
-	branch_taken_stalls = branch_misprediction_stalls = 0;
-	raw_stalls = waw_stalls = war_stalls = structural_stalls = 0;
+	stats_.reset();
 	cpu.PC = 0;
-	entries = 1;
-	offset = 0;
-	history[0].IR = 0;
-	history[0].start_cycle = 0;
-	history[0].status[0].stage = IFETCH;
-	history[0].status[0].substage = 0;
-	history[0].status[0].cause = 0;
+	history_.reset();
 	multi = 5;
 	stall_type = stalls = amount = 0;
 }
@@ -169,9 +161,9 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 	engine_.configure({forwarding, delay_slot, branch_target_buffer});
 	status = engine_.tick(result);
 
-	cycles++;
+	stats_.cycles++;
 	process_result(&result, show);
-	update_history(pipearg, cpuarg, &result);
+	history_.update(*pipearg, *cpuarg, result, stats_.cycles);
 	if (terminal_.update(*cpuarg)) return WAITING_FOR_INPUT;
 	if (status == HALTED)
 	{

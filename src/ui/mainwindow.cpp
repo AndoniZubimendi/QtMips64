@@ -562,7 +562,7 @@ void MainWindow::runTick()
 		sim_.restart = true;
 		autoResume_ = true;
 		finishRun(QString("Simulación detenida luego de %1 ciclos - Esperando Entrada")
-			.arg(sim_.cycles));
+			.arg(sim_.stats().cycles));
 		ioWindow_->show();
 		ioWindow_->raise();
 		ioView_->focusInput();
@@ -570,12 +570,12 @@ void MainWindow::runTick()
 	else if (status == HALTED || sim_.halted())
 	{
 		autoResume_ = false;
-		finishRun(QString("Simulación finalizada luego de %1 ciclos").arg(sim_.cycles));
+		finishRun(QString("Simulación finalizada luego de %1 ciclos").arg(sim_.stats().cycles));
 	}
 	else if (breakpoint)
 	{
 		autoResume_ = false;
-		finishRun(QString("Break-Point alcanzado luego de %1 ciclos").arg(sim_.cycles));
+		finishRun(QString("Break-Point alcanzado luego de %1 ciclos").arg(sim_.stats().cycles));
 	}
 	else if (stopRequested_)
 	{
@@ -677,7 +677,7 @@ void MainWindow::refreshStatus()
 	if (cycleLabel_)
 	{
 		cycleLabel_->setText(QString("Ciclos: %1   PC: 0x%2")
-			.arg(sim_.cycles)
+			.arg(sim_.stats().cycles)
 			.arg(sim_.cpu.PC, 0, 16));
 	}
 }

@@ -28,6 +28,8 @@ add_library(qtmips64_core STATIC
     src/core/pipeline_wb.cpp
     src/core/history.h
     src/core/history.cpp
+    src/core/simulation_stats.h
+    src/core/simulation_stats.cpp
     src/core/memory.h
     src/core/memory.cpp
     src/core/assembler.h

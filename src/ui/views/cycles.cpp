@@ -65,25 +65,25 @@ public:
 	explicit CyclesModel(Simulator* sim, QObject* parent = nullptr)
 		: QAbstractTableModel(parent), sim_(sim)
 	{
-		veryStart_ = sim_->history[0].start_cycle;
+		veryStart_ = sim_->history()[0].start_cycle;
 	}
 
 	void refresh()
 	{
 		beginResetModel();
-		veryStart_ = sim_->history[0].start_cycle;
+		veryStart_ = sim_->history()[0].start_cycle;
 		endResetModel();
 	}
 
 	int rowCount(const QModelIndex&) const override
 	{
-		return static_cast<int>(sim_->entries);
+		return static_cast<int>(sim_->history().entries());
 	}
 
 	int columnCount(const QModelIndex&) const override
 	{
-		const unsigned width = sim_->cycles >= veryStart_
-			? sim_->cycles - veryStart_ + 2 : 2;
+		const unsigned width = sim_->stats().cycles >= veryStart_
+			? sim_->stats().cycles - veryStart_ + 2 : 2;
 		return static_cast<int>(width);
 	}
 
@@ -91,17 +91,17 @@ public:
 	{
 		if (!index.isValid()) return QVariant();
 		const int row = index.row();
-		if (row < 0 || row >= static_cast<int>(sim_->entries))
+		if (row < 0 || row >= static_cast<int>(sim_->history().entries()))
 			return QVariant();
 
-		const record& history = sim_->history[row];
-		if (sim_->cycles < history.start_cycle)
+		const record& history = sim_->history()[row];
+		if (sim_->stats().cycles < history.start_cycle)
 			return QVariant();
 
 		const int offset = static_cast<int>(history.start_cycle) -
 		                   static_cast<int>(veryStart_);
 		const int j = index.column() - offset;
-		const int maxJ = static_cast<int>(sim_->cycles - history.start_cycle);
+		const int maxJ = static_cast<int>(sim_->stats().cycles - history.start_cycle);
 		if (j < 0 || j > maxJ || j >= 500)
 			return QVariant();
 
@@ -133,15 +133,15 @@ public:
 
 		if (role == Qt::DisplayRole)
 		{
-			if (section < 0 || section >= static_cast<int>(sim_->entries))
+			if (section < 0 || section >= static_cast<int>(sim_->history().entries()))
 				return QString();
-			const unsigned index = sim_->history[section].IR / 4;
+			const unsigned index = sim_->history()[section].IR / 4;
 			if (index < sim_->assembly().size())
 			{
 				const QString text = fromUtf8(sim_->assembly()[index]);
 				if (!text.isEmpty()) return text;
 			}
-			return QString("0x%1").arg(sim_->history[section].IR, 0, 16);
+			return QString("0x%1").arg(sim_->history()[section].IR, 0, 16);
 		}
 		if (role == Qt::FontRole)
 			return monospaceFont(9);

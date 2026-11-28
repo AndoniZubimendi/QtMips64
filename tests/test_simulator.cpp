@@ -68,7 +68,7 @@ val: .word 7
 	check(sim.cpu.rreg[2].val == 5, "r2 debe valer 5");
 	check(sim.cpu.rreg[3].val == 12, "r3 debe valer 12");
 	check(pack(&sim.cpu.data[0]) == 12, "sd debe escribir 12 en memoria");
-	check(sim.cycles > 0 && sim.instructions > 0, "deben contarse ciclos e instrucciones");
+	check(sim.stats().cycles > 0 && sim.stats().instructions > 0, "deben contarse ciclos e instrucciones");
 	std::filesystem::remove(path);
 }
 
@@ -409,10 +409,10 @@ es_par:
 	check(sim.halted(), "el programa de atascos debe terminar");
 	check(sim.cpu.rreg[10].val == 11,
 	      "la suma de los impares 1+3+7 debe ser 11");
-	check(sim.raw_stalls > 0, "debe haber atascos RAW reales");
-	check(sim.structural_stalls == 0,
+	check(sim.stats().raw_stalls > 0, "debe haber atascos RAW reales");
+	check(sim.stats().structural_stalls == 0,
 	      "no debe contarse un atasco estructural derivado de un RAW: " +
-	      std::to_string(sim.structural_stalls));
+	      std::to_string(sim.stats().structural_stalls));
 	std::filesystem::remove(path);
 }
 
@@ -420,14 +420,14 @@ es_par:
 
 bool historyHasStageCause(const Simulator& sim, WORD32 ir, int stage, int cause)
 {
-	for (unsigned i = 0; i < sim.entries; ++i)
+	for (unsigned i = 0; i < sim.history().entries(); ++i)
 	{
-		if (sim.history[i].IR != ir) continue;
-		const unsigned count = sim.cycles - sim.history[i].start_cycle + 1;
+		if (sim.history()[i].IR != ir) continue;
+		const unsigned count = sim.stats().cycles - sim.history()[i].start_cycle + 1;
 		for (unsigned j = 0; j < count && j < 500; ++j)
 		{
-			if (sim.history[i].status[j].stage == stage &&
-			    sim.history[i].status[j].cause == cause)
+			if (sim.history()[i].status[j].stage == stage &&
+			    sim.history()[i].status[j].cause == cause)
 				return true;
 		}
 	}
@@ -458,7 +458,7 @@ val: .word 7
 		      "sin forwarding el RAW debe aparecer en ID");
 		check(!historyHasStageCause(sim, 4, INTEX, RAW),
 		      "sin forwarding el RAW no debe aparecer en EX");
-		check(sim.structural_stalls == 0,
+		check(sim.stats().structural_stalls == 0,
 		      "sin forwarding no debe haber atascos estructurales derivados");
 		std::filesystem::remove(path);
 	}
@@ -476,7 +476,7 @@ val: .word 7
 		      "con forwarding el RAW debe aparecer en EX");
 		check(!historyHasStageCause(sim, 4, IDECODE, RAW),
 		      "con forwarding el RAW no debe aparecer en ID");
-		check(sim.structural_stalls == 0,
+		check(sim.stats().structural_stalls == 0,
 		      "con forwarding no debe haber atascos estructurales derivados");
 		std::filesystem::remove(path);
 	}
@@ -506,7 +506,7 @@ val: .double 1.5
 	sim.forwarding = true;
 	runToHalt(sim);
 	check(sim.halted(), "el programa FP debe terminar");
-	check(sim.structural_stalls > 0,
+	check(sim.stats().structural_stalls > 0,
 	      "el cruce con la unidad FP debe producir un atasco estructural real");
 	check(historyHasStageCause(sim, 0x0c, INTEX, STRUCTURAL),
 	      "el atasco estructural debe quedar registrado como STRUCTURAL en EX");
@@ -538,7 +538,7 @@ val: .word 7
 		sim.forwarding = forwarding != 0;
 		runToHalt(sim);
 		check(sim.halted(), "el programa ID/WB debe terminar");
-		check(sim.raw_stalls == 0,
+		check(sim.stats().raw_stalls == 0,
 		      "ID debe leer el valor escrito por WB sin RAW");
 		check(sim.cpu.rreg[2].val == 14,
 		      "el valor leído por ID después de WB debe ser 14");
@@ -578,13 +578,13 @@ es_par:
 		sim.forwarding = forwarding != 0;
 		runToHalt(sim);
 
-		for (unsigned i = 0; i < sim.entries; ++i)
+		for (unsigned i = 0; i < sim.history().entries(); ++i)
 		{
-			const unsigned count = sim.cycles - sim.history[i].start_cycle + 1;
+			const unsigned count = sim.stats().cycles - sim.history()[i].start_cycle + 1;
 			int raws = 0;
 			for (unsigned j = 0; j < count && j < 500; ++j)
 			{
-				if (cycleCellLabel(sim.history[i], static_cast<int>(j)) == "Raw")
+				if (cycleCellLabel(sim.history()[i], static_cast<int>(j)) == "Raw")
 					raws++;
 			}
 			check(raws <= 2, "una instrucción no debe mostrar más de 2 RAW");
