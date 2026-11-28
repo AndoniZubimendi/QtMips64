@@ -68,6 +68,8 @@ qt_add_executable(qtmips64
     src/ui/main.cpp
     src/ui/mainwindow.h
     src/ui/mainwindow.cpp
+    src/ui/mainwindow_setup.cpp
+    src/ui/mainwindow_run.cpp
     src/ui/views/views.h
     src/ui/views/views_common.h
     src/ui/views/code.cpp

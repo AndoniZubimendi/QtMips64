@@ -154,8 +154,11 @@ diferencias esperadas están en [`tests/README.md`](tests/README.md).
 │   │   └── simulator.*   ensamblador, carga de archivos, estado y ejecución
 │   └── ui/               interfaz Qt Widgets
 │       ├── main.cpp
-│       ├── mainwindow.*  MDI, menús, acciones y temporizador de ejecución
-│       ├── views.*       código, registros, datos, pipeline, ciclos, stats, E/S
+│       ├── mainwindow.*  MDI, archivos, configuración y estado
+│       ├── mainwindow_setup.*  acciones, menús, vistas y ajustes
+│       ├── mainwindow_run.*    ejecución paso a paso y temporizador
+│       ├── ui_utils.h    fuentes, colores y conversión de rutas
+│       ├── views/        código, registros, datos, pipeline, ciclos, stats, E/S
 │       └── dialogs.*     arquitectura y edición de valores
 ├── tests/                pruebas del motor
 ├── examples/             programas MIPS64 de ejemplo

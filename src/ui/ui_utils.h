@@ -8,6 +8,9 @@
 #include <QFontDatabase>
 #include <QString>
 
+#include <filesystem>
+#include <string>
+
 namespace qtmips64 {
 
 inline QFont monospaceFont(int pointSize = 10)
@@ -30,6 +33,24 @@ inline QColor mipsColor(WORD32 color)
 	return QColor::fromRgb((color >> 16) & 0xff,
 	                       (color >> 8) & 0xff,
 	                       color & 0xff);
+}
+
+inline std::filesystem::path toPath(const QString& text)
+{
+#ifdef Q_OS_WIN
+	return std::filesystem::path(text.toStdWString());
+#else
+	return std::filesystem::path(text.toStdString());
+#endif
+}
+
+inline QString fromPath(const std::filesystem::path& path)
+{
+#ifdef Q_OS_WIN
+	return QString::fromStdWString(path.wstring());
+#else
+	return QString::fromStdString(path.string());
+#endif
 }
 
 inline QString fromUtf8(const std::string& text)
