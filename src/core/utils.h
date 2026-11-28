@@ -15,7 +15,7 @@ extern void sprintword32(char*, WORD32);
 extern void sprintdouble(char*, double);
 extern void sprintword(char*, WORD64);
 extern BOOL in_range(WORD32, WORD32);
-extern BOOL delimiter(int);
+extern int delimiter(int);
 extern int compare(const char*, const char*);
 extern char* skip(char*, char);
 extern char* skipover(char*, char);

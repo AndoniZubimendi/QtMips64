@@ -49,7 +49,7 @@
 
 /* get instruction type */
 
-#define MMIO 0x10000
+constexpr auto MMIO = 0x10000;
 
 static int get_type(WORD32 instruct)
 {
@@ -377,7 +377,7 @@ static int IF(pipeline* pipe, processor* cpu, BOOL delay_slot, BOOL branch_targe
 
 	if (pipe->if_id.active) return STALLED;
 	/*
-		if (cpu->cstat!=NULL)
+		if (cpu->cstat!=nullptr)
 			if (cpu->cstat[cpu->PC])
 			{
 		 //       cpu->cstat[cpu->PC]=0; // Clear Break-point
@@ -778,14 +778,14 @@ static int ID(pipeline* pipe, processor* cpu, BOOL forwarding, BOOL branch_targe
 		{
 			branch_complete = TRUE;
 			pipe->branch = TRUE;
-			pipe->destination = (WORD32)B;
+			pipe->destination = static_cast<WORD32>(B);
 			pipe->if_id.active = FALSE;
 		}
 		//    break;
 		if (ins.opcode == I_SPECIAL && ins.function == R_JALR)
 		{
 			pipe->branch = TRUE;
-			pipe->destination = (WORD32)B;
+			pipe->destination = static_cast<WORD32>(B);
 			//    if (forwarding)
 			//    {
 			//        cpu->wreg[31].val=pipe->if_id.NPC;
@@ -1185,7 +1185,7 @@ static int EX_INT(pipeline* pipe, processor* cpu, BOOL forwarding, int* rawreg)
 		switch (opcode)
 		{
 		case I_LUI:
-			pipe->ex_mem.ALUOutput = ((SIGNED64)ins.Imm << 16); /* thanks Katia */
+			pipe->ex_mem.ALUOutput = (static_cast<SIGNED64>(ins.Imm) << 16); /* thanks Katia */
 		default:
 			break;
 		}
@@ -1415,7 +1415,7 @@ static int EX_INT(pipeline* pipe, processor* cpu, BOOL forwarding, int* rawreg)
 			pipe->ex_mem.ALUOutput = fpR.u;
 			break;
 		case F_CVT_L_D:
-			fpR.s = (SIGNED64)fpA.d;
+			fpR.s = static_cast<SIGNED64>(fpA.d);
 			pipe->ex_mem.ALUOutput = fpR.u;
 			break;
 		case F_MOV_D:
@@ -1469,7 +1469,7 @@ static int MEM(pipeline* pipe, processor* cpu, BOOL forwarding, int* rawreg)
 	status = OK;
 	opcode = ins.opcode;
 	function = ins.function;
-	ptr = (WORD32)pipe->ex_mem.ALUOutput;
+	ptr = static_cast<WORD32>(pipe->ex_mem.ALUOutput);
 
 	switch (type)
 	{
@@ -1631,7 +1631,7 @@ static int MEM(pipeline* pipe, processor* cpu, BOOL forwarding, int* rawreg)
 			{
 			case I_SB:
 				if (!mmio) cpu->dstat[ptr] = WRITTEN;
-				b = (BYTE)cpu->rreg[rB].val;
+				b = static_cast<BYTE>(cpu->rreg[rB].val);
 				if (!mmio) storeRaw<BYTE>(&cpu->data[ptr], b);
 				else storeRaw<BYTE>(&cpu->mm[ptr - MMIO], b);
 				break;
@@ -1654,7 +1654,7 @@ static int MEM(pipeline* pipe, processor* cpu, BOOL forwarding, int* rawreg)
 					break;
 				}
 				if (!mmio) for (i = 0; i < 4; i++) cpu->dstat[ptr + i] = WRITTEN;
-				w = (WORD32)cpu->rreg[rB].val;
+				w = static_cast<WORD32>(cpu->rreg[rB].val);
 				if (!mmio) storeRaw<WORD32>(&cpu->data[ptr], w);
 				else storeRaw<WORD32>(&cpu->mm[ptr - MMIO], w);
 				break;

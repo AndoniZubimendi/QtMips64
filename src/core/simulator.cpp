@@ -10,7 +10,7 @@
 #include <istream>
 #include <string>
 
-#define MAX_LINE 200
+constexpr auto MAX_LINE = 200;
 
 namespace {
 

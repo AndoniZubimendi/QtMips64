@@ -13,50 +13,50 @@
 #include <cstring>
 #include <string>
 
-#define FALSE 0
-#define TRUE 1
+constexpr bool FALSE = false;
+constexpr bool TRUE = true;
 
-#define READ 0
-#define WRITE 1
-#define BOTH 2
+constexpr auto READ = 0;
+constexpr auto WRITE = 1;
+constexpr auto BOTH = 2;
 
-#define ENDLINE 1
-#define SPACE   2
-#define COMMENT 3
+constexpr auto ENDLINE = 1;
+constexpr auto SPACE = 2;
+constexpr auto COMMENT = 3;
 
-#define VACANT  0
-#define WRITTEN 1
+constexpr auto VACANT = 0;
+constexpr auto WRITTEN = 1;
 
-#define RUNNING 0
-#define STOPPED 1
+constexpr auto RUNNING = 0;
+constexpr auto STOPPED = 1;
 
-#define INT 0
-#define ADD 1
-#define MUL 2
-#define DIV 3
+constexpr auto INT = 0;
+constexpr auto ADD = 1;
+constexpr auto MUL = 2;
+constexpr auto DIV = 3;
 
 // Stages
 
-#define IFETCH  1
-#define IDECODE 2
-#define INTEX   3
-#define ADDEX   4
-#define MULEX   5
-#define DIVEX   6
-#define MEMORY  7
-#define WRITEB  8
+constexpr auto IFETCH = 1;
+constexpr auto IDECODE = 2;
+constexpr auto INTEX = 3;
+constexpr auto ADDEX = 4;
+constexpr auto MULEX = 5;
+constexpr auto DIVEX = 6;
+constexpr auto MEMORY = 7;
+constexpr auto WRITEB = 8;
 
-typedef std::uint8_t  BYTE;
-typedef std::uint16_t WORD16;
-typedef std::uint32_t WORD32;
-typedef std::uint64_t WORD64;
+using BYTE = std::uint8_t;
+using WORD16 = std::uint16_t;
+using WORD32 = std::uint32_t;
+using WORD64 = std::uint64_t;
 
-typedef std::int16_t  SIGNED16;
-typedef std::int32_t  SIGNED32;
-typedef std::int64_t  SIGNED64;
+using SIGNED16 = std::int16_t;
+using SIGNED32 = std::int32_t;
+using SIGNED64 = std::int64_t;
 
-typedef std::uint32_t DWORD32;
-typedef int BOOL;
+using DWORD32 = std::uint32_t;
+using BOOL = int;
 
 constexpr WORD32 makeRgb(int r, int g, int b)
 {
@@ -97,178 +97,178 @@ union DOUBLE64 {
 
 /* pipeline stage status */
 
-#define NOT_A_BRANCH 0
-#define BRANCH_TAKEN 1
-#define BRANCH_NOT_TAKEN 2
+constexpr auto NOT_A_BRANCH = 0;
+constexpr auto BRANCH_TAKEN = 1;
+constexpr auto BRANCH_NOT_TAKEN = 2;
 
-#define OK			0
+constexpr auto OK = 0;
 
 // stalls...
 
-#define RAW			1
-#define WAW			2
-#define STALLED		3
-#define HALTED		4
-#define STRUCTURAL	5
-#define WAR         6
-#define BRANCH_TAKEN_STALL 7
-#define BRANCH_MISPREDICTED_STALL 8
+constexpr auto RAW = 1;
+constexpr auto WAW = 2;
+constexpr auto STALLED = 3;
+constexpr auto HALTED = 4;
+constexpr auto STRUCTURAL = 5;
+constexpr auto WAR = 6;
+constexpr auto BRANCH_TAKEN_STALL = 7;
+constexpr auto BRANCH_MISPREDICTED_STALL = 8;
 
 // advisories....
 
-#define DATA_ERR	9
-#define EMPTY		10
-#define DIVIDE_BY_ZERO   11
-#define INTEGER_OVERFLOW 12
-#define NO_SUCH_DATA_MEMORY   13
-#define LOADS		14
-#define STORES		15
-#define NO_SUCH_CODE_MEMORY		16
-#define DATA_MISALIGNED 17
-#define WAITING_FOR_INPUT 18
+constexpr auto DATA_ERR = 9;
+constexpr auto EMPTY = 10;
+constexpr auto DIVIDE_BY_ZERO = 11;
+constexpr auto INTEGER_OVERFLOW = 12;
+constexpr auto NO_SUCH_DATA_MEMORY = 13;
+constexpr auto LOADS = 14;
+constexpr auto STORES = 15;
+constexpr auto NO_SUCH_CODE_MEMORY = 16;
+constexpr auto DATA_MISALIGNED = 17;
+constexpr auto WAITING_FOR_INPUT = 18;
 
 /* register status */
 
-#define NOT_AVAILABLE  0
-#define FROM_REGISTER  1
-#define FROM_MEM       2
-#define FROM_EX        3
-#define FROM_ID        4
-#define FROM_ADD       5
-#define FROM_MUL       6
-#define FROM_DIV       7
+constexpr auto NOT_AVAILABLE = 0;
+constexpr auto FROM_REGISTER = 1;
+constexpr auto FROM_MEM = 2;
+constexpr auto FROM_EX = 3;
+constexpr auto FROM_ID = 4;
+constexpr auto FROM_ADD = 5;
+constexpr auto FROM_MUL = 6;
+constexpr auto FROM_DIV = 7;
 
 /* significant instruction types */
 
-#define R_TYPE 1
-#define I_TYPE 2
-#define J_TYPE 3
-#define F_TYPE 4
-#define M_TYPE 5
-#define B_TYPE 6
+constexpr auto R_TYPE = 1;
+constexpr auto I_TYPE = 2;
+constexpr auto J_TYPE = 3;
+constexpr auto F_TYPE = 4;
+constexpr auto M_TYPE = 5;
+constexpr auto B_TYPE = 6;
 
-#define NOP 0
-#define LOAD  1
-#define STORE 2
-#define REG1I 3
-#define REG2I 4
-#define REG2S 5
-#define JUMP  6
-#define JREG  7
-#define HALT  8
-#define REG3F 9
-#define BRANCH 10
-#define REG3   11
-#define REGID  12
-#define FLOAD  13
-#define FSTORE 14
-#define JREGN  15
-#define REG2F  16
-#define REG3X  17
-#define REGDI  18
-#define REG2C  19
-#define BC	   20
+constexpr auto NOP = 0;
+constexpr auto LOAD = 1;
+constexpr auto STORE = 2;
+constexpr auto REG1I = 3;
+constexpr auto REG2I = 4;
+constexpr auto REG2S = 5;
+constexpr auto JUMP = 6;
+constexpr auto JREG = 7;
+constexpr auto HALT = 8;
+constexpr auto REG3F = 9;
+constexpr auto BRANCH = 10;
+constexpr auto REG3 = 11;
+constexpr auto REGID = 12;
+constexpr auto FLOAD = 13;
+constexpr auto FSTORE = 14;
+constexpr auto JREGN = 15;
+constexpr auto REG2F = 16;
+constexpr auto REG3X = 17;
+constexpr auto REGDI = 18;
+constexpr auto REG2C = 19;
+constexpr auto BC = 20;
 
-#define I_SPECIAL       0x00
-#define I_COP1          0x11
-#define I_DOUBLE        0x11
-#define I_MTC1          0x04
-#define I_MFC1          0x00
-#define I_BC			0x08
-#define I_HALT          0x01
+constexpr auto I_SPECIAL = 0x00;
+constexpr auto I_COP1 = 0x11;
+constexpr auto I_DOUBLE = 0x11;
+constexpr auto I_MTC1 = 0x04;
+constexpr auto I_MFC1 = 0x00;
+constexpr auto I_BC = 0x08;
+constexpr auto I_HALT = 0x01;
 
-#define I_J             0x02
-#define I_JAL           0x03
-#define I_BEQ           0x04
-#define I_BNE           0x05
-#define I_BEQZ          0x06
-#define I_BNEZ          0x07
+constexpr auto I_J = 0x02;
+constexpr auto I_JAL = 0x03;
+constexpr auto I_BEQ = 0x04;
+constexpr auto I_BNE = 0x05;
+constexpr auto I_BEQZ = 0x06;
+constexpr auto I_BNEZ = 0x07;
 
-#define I_DADDI         0x18
-#define I_DADDIU        0x19
-#define I_SLTI          0x0A
-#define I_SLTIU         0x0B
-#define I_ANDI          0x0C
-#define I_ORI           0x0D
-#define I_XORI          0x0E
-#define I_LUI           0x0F
+constexpr auto I_DADDI = 0x18;
+constexpr auto I_DADDIU = 0x19;
+constexpr auto I_SLTI = 0x0A;
+constexpr auto I_SLTIU = 0x0B;
+constexpr auto I_ANDI = 0x0C;
+constexpr auto I_ORI = 0x0D;
+constexpr auto I_XORI = 0x0E;
+constexpr auto I_LUI = 0x0F;
 
-#define I_LB            0x20
-#define I_LH            0x21
-#define I_LW            0x23
-#define I_LBU           0x24
-#define I_LHU           0x25
-#define I_LWU           0x27
-#define I_SB            0x28
-#define I_SH            0x29
-#define I_SW            0x2B
-#define I_L_D           0x35
-#define I_S_D           0x3D
-#define I_LD            0x37
-#define I_SD            0x3F
+constexpr auto I_LB = 0x20;
+constexpr auto I_LH = 0x21;
+constexpr auto I_LW = 0x23;
+constexpr auto I_LBU = 0x24;
+constexpr auto I_LHU = 0x25;
+constexpr auto I_LWU = 0x27;
+constexpr auto I_SB = 0x28;
+constexpr auto I_SH = 0x29;
+constexpr auto I_SW = 0x2B;
+constexpr auto I_L_D = 0x35;
+constexpr auto I_S_D = 0x3D;
+constexpr auto I_LD = 0x37;
+constexpr auto I_SD = 0x3F;
 
-#define R_NOP           0x00
-#define R_JR            0x08
-#define R_JALR          0x09
-#define R_MOVZ          0x0A
-#define R_MOVN          0x0B
+constexpr auto R_NOP = 0x00;
+constexpr auto R_JR = 0x08;
+constexpr auto R_JALR = 0x09;
+constexpr auto R_MOVZ = 0x0A;
+constexpr auto R_MOVN = 0x0B;
 
-#define R_DSLLV         0x14
-#define R_DSRLV         0x16
-#define R_DSRAV         0x17
-#define R_DMUL          0x1C
-#define R_DMULU         0x1D
-#define R_DDIV          0x1E
-#define R_DDIVU         0x1F
+constexpr auto R_DSLLV = 0x14;
+constexpr auto R_DSRLV = 0x16;
+constexpr auto R_DSRAV = 0x17;
+constexpr auto R_DMUL = 0x1C;
+constexpr auto R_DMULU = 0x1D;
+constexpr auto R_DDIV = 0x1E;
+constexpr auto R_DDIVU = 0x1F;
 
-#define R_AND           0x24
-#define R_OR            0x25
-#define R_XOR           0x26
-#define R_SLT           0x2A
-#define R_SLTU          0x2B
-#define R_DADD          0x2C
-#define R_DADDU         0x2D
-#define R_DSUB          0x2E
-#define R_DSUBU         0x2F
+constexpr auto R_AND = 0x24;
+constexpr auto R_OR = 0x25;
+constexpr auto R_XOR = 0x26;
+constexpr auto R_SLT = 0x2A;
+constexpr auto R_SLTU = 0x2B;
+constexpr auto R_DADD = 0x2C;
+constexpr auto R_DADDU = 0x2D;
+constexpr auto R_DSUB = 0x2E;
+constexpr auto R_DSUBU = 0x2F;
 
-#define R_DSLL          0x38
-#define R_DSRL          0x3A
-#define R_DSRA          0x3B
+constexpr auto R_DSLL = 0x38;
+constexpr auto R_DSRL = 0x3A;
+constexpr auto R_DSRA = 0x3B;
 
-#define F_ADD_D         0x00
-#define F_SUB_D         0x01
-#define F_MUL_D         0x02
-#define F_DIV_D         0x03
-#define F_MOV_D         0x06
-#define F_CVT_D_L       0x21
-#define F_CVT_L_D		0x25
-#define F_C_LT_D        0x3C
-#define F_C_LE_D        0x3E
-#define F_C_EQ_D        0x32
+constexpr auto F_ADD_D = 0x00;
+constexpr auto F_SUB_D = 0x01;
+constexpr auto F_MUL_D = 0x02;
+constexpr auto F_DIV_D = 0x03;
+constexpr auto F_MOV_D = 0x06;
+constexpr auto F_CVT_D_L = 0x21;
+constexpr auto F_CVT_L_D = 0x25;
+constexpr auto F_C_LT_D = 0x3C;
+constexpr auto F_C_LE_D = 0x3E;
+constexpr auto F_C_EQ_D = 0x32;
 
-typedef struct
+struct op_code_info
 {
 	const char* name;
 	BYTE type;
 	BYTE subtype;
 	WORD32 op_code;
-} op_code_info;
+};
 
-#define SI(x) ((WORD32)(x)<<26)
-#define SR(x) ((WORD32)(x) | I_SPECIAL << 26)
-#define SF(x) ((WORD32)(x) | I_COP1 << 26 | I_DOUBLE << 21)
-#define SMTC1 (I_COP1 << 26 | I_MTC1 << 21)
-#define SMFC1 (I_COP1 << 26 | I_MFC1 << 21)
-#define SBC1F (I_COP1 << 26 | I_BC << 21)
-#define SBC1T (I_COP1 << 26 | I_BC << 21 | 1 << 16)
+constexpr WORD32 SI(WORD32 x) { return x << 26; }
+constexpr WORD32 SR(WORD32 x) { return x | (I_SPECIAL << 26); }
+constexpr WORD32 SF(WORD32 x) { return x | (I_COP1 << 26) | (I_DOUBLE << 21); }
+constexpr auto SMTC1 = (I_COP1 << 26 | I_MTC1 << 21);
+constexpr auto SMFC1 = (I_COP1 << 26 | I_MFC1 << 21);
+constexpr auto SBC1F = (I_COP1 << 26 | I_BC << 21);
+constexpr auto SBC1T = (I_COP1 << 26 | I_BC << 21 | 1 << 16);
 
-#define CODE 1
-#define DATA 2
+constexpr auto CODE = 1;
+constexpr auto DATA = 2;
 
-#define STEP 8
-#define MASK (~static_cast<WORD64>(0))
+constexpr auto STEP = 8;
+constexpr auto MASK = (~static_cast<WORD64>(0));
 
-typedef struct
+struct RESULT
 {
 	int IF;
 	int ID;
@@ -284,15 +284,14 @@ typedef struct
 	int addrr;
 	int mulrr;
 	int divrr;
+};
 
-} RESULT;
-
-typedef struct
+struct symbol_table
 {
 	std::string symb;
 	BYTE type;
 	WORD32 value;
-} symbol_table;
+};
 
 struct instruction
 {

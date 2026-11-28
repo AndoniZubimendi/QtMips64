@@ -2,6 +2,7 @@
 // The algorithm is the original one; only the platform types/formatting changed.
 
 #include "types.h"
+#include <array>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -33,28 +34,28 @@ int sprintnbits(char* txt, WORD32 addr, int n)
 
 SIGNED16 pack16(const BYTE* b)
 { /* pack bytes into 16-bit half-word */
-	SIGNED16 res = (SIGNED16)b[0];
-	res |= (SIGNED16)(b[1] << 8);
+	SIGNED16 res = static_cast<SIGNED16>(b[0]);
+	res |= static_cast<SIGNED16>(b[1] << 8);
 	return res;
 }
 
 void unpack16(SIGNED16 a, BYTE* b)
 { /* unpack bytes from a half-word */
-	b[0] = (BYTE)a;
-	b[1] = (BYTE)(a >> 8);
+	b[0] = static_cast<BYTE>(a);
+	b[1] = static_cast<BYTE>(a >> 8);
 }
 
 WORD32 pack32(const BYTE* b)
 { /* pack bytes into a 32-bit Word */
-	return ((WORD32)b[3] << 24) | ((WORD32)b[2] << 16) | ((WORD32)b[1] << 8) | (WORD32)b[0];
+	return (static_cast<WORD32>(b[3]) << 24) | (static_cast<WORD32>(b[2]) << 16) | (static_cast<WORD32>(b[1]) << 8) | static_cast<WORD32>(b[0]);
 }
 
 void unpack32(WORD32 a, BYTE* b)
 { /* unpack bytes from a word */
-	b[0] = (BYTE)a;
-	b[1] = (BYTE)(a >> 8);
-	b[2] = (BYTE)(a >> 16);
-	b[3] = (BYTE)(a >> 24);
+	b[0] = static_cast<BYTE>(a);
+	b[1] = static_cast<BYTE>(a >> 8);
+	b[2] = static_cast<BYTE>(a >> 16);
+	b[3] = static_cast<BYTE>(a >> 24);
 }
 
 WORD64 pack(const BYTE* b)
@@ -74,7 +75,7 @@ void unpack(WORD64 a, BYTE* b)
 	int i;
 	for (i = 0; i < STEP; i++)
 	{
-		b[i] = (BYTE)a;
+		b[i] = static_cast<BYTE>(a);
 		a >>= 8;
 	}
 }
@@ -130,7 +131,7 @@ int delimiter(int c)
 int compare(const char* ptr1, const char* ptr2)
 { // compare strings, up to 0 in the second with all of the first
 	int incr = 0;
-	if (ptr1 == NULL) return 0;
+	if (ptr1 == nullptr) return 0;
 	while (*ptr2 == *ptr1)
 	{
 		if (*ptr2 == 0) break;
@@ -148,8 +149,8 @@ char* skipover(char* ptr, char c)
 	while (*ptr != c)
 	{
 		res = delimiter(*ptr);
-		if (res == ENDLINE || res == COMMENT) return NULL;
-		if (c == ',' && *ptr == '(') return NULL;
+		if (res == ENDLINE || res == COMMENT) return nullptr;
+		if (c == ',' && *ptr == '(') return nullptr;
 		ptr++;
 	}
 	ptr++;
@@ -161,8 +162,8 @@ char* skip(char* ptr, char c)
 { // skip over next c
 
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return NULL;
-	if (*ptr != c) return NULL;
+	if (ptr == nullptr) return nullptr;
+	if (*ptr != c) return nullptr;
 	ptr++;
 	return ptr;
 
@@ -171,8 +172,8 @@ char* skip(char* ptr, char c)
 		while (*ptr!=c)
 		{
 			res=delimiter(*ptr);
-			if (res==ENDLINE || res==COMMENT) return NULL;
-			if (c==',' && *ptr=='(') return NULL;
+			if (res==ENDLINE || res==COMMENT) return nullptr;
+			if (c==',' && *ptr=='(') return nullptr;
 			ptr++;
 		}
 		ptr++;
@@ -193,10 +194,10 @@ int is_symbol(char* start)
 
 char* eatwhite(char* ptr)
 {
-	if (ptr == NULL) return NULL;
+	if (ptr == nullptr) return nullptr;
 
 	while (*ptr == ' ' || *ptr == 9) ptr++;
-	if (*ptr == 0 || *ptr == ';' || *ptr == '#' || *ptr == '\n') return NULL;
+	if (*ptr == 0 || *ptr == ';' || *ptr == '#' || *ptr == '\n') return nullptr;
 	return ptr;
 }
 
@@ -204,7 +205,7 @@ int getreg(char*& ptr)
 {
 	int n, ch, type;
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return (-1);
+	if (ptr == nullptr) return (-1);
 	ch = tolower(*ptr);
 	if (ch != 'r' && ch != '$') return (-1);
 
@@ -226,7 +227,7 @@ int getreg(char*& ptr)
 	if (strncmp(ptr, "k", 1) == 0) { type = 5; ptr++; }
 
 
-	n = (int)atoi(ptr);
+	n = static_cast<int>(atoi(ptr));
 	ptr++;
 	while (isdigit(*ptr)) ptr++;
 
@@ -266,11 +267,11 @@ int fgetreg(char*& ptr)
 {
 	int n;
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return (-1);
+	if (ptr == nullptr) return (-1);
 	if (tolower(*ptr) != 'f') return (-1);
 	ptr++;
 	if (!isdigit(*ptr)) return (-1);
-	n = (int)atoi(ptr);
+	n = static_cast<int>(atoi(ptr));
 	ptr++;
 	while (isdigit(*ptr)) ptr++;
 	if (n < 0 || n>31) return (-1);
@@ -327,7 +328,7 @@ WORD64 strtoint64(char* ptr, char** end, int b)
 		ptr++;
 	}
 
-	if (end != NULL)	*end = ptr;
+	if (end != nullptr)	*end = ptr;
 
 	if (s == 1) return ((~n) + 1);
 
@@ -339,7 +340,7 @@ BOOL getfullnum(char*& ptr, WORD64* num)
 	WORD64 m;
 	*num = 0;
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return FALSE;
+	if (ptr == nullptr) return FALSE;
 	//   if (*ptr=='#') ptr++;   // skip over #
 	if (!isdigit(*ptr) && *ptr != '-' && *ptr != '+') return FALSE;
 
@@ -354,7 +355,7 @@ BOOL getdouble(char*& ptr, double* num)
 {
 	double m;
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return FALSE;
+	if (ptr == nullptr) return FALSE;
 	//  if (*ptr=='#') ptr++;   /* skip over # */
 	if (!isdigit(*ptr) && *ptr != '.' && *ptr != '-' && *ptr != '+') return FALSE;
 
@@ -369,14 +370,14 @@ BOOL getnum(char*& ptr, WORD32* n)
 {
 	int sign = 1;
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return FALSE;
+	if (ptr == nullptr) return FALSE;
 	//    if (*ptr=='#') ptr++;   // skip over #
 	if (!isdigit(*ptr) && *ptr != '-' && *ptr != '+') return FALSE;
 
 	if (*ptr == '-') { sign = -1; ptr++; }
 	if (*ptr == '+') ptr++;
 
-	*n = (int)strtoul(ptr, &ptr, 0);
+	*n = static_cast<int>(strtoul(ptr, &ptr, 0));
 
 	*n *= sign;
 
@@ -394,7 +395,7 @@ BOOL getsym(symbol_table* table, int size, char*& ptr, WORD32* n)
 	WORD32 m;
 	const char* sptr;
 	ptr = eatwhite(ptr);
-	if (ptr == NULL) return FALSE;
+	if (ptr == nullptr) return FALSE;
 	if (getnum(ptr, &m))
 	{ // its a number!
 		*n = m;
@@ -411,7 +412,7 @@ BOOL getsym(symbol_table* table, int size, char*& ptr, WORD32* n)
 			*n = table[k].value;
 			// check for + or - an integer
 			ptr += incr;
-			if (eatwhite(ptr) == NULL) return TRUE; // nothing else on the line
+			if (eatwhite(ptr) == nullptr) return TRUE; // nothing else on the line
 			ptr = eatwhite(ptr);                    // move up to wahtever it is...
 			if (*ptr == '-' || *ptr == '+')
 			{
@@ -434,8 +435,8 @@ void init_processor(processor* cpu, int codesize, int datasize)
 	cpu->PC = 0;
 	cpu->codesize = codesize;
 	cpu->datasize = datasize;
-	cpu->code = NULL;
-	cpu->data = NULL;
+	cpu->code = nullptr;
+	cpu->data = nullptr;
 	cpu->status = RUNNING;
 }
 
@@ -462,7 +463,7 @@ void init_pipeline(pipeline* pipe, int ADDS, int MULS, int DIVS)
 	pipe->ex_mem.condition = TRUE;
 }
 
-static char const* conventionRegisterName[32] = {
+static std::array<char const*, 32> conventionRegisterName = {
   "0 ",
   "at",
   "v0",
