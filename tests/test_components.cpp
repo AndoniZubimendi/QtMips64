@@ -283,10 +283,10 @@ void testSimulationStats()
 	stats.countBranchTakenStall();
 	stats.countBranchMispredictionStall();
 	stats.countStructuralStall();
-	check(stats.countDataHazard(RAW), "countDataHazard debe reconocer RAW");
-	check(stats.countDataHazard(WAW), "countDataHazard debe reconocer WAW");
-	check(stats.countDataHazard(WAR), "countDataHazard debe reconocer WAR");
-	check(!stats.countDataHazard(STALLED),
+	check(stats.countDataHazard(PipelineStatus::Raw), "countDataHazard debe reconocer RAW");
+	check(stats.countDataHazard(PipelineStatus::Waw), "countDataHazard debe reconocer WAW");
+	check(stats.countDataHazard(PipelineStatus::War), "countDataHazard debe reconocer WAR");
+	check(!stats.countDataHazard(PipelineStatus::Stalled),
 	      "countDataHazard no debe contar un STALLED genérico");
 
 	check(stats.cycles == 7, "SimulationStats debe conservar los ciclos");
@@ -324,8 +324,8 @@ void testHistory()
 	pipe.if_id.IR = 0;
 
 	RESULT result{};
-	result.ID = OK;
-	result.WB = OK;
+	result.ID = PipelineStatus::Ok;
+	result.WB = PipelineStatus::Ok;
 
 	history.update(pipe, cpu, result, 1);
 	check(history.entries() == 2, "update debe agregar una entrada nueva");
@@ -336,21 +336,21 @@ void testHistory()
 
 	cpu.PC = 4;
 	RESULT stalled{};
-	stalled.EX = STALLED;
+	stalled.EX = PipelineStatus::Stalled;
 	const RESULT normalized = normalizeForHistory(pipe, stalled);
-	check(normalized.EX == STRUCTURAL,
+	check(normalized.EX == PipelineStatus::Structural,
 	      "normalizeForHistory debe convertir STALLED en STRUCTURAL");
-	check(stalled.EX == STALLED,
+	check(stalled.EX == PipelineStatus::Stalled,
 	      "normalizeForHistory no debe modificar el resultado original");
 	history.update(pipe, cpu, stalled, 2);
-	check(stalled.EX == STALLED,
+	check(stalled.EX == PipelineStatus::Stalled,
 	      "History::update no debe modificar el resultado original");
 	check(history.entries() == 3, "update debe seguir agregando entradas");
 
 	RESULT rawResult{};
-	rawResult.MEM = RAW;
-	rawResult.EX = STALLED;
-	check(normalizeForHistory(pipe, rawResult).EX == STALLED,
+	rawResult.MEM = PipelineStatus::Raw;
+	rawResult.EX = PipelineStatus::Stalled;
+	check(normalizeForHistory(pipe, rawResult).EX == PipelineStatus::Stalled,
 	      "normalizeForHistory debe preservar STALLED cuando MEM es RAW");
 
 	history.reset();
@@ -381,7 +381,7 @@ void testPipelineEngine()
 	check(engine.config().branch_target_buffer, "PipelineEngine debe guardar BTB");
 
 	RESULT result{};
-	check(engine.tick(result) == OK, "el primer tick sobre memoria en cero debe ser válido");
+	check(engine.tick(result) == PipelineStatus::Ok, "el primer tick sobre memoria en cero debe ser válido");
 }
 
 } // namespace

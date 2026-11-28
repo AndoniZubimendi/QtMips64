@@ -32,7 +32,7 @@ struct SimulationStats
 
 	// Increments the matching data-hazard counter.  Returns false when the
 	// status is not a RAW/WAW/WAR hazard.
-	bool countDataHazard(int status);
+	bool countDataHazard(PipelineStatus status);
 };
 
 } // namespace qtmips64

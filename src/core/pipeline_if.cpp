@@ -6,13 +6,13 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::if_stage() const {
-	int status;
+PipelineStatus PipelineEngine::if_stage() const {
+	PipelineStatus status;
 	instruction ins;
 
 	/* instruction fetch */
 
-	if (pipe_.if_id.active) return STALLED;
+	if (pipe_.if_id.active) return PipelineStatus::Stalled;
 	/*
 		if (!cpu_.cstat.empty())
 			if (cpu_.cstat[cpu_.PC])
@@ -32,7 +32,7 @@ int PipelineEngine::if_stage() const {
 	else
 	{ /* if pipeline is inactive, deactivate the pipe */
 		pipe_.if_id.active = false;
-		return OK;
+		return PipelineStatus::Ok;
 	}
 
 	pipe_.if_id.ins = ins;
@@ -64,10 +64,10 @@ int PipelineEngine::if_stage() const {
 	{
 		if (pipe_.branch && pipe_.active) pipe_.if_id.NPC = pipe_.destination;
 	}
-	status = OK;
+	status = PipelineStatus::Ok;
 	if (pipe_.if_id.NPC >= cpu_.code.size())
 	{
-		status = NO_SUCH_CODE_MEMORY;
+		status = PipelineStatus::NoSuchCodeMemory;
 		pipe_.active = false;
 		//		pipe_.halting=true;
 	}

@@ -6,11 +6,11 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::ex_div(int& rawreg) const {
+PipelineStatus PipelineEngine::ex_div(int& rawreg) const {
 	int rA, rB;
 	instruction ins;
 	DOUBLE64 fpR;
-	int status = EMPTY;
+	PipelineStatus status = PipelineStatus::Empty;
 
 	fpR.d = 0.0;
 
@@ -30,28 +30,28 @@ int PipelineEngine::ex_div(int& rawreg) const {
 			DOUBLE64 fpA;
 			DOUBLE64 fpB;
 			// Trying to start a new one...
-			if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-			if (!available(&cpu_, rB)) { rawreg = rB; return RAW; }
-			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { rawreg = ins.rd; return WAW; } //new
+			if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+			if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
+			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
 
 			unavail(&cpu_, BOTH, ins.rd);
 			fpA.u = cpu_.rreg[rA].val;
 			fpB.u = cpu_.rreg[rB].val;
 
-			status = OK;
+			status = PipelineStatus::Ok;
 			switch (ins.function)
 			{
 			case F_DIV_D:
 				if (fpB.d != 0.0) fpR.d = fpA.d / fpB.d;
-				else            status = DIVIDE_BY_ZERO;
+				else            status = PipelineStatus::DivideByZero;
 				break;
 			case R_DDIV:
 				if (fpB.s != 0)	fpR.s = fpA.s / fpB.s;
-				else            status = DIVIDE_BY_ZERO;
+				else            status = PipelineStatus::DivideByZero;
 				break;
 			case R_DDIVU:
 				if (fpB.u != 0)	fpR.u = fpA.u / fpB.u;
-				else            status = DIVIDE_BY_ZERO;
+				else            status = PipelineStatus::DivideByZero;
 
 				break;
 			default:
@@ -65,7 +65,7 @@ int PipelineEngine::ex_div(int& rawreg) const {
 			if (pipe_.div.cycles > 0)
 			{
 				pipe_.div.cycles--;
-				status = OK;
+				status = PipelineStatus::Ok;
 			}
 		if (pipe_.div.cycles == 0)
 		{
@@ -87,7 +87,7 @@ int PipelineEngine::ex_div(int& rawreg) const {
 				pipe_.div.active = false;
 				return status;
 			}
-			else return STALLED;
+			else return PipelineStatus::Stalled;
 		}
 	}
 
@@ -98,7 +98,7 @@ int PipelineEngine::ex_div(int& rawreg) const {
 // Note that both the instruction at the front AND the instruction at the back
 // can suffer stalls... so seperate status for each
 
-void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
+void PipelineEngine::ex_mul(int& rawreg, const std::span<PipelineStatus> status) const {
 	int i, rA, rB, MULS;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;
@@ -107,7 +107,7 @@ void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
 	id_ex_reg idle;
 
 	MULS = pipe_.MUL_LATENCY;
-	for (i = 0; i < MULS; i++) status[i] = OK;
+	for (i = 0; i < MULS; i++) status[i] = PipelineStatus::Ok;
 	ins = pipe_.m[MULS - 1].ins;
 	idle.active = false;
 	if (pipe_.m[MULS - 1].active)   // last one active
@@ -130,9 +130,9 @@ void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
 			pipe_.ex_mem.NPC = pipe_.m[MULS - 1].NPC;
 			pipe_.ex_mem.rB = pipe_.m[MULS - 1].rB;
 		}
-		else status[MULS - 1] = STALLED;
+		else status[MULS - 1] = PipelineStatus::Stalled;
 	}
-	else status[MULS - 1] = EMPTY;
+	else status[MULS - 1] = PipelineStatus::Empty;
 
 	// shift them over if possible
 	for (i = MULS - 1; i > 1; i--)
@@ -142,7 +142,7 @@ void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
 			pipe_.m[i] = pipe_.m[i - 1];
 			pipe_.m[i - 1].active = false;
 		}
-		else if (pipe_.m[i - 1].active) status[i - 1] = STALLED;
+		else if (pipe_.m[i - 1].active) status[i - 1] = PipelineStatus::Stalled;
 	}
 
 	if (!pipe_.m[1].active)
@@ -154,10 +154,10 @@ void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
 			rB = pipe_.m[0].rB;
 			ins = pipe_.m[0].ins;
 
-			if (!available(&cpu_, rA)) { rawreg = rA; status[0] = RAW; return; }
-			if (!available(&cpu_, rB)) { rawreg = rB; status[0] = RAW; return; }
+			if (!available(&cpu_, rA)) { rawreg = rA; status[0] = PipelineStatus::Raw; return; }
+			if (!available(&cpu_, rB)) { rawreg = rB; status[0] = PipelineStatus::Raw; return; }
 
-			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { rawreg = ins.rd; status[0] = WAW; return; } // new
+			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { rawreg = ins.rd; status[0] = PipelineStatus::Waw; return; } // new
 
 			unavail(&cpu_, BOTH, ins.rd);
 
@@ -184,11 +184,11 @@ void PipelineEngine::ex_mul(int& rawreg, const std::span<int> status) const {
 		pipe_.m[1] = pipe_.m[0];
 		pipe_.m[0] = idle;
 	}
-	else if (pipe_.m[0].active) status[0] = STALLED;
+	else if (pipe_.m[0].active) status[0] = PipelineStatus::Stalled;
 
 }
 
-void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
+void PipelineEngine::ex_add(int& rawreg, const std::span<PipelineStatus> status) const {
 	int i, rA, rB, ADDS;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;
@@ -196,7 +196,7 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
 	fpR.d = 0.0;
 
 	ADDS = pipe_.ADD_LATENCY;
-	for (i = 0; i < ADDS; i++) status[i] = OK;
+	for (i = 0; i < ADDS; i++) status[i] = PipelineStatus::Ok;
 	ins = pipe_.a[ADDS - 1].ins;
 	idle.active = false;
 	if (pipe_.a[ADDS - 1].active)
@@ -219,9 +219,9 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
 			pipe_.ex_mem.NPC = pipe_.a[ADDS - 1].NPC;
 			pipe_.ex_mem.rB = pipe_.a[ADDS - 1].rB;
 		}
-		else status[ADDS - 1] = STALLED;
+		else status[ADDS - 1] = PipelineStatus::Stalled;
 	}
-	else status[ADDS - 1] = EMPTY;
+	else status[ADDS - 1] = PipelineStatus::Empty;
 
 	/* shift forward by one and put NOP in the start */
 	for (i = ADDS - 1; i > 1; i--)
@@ -231,7 +231,7 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
 			pipe_.a[i] = pipe_.a[i - 1];
 			pipe_.a[i - 1].active = false;
 		}
-		else if (pipe_.a[i - 1].active) status[i - 1] = STALLED;
+		else if (pipe_.a[i - 1].active) status[i - 1] = PipelineStatus::Stalled;
 	}
 
 	if (!pipe_.a[1].active)
@@ -242,9 +242,9 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
 			rB = pipe_.a[0].rB;
 			ins = pipe_.a[0].ins;
 
-			if (!available(&cpu_, rA)) { rawreg = rA; status[0] = RAW; return; }
-			if (!available(&cpu_, rB)) { rawreg = rB; status[0] = RAW; return; }
-			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { rawreg = ins.rd; status[0] = WAW; return; }
+			if (!available(&cpu_, rA)) { rawreg = rA; status[0] = PipelineStatus::Raw; return; }
+			if (!available(&cpu_, rB)) { rawreg = rB; status[0] = PipelineStatus::Raw; return; }
+			if (waw(&pipe_, ins.type, ins.function, ins.rd)) { rawreg = ins.rd; status[0] = PipelineStatus::Waw; return; }
 
 			unavail(&cpu_, BOTH, ins.rd);
 
@@ -266,24 +266,24 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<int> status) const {
 		pipe_.a[1] = pipe_.a[0];
 		pipe_.a[0] = idle;
 	}
-	else if (pipe_.a[0].active) status[0] = STALLED;
+	else if (pipe_.a[0].active) status[0] = PipelineStatus::Stalled;
 
 }
 
-int PipelineEngine::ex_int(int& rawreg) const {
+PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 	int rA, rB, opcode, type, function;
 	SIGNED64 rlt;
 	instruction ins;
 	bool condition = true;
-	int status = OK;
+	PipelineStatus status = PipelineStatus::Ok;
 
 	DOUBLE64 fpA, fpB, fpR;
 
 	if (pipe_.integer.active)
 	{
-		if (pipe_.ex_mem.active) return STALLED;
+		if (pipe_.ex_mem.active) return PipelineStatus::Stalled;
 	}
-	else return EMPTY;
+	else return PipelineStatus::Empty;
 
 	ins = pipe_.integer.ins;
 	type = ins.type;
@@ -299,30 +299,30 @@ int PipelineEngine::ex_int(int& rawreg) const {
 	switch (type)
 	{
 	case FLOAD:
-		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return WAW; }
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
+		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; }
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		unavail(&cpu_, READ, ins.rt);
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
 	case LOAD:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		unavail(&cpu_, READ, ins.rt);
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
 	case FSTORE:
 	case STORE:
-		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return RAW; }
+		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		/* bodge */
 
 /* calculate address for memory access - same for all flavours */
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
 	case REG1I:
-		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return WAW; } //new
+		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; } //new
 		unavail(&cpu_, BOTH, ins.rt);
 		switch (opcode)
 		{
@@ -338,8 +338,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		}
 		break;
 	case REG2I:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return WAW; } //new
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; } //new
 		unavail(&cpu_, BOTH, ins.rt);
 
 		fpA.u = cpu_.rreg[rA].val;
@@ -348,8 +348,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		case I_DADDI:
 			rlt = fpA.s + ins.Imm;
 			pipe_.ex_mem.ALUOutput = rlt;
-			if (ins.Imm > 0 && rlt < fpA.s) status = INTEGER_OVERFLOW;
-			if (ins.Imm<0 && rlt>fpA.s) status = INTEGER_OVERFLOW;
+			if (ins.Imm > 0 && rlt < fpA.s) status = PipelineStatus::IntegerOverflow;
+			if (ins.Imm<0 && rlt>fpA.s) status = PipelineStatus::IntegerOverflow;
 			break;
 		case I_DADDIU:
 			pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
@@ -379,8 +379,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		}
 		break;
 	case REG2S:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return WAW; } //new
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
 		unavail(&cpu_, BOTH, ins.rd);
 		fpA.u = cpu_.rreg[rA].val;
 		switch (function)
@@ -423,9 +423,9 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		break;
 
 	case REG3:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (!available(&cpu_, rB)) { rawreg = rB; return RAW; }
-		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return WAW; } //new
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
+		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
 		fpA.u = cpu_.rreg[rA].val;
 		fpB.u = cpu_.rreg[rB].val;
 
@@ -451,7 +451,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		case R_DADD:
 			rlt = fpA.s + fpB.s;
 			pipe_.ex_mem.ALUOutput = rlt;
-			if (rlt < fpA.s) status = INTEGER_OVERFLOW;
+			if (rlt < fpA.s) status = PipelineStatus::IntegerOverflow;
 			break;
 		case R_DADDU:
 			pipe_.ex_mem.ALUOutput = fpA.u + fpB.u;
@@ -459,7 +459,7 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		case R_DSUB:
 			rlt = fpA.s - fpB.s;
 			pipe_.ex_mem.ALUOutput = rlt;
-			if (rlt > fpA.s) status = INTEGER_OVERFLOW;
+			if (rlt > fpA.s) status = PipelineStatus::IntegerOverflow;
 			break;
 		case R_DSUBU:
 			pipe_.ex_mem.ALUOutput = fpA.u - fpB.u;
@@ -496,8 +496,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		}
 		break;
 	case REGID:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return WAW; }
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; }
 		unavail(&cpu_, BOTH, ins.rd);
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.s;
@@ -508,8 +508,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		}
 		break;
 	case REGDI:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return WAW; }
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; }
 		unavail(&cpu_, BOTH, ins.rt);
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.s;
@@ -523,8 +523,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		break;
 
 	case REG2C:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (!available(&cpu_, rB)) { rawreg = rB; return RAW; }
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
 		fpA.u = cpu_.rreg[rA].val;
 		fpB.u = cpu_.rreg[rB].val;
 		cpu_.fp_cc = false;
@@ -544,8 +544,8 @@ int PipelineEngine::ex_int(int& rawreg) const {
 		break;
 
 	case REG2F:
-		if (!available(&cpu_, rA)) { rawreg = rA; return RAW; }
-		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return WAW; } //new
+		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
+		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
 
 		unavail(&cpu_, BOTH, ins.rd);
 

@@ -1,6 +1,8 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #pragma once
 
+#include "types.h"
+
 #include <cstdint>
 #include <vector>
 
@@ -43,7 +45,7 @@ struct SimulationEvent
 {
 	SimulationEventKind kind = SimulationEventKind::DataHazard;
 	PipelineUnit unit = PipelineUnit::Id;
-	int status = 0;
+	PipelineStatus status = PipelineStatus::Ok;
 	int reg = -1;
 };
 

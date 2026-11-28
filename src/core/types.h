@@ -123,31 +123,28 @@ constexpr auto NOT_A_BRANCH = 0;
 constexpr auto BRANCH_TAKEN = 1;
 constexpr auto BRANCH_NOT_TAKEN = 2;
 
-constexpr auto OK = 0;
-
-// stalls...
-
-constexpr auto RAW = 1;
-constexpr auto WAW = 2;
-constexpr auto STALLED = 3;
-constexpr auto HALTED = 4;
-constexpr auto STRUCTURAL = 5;
-constexpr auto WAR = 6;
-constexpr auto BRANCH_TAKEN_STALL = 7;
-constexpr auto BRANCH_MISPREDICTED_STALL = 8;
-
-// advisories....
-
-constexpr auto DATA_ERR = 9;
-constexpr auto EMPTY = 10;
-constexpr auto DIVIDE_BY_ZERO = 11;
-constexpr auto INTEGER_OVERFLOW = 12;
-constexpr auto NO_SUCH_DATA_MEMORY = 13;
-constexpr auto LOADS = 14;
-constexpr auto STORES = 15;
-constexpr auto NO_SUCH_CODE_MEMORY = 16;
-constexpr auto DATA_MISALIGNED = 17;
-constexpr auto WAITING_FOR_INPUT = 18;
+enum class PipelineStatus : std::uint8_t
+{
+	Ok = 0,
+	Raw = 1,
+	Waw = 2,
+	Stalled = 3,
+	Halted = 4,
+	Structural = 5,
+	War = 6,
+	BranchTakenStall = 7,
+	BranchMispredictedStall = 8,
+	DataError = 9,
+	Empty = 10,
+	DivideByZero = 11,
+	IntegerOverflow = 12,
+	NoSuchDataMemory = 13,
+	Loads = 14,
+	Stores = 15,
+	NoSuchCodeMemory = 16,
+	DataMisaligned = 17,
+	WaitingForInput = 18
+};
 
 /* register status */
 
@@ -340,14 +337,14 @@ constexpr auto MASK = (~static_cast<WORD64>(0));
 
 struct RESULT
 {
-	int IF;
-	int ID;
-	int EX;
-	int MEM;
-	int WB;
-	int DIVIDER;
-	std::array<int, PipelineStageCount> ADDER;
-	std::array<int, PipelineStageCount> MULTIPLIER;
+	PipelineStatus IF;
+	PipelineStatus ID;
+	PipelineStatus EX;
+	PipelineStatus MEM;
+	PipelineStatus WB;
+	PipelineStatus DIVIDER;
+	std::array<PipelineStatus, PipelineStageCount> ADDER;
+	std::array<PipelineStatus, PipelineStageCount> MULTIPLIER;
 	int idrr;
 	int exrr;
 	int memrr;
@@ -459,7 +456,7 @@ struct entry
 {
 	Stage stage;
 	BYTE substage;
-	BYTE cause;
+	PipelineStatus cause;
 };
 
 struct record

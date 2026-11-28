@@ -69,13 +69,13 @@ protected:
 				? fromUtf8(sim_->assembly()[index]) : QString();
 			const unsigned now = sim_->stats().cycles >= sim_->history()[i].start_cycle
 				? sim_->stats().cycles - sim_->history()[i].start_cycle : 500;
-			int cause = 0;
+			PipelineStatus cause = PipelineStatus::Ok;
 			if (now < 500)
 				cause = sim_->history()[i].status[now].cause;
 
-			if (cause == RAW || cause == WAW || cause == STRUCTURAL)
+			if (cause == PipelineStatus::Raw || cause == PipelineStatus::Waw || cause == PipelineStatus::Structural)
 				p.setPen(mipsColor(MIPS_BLUE));
-			else if (cause == STALLED)
+			else if (cause == PipelineStatus::Stalled)
 				p.setPen(mipsColor(MIPS_GREY));
 			else
 				p.setPen(Qt::black);

@@ -38,7 +38,7 @@ public:
 private:
 	StepOutcome oneCycle();
 	void processResult(const RESULT& result, StepOutcome& outcome);
-	void checkStalls(int status, PipelineUnit unit, int reg, StepOutcome& outcome);
+	void checkStalls(PipelineStatus status, PipelineUnit unit, int reg, StepOutcome& outcome);
 
 	processor& cpu_;
 	pipeline& pipe_;

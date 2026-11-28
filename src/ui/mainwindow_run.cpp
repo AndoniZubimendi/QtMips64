@@ -38,13 +38,13 @@ QString structuralUnitName(const PipelineUnit unit)
 	}
 }
 
-QString hazardName(const int status)
+QString hazardName(const PipelineStatus status)
 {
 	switch (status)
 	{
-	case RAW: return "RAW";
-	case WAW: return "WAW";
-	case WAR: return "WAR";
+	case PipelineStatus::Raw: return "Raw";
+	case PipelineStatus::Waw: return "Waw";
+	case PipelineStatus::War: return "War";
 	default: return QString();
 	}
 }

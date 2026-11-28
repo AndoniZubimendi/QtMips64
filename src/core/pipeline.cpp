@@ -6,18 +6,19 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::tick(RESULT& result_ref)
+PipelineStatus PipelineEngine::tick(RESULT& result_ref)
 {
 	pipeline* pipe = &pipe_;
 	processor* mips = &cpu_;
 	RESULT* result = &result_ref;
-	int i, status;
+	int i;
+	PipelineStatus status;
 
 
 	/* activate WB first as it activates on leading edge */
 
 	status = wb_stage();
-	if (status == HALTED || pipe->halting)
+	if (status == PipelineStatus::Halted || pipe->halting)
 	{
 		bool empty;
 		// check that pipeline is empty...
@@ -30,12 +31,12 @@ int PipelineEngine::tick(RESULT& result_ref)
 		if (pipe->mem_wb.active) empty = false;
 		if (empty)
 		{
-			result->WB = result->MEM = result->DIVIDER = result->EX = result->ID = result->IF = OK;
-			for (i = 0; i < pipe->MUL_LATENCY; i++) result->MULTIPLIER[i] = OK;
-			for (i = 0; i < pipe->ADD_LATENCY; i++) result->ADDER[i] = OK;
+			result->WB = result->MEM = result->DIVIDER = result->EX = result->ID = result->IF = PipelineStatus::Ok;
+			for (i = 0; i < pipe->MUL_LATENCY; i++) result->MULTIPLIER[i] = PipelineStatus::Ok;
+			for (i = 0; i < pipe->ADD_LATENCY; i++) result->ADDER[i] = PipelineStatus::Ok;
 
 
-			return HALTED;           /* halted */
+			return PipelineStatus::Halted;           /* halted */
 		}
 	}
 
@@ -64,7 +65,7 @@ int PipelineEngine::tick(RESULT& result_ref)
 
 	for (i = 0; i < static_cast<int>(mips->rreg.size()); i++) mips->rreg[i] = mips->wreg[i];
 
-	return OK;
+	return PipelineStatus::Ok;
 }
 
 

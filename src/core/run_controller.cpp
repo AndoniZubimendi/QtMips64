@@ -58,7 +58,7 @@ StepOutcome RunController::oneCycle()
 	}
 
 	engine_.configure(config_);
-	const int status = engine_.tick(result);
+	const PipelineStatus status = engine_.tick(result);
 
 	stats_.cycles++;
 	processResult(result, outcome);
@@ -68,7 +68,7 @@ StepOutcome RunController::oneCycle()
 		outcome.state = StepState::WaitingForInput;
 		return outcome;
 	}
-	if (status == HALTED)
+	if (status == PipelineStatus::Halted)
 	{
 		cpu_.status = ProcessorStatus::Halted;
 		outcome.state = StepState::Halted;
@@ -77,7 +77,7 @@ StepOutcome RunController::oneCycle()
 	return outcome;
 }
 
-void RunController::checkStalls(const int status, const PipelineUnit unit,
+void RunController::checkStalls(const PipelineStatus status, const PipelineUnit unit,
                                 const int reg, StepOutcome& outcome)
 {
 	if (!stats_.countDataHazard(status)) return;
@@ -88,22 +88,22 @@ void RunController::checkStalls(const int status, const PipelineUnit unit,
 
 void RunController::processResult(const RESULT& result, StepOutcome& outcome)
 {
-	if (result.WB == OK || result.WB == HALTED) stats_.countInstruction();
-	if (!config_.delay_slot && result.ID == BRANCH_TAKEN_STALL)
+	if (result.WB == PipelineStatus::Ok || result.WB == PipelineStatus::Halted) stats_.countInstruction();
+	if (!config_.delay_slot && result.ID == PipelineStatus::BranchTakenStall)
 	{
 		stats_.countBranchTakenStall();
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::BranchTakenStall});
 	}
-	if (result.ID == BRANCH_MISPREDICTED_STALL)
+	if (result.ID == PipelineStatus::BranchMispredictedStall)
 	{
 		stats_.countBranchMispredictionStall();
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::BranchMispredictionStall});
 	}
 
-	if (result.MEM == LOADS || result.MEM == DATA_ERR) stats_.countLoad();
-	if (result.MEM == STORES) stats_.countStore();
+	if (result.MEM == PipelineStatus::Loads || result.MEM == PipelineStatus::DataError) stats_.countLoad();
+	if (result.MEM == PipelineStatus::Stores) stats_.countStore();
 
 	checkStalls(result.ID, PipelineUnit::Id, result.idrr, outcome);
 	checkStalls(result.EX, PipelineUnit::Ex, result.exrr, outcome);
@@ -112,54 +112,54 @@ void RunController::processResult(const RESULT& result, StepOutcome& outcome)
 	checkStalls(result.DIVIDER, PipelineUnit::Div, result.divrr, outcome);
 	checkStalls(result.MEM, PipelineUnit::Mem, result.memrr, outcome);
 
-	if (result.MEM != RAW)
+	if (result.MEM != PipelineStatus::Raw)
 	{
 		// WinMIPS64 oficial no cuenta los STALLED de ID como estructurales:
 		// son backpressure de un atasco de datos en EX/MEM.
-		if (result.EX == STALLED)
+		if (result.EX == PipelineStatus::Stalled)
 		{
 			stats_.countStructuralStall();
 			outcome.events.push_back(
 				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Ex});
 		}
-		if (result.DIVIDER == STALLED)
+		if (result.DIVIDER == PipelineStatus::Stalled)
 		{
 			stats_.countStructuralStall();
 			outcome.events.push_back(
 				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Div});
 		}
-		if (result.MULTIPLIER[mulLatency_ - 1] == STALLED)
+		if (result.MULTIPLIER[mulLatency_ - 1] == PipelineStatus::Stalled)
 		{
 			stats_.countStructuralStall();
 			outcome.events.push_back(
 				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Mul});
 		}
-		if (result.ADDER[addLatency_ - 1] == STALLED)
+		if (result.ADDER[addLatency_ - 1] == PipelineStatus::Stalled)
 		{
 			stats_.countStructuralStall();
 			outcome.events.push_back(
 				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Add});
 		}
 	}
-	if (result.IF == NO_SUCH_CODE_MEMORY)
+	if (result.IF == PipelineStatus::NoSuchCodeMemory)
 	{
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::NoSuchCodeMemory});
 		cpu_.status = ProcessorStatus::Halted;
 	}
-	if (result.EX == INTEGER_OVERFLOW)
+	if (result.EX == PipelineStatus::IntegerOverflow)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::IntegerOverflow});
-	if (result.DIVIDER == DIVIDE_BY_ZERO)
+	if (result.DIVIDER == PipelineStatus::DivideByZero)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::DivideByZero});
-	if (result.MEM == DATA_ERR)
+	if (result.MEM == PipelineStatus::DataError)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::UninitializedMemory});
-	if (result.MEM == NO_SUCH_DATA_MEMORY)
+	if (result.MEM == PipelineStatus::NoSuchDataMemory)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::NoSuchDataMemory});
-	if (result.MEM == DATA_MISALIGNED)
+	if (result.MEM == PipelineStatus::DataMisaligned)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::MisalignedMemory});
 }

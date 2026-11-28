@@ -3,13 +3,13 @@
 
 namespace qtmips64 {
 
-bool SimulationStats::countDataHazard(const int status)
+bool SimulationStats::countDataHazard(const PipelineStatus status)
 {
 	switch (status)
 	{
-	case RAW: ++raw_stalls; return true;
-	case WAW: ++waw_stalls; return true;
-	case WAR: ++war_stalls; return true;
+	case PipelineStatus::Raw: ++raw_stalls; return true;
+	case PipelineStatus::Waw: ++waw_stalls; return true;
+	case PipelineStatus::War: ++war_stalls; return true;
 	default: return false;
 	}
 }

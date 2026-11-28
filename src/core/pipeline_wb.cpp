@@ -6,16 +6,17 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::wb_stage() const {
-	int status, type;
+PipelineStatus PipelineEngine::wb_stage() const {
+	PipelineStatus status;
+	int type;
 	bool condition;
 	const instruction ins = pipe_.mem_wb.ins;
 
-	if (!pipe_.mem_wb.active) return EMPTY;
+	if (!pipe_.mem_wb.active) return PipelineStatus::Empty;
 
 	condition = pipe_.mem_wb.condition;
 	type = ins.type;
-	status = OK;
+	status = PipelineStatus::Ok;
 	switch (type)
 	{
 	case LOAD:
@@ -103,7 +104,7 @@ int PipelineEngine::wb_stage() const {
 		}
 		break;
 	case HALT:
-		status = HALTED;
+		status = PipelineStatus::Halted;
 		break;
 	default:
 		break;

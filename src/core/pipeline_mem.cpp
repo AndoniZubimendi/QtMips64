@@ -7,8 +7,9 @@
 
 namespace qtmips64 {
 
-int PipelineEngine::mem_stage(int& rawreg) const {
-	int i, opcode, function, status, type, rB;
+PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
+	PipelineStatus status;
+	int i, opcode, function, type, rB;
 	instruction ins;
 	BYTE   b;
 	WORD16 h;
@@ -17,14 +18,14 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 	BYTE* mmioBytes = terminal_.mmio().data();
 
 	pipe_.mem_wb.active = false;
-	if (!pipe_.ex_mem.active) return EMPTY;
+	if (!pipe_.ex_mem.active) return PipelineStatus::Empty;
 
 	condition = pipe_.ex_mem.condition;
 	ins = pipe_.ex_mem.ins;
 	pipe_.mem_wb.ins = ins;
 
 	type = ins.type;
-	status = OK;
+	status = PipelineStatus::Ok;
 	opcode = ins.opcode;
 	function = ins.function;
 	ptr = static_cast<WORD32>(pipe_.ex_mem.ALUOutput);
@@ -33,13 +34,13 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 	{
 	case LOAD:
 	case FLOAD:
-		status = LOADS;
+		status = PipelineStatus::Loads;
 		unavail(&cpu_, BOTH, ins.rt);
 
 		if (ptr >= cpu_.data.size() && (ptr < MmioBase || ptr >= MmioBase + MmioSize))
 		{
 			pipe_.mem_wb.LMD = 0;
-			status = NO_SUCH_DATA_MEMORY;
+			status = PipelineStatus::NoSuchDataMemory;
 		}
 		else
 		{
@@ -55,7 +56,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 					b = loadRaw<BYTE>(&mmioBytes[ptr - MmioBase]);
 				else
 				{
-					if (cpu_.dstat[ptr] == VACANT) status = DATA_ERR;
+					if (cpu_.dstat[ptr] == VACANT) status = PipelineStatus::DataError;
 					b = loadRaw<BYTE>(&cpu_.data[ptr]);
 				}
 				s = b;
@@ -66,7 +67,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 					b = loadRaw<BYTE>(&mmioBytes[ptr - MmioBase]);
 				else
 				{
-					if (cpu_.dstat[ptr] == VACANT) status = DATA_ERR;
+					if (cpu_.dstat[ptr] == VACANT) status = PipelineStatus::DataError;
 					b = loadRaw<BYTE>(&cpu_.data[ptr]);
 				}
 				u = b;
@@ -75,7 +76,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_LH:
 				if (ptr % 2 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					pipe_.mem_wb.LMD = 0;
 					break;
 				}
@@ -84,7 +85,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 				else
 				{
 					for (i = 0; i < 2; i++)
-						if (cpu_.dstat[ptr + i] == VACANT) status = DATA_ERR;
+						if (cpu_.dstat[ptr + i] == VACANT) status = PipelineStatus::DataError;
 					h = loadRaw<WORD16>(&cpu_.data[ptr]);
 				}
 				s = h;
@@ -93,7 +94,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_LHU:
 				if (ptr % 2 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					pipe_.mem_wb.LMD = 0;
 					break;
 				}
@@ -102,7 +103,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 				else
 				{
 					for (i = 0; i < 2; i++)
-						if (cpu_.dstat[ptr + i] == VACANT) status = DATA_ERR;
+						if (cpu_.dstat[ptr + i] == VACANT) status = PipelineStatus::DataError;
 					h = loadRaw<WORD16>(&cpu_.data[ptr]);
 				}
 				u = h;
@@ -111,7 +112,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_LW:
 				if (ptr % 4 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					pipe_.mem_wb.LMD = 0;
 					break;
 				}
@@ -120,7 +121,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 				else
 				{
 					for (i = 0; i < 4; i++)
-						if (cpu_.dstat[ptr + i] == VACANT) status = DATA_ERR;
+						if (cpu_.dstat[ptr + i] == VACANT) status = PipelineStatus::DataError;
 					w = loadRaw<WORD32>(&cpu_.data[ptr]);
 				}
 				s = w;
@@ -129,7 +130,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_LWU:
 				if (ptr % 4 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					pipe_.mem_wb.LMD = 0;
 					break;
 				}
@@ -138,7 +139,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 				else
 				{
 					for (i = 0; i < 4; i++)
-						if (cpu_.dstat[ptr + i] == VACANT) status = DATA_ERR;
+						if (cpu_.dstat[ptr + i] == VACANT) status = PipelineStatus::DataError;
 					w = loadRaw<WORD32>(&cpu_.data[ptr]);
 				}
 				//AfxMessageBox("Hello");
@@ -149,7 +150,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_L_D:
 				if (ptr % 8 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					pipe_.mem_wb.LMD = 0;
 					break;
 				}
@@ -158,7 +159,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 				else
 				{
 					for (i = 0; i < 8; i++)
-						if (cpu_.dstat[ptr + i] == VACANT) status = DATA_ERR;
+						if (cpu_.dstat[ptr + i] == VACANT) status = PipelineStatus::DataError;
 					pipe_.mem_wb.LMD = loadRaw<WORD64>(&cpu_.data[ptr]);
 				}
 				break;
@@ -175,12 +176,12 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 	case STORE:
 	case FSTORE:
 		rB = pipe_.ex_mem.rB;
-		if (!available(&cpu_, rB)) { rawreg = rB; return RAW; }
-		status = STORES;
+		if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
+		status = PipelineStatus::Stores;
 
 		if (ptr >= cpu_.data.size() && (ptr < MmioBase || ptr >= MmioBase + MmioSize))
 		{
-			status = NO_SUCH_DATA_MEMORY;
+			status = PipelineStatus::NoSuchDataMemory;
 		}
 		else
 		{
@@ -198,7 +199,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_SH:
 				if (ptr % 2 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					break;
 				}
 
@@ -210,7 +211,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_SW:
 				if (ptr % 4 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					break;
 				}
 				if (!mmio) for (i = 0; i < 4; i++) cpu_.dstat[ptr + i] = WRITTEN;
@@ -222,7 +223,7 @@ int PipelineEngine::mem_stage(int& rawreg) const {
 			case I_S_D:
 				if (ptr % 8 != 0)
 				{
-					status = DATA_MISALIGNED;
+					status = PipelineStatus::DataMisaligned;
 					break;
 				}
 				if (!mmio) for (i = 0; i < 8; i++) cpu_.dstat[ptr + i] = WRITTEN;
