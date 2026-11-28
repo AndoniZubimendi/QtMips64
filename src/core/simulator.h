@@ -14,6 +14,7 @@
 #include "memory.h"
 #include "pipeline_engine.h"
 #include "program_loader.h"
+#include "run_controller.h"
 #include "simulation_stats.h"
 #include "step_outcome.h"
 #include "terminal.h"
@@ -69,11 +70,11 @@ public:
 	const std::vector<std::string>& mnemonic() const { return loader_.mnemonic(); }
 	unsigned assembledCodeSize() const { return loader_.assembledCodeSize(); }
 
-	SimulationStats& stats() { return stats_; }
-	const SimulationStats& stats() const { return stats_; }
+	SimulationStats& stats() { return runner_.stats(); }
+	const SimulationStats& stats() const { return runner_.stats(); }
 
-	History& history() { return history_; }
-	const History& history() const { return history_; }
+	History& history() { return runner_.history(); }
+	const History& history() const { return runner_.history(); }
 
 	Terminal& terminal() { return terminal_; }
 	const Terminal& terminal() const { return terminal_; }
@@ -84,8 +85,8 @@ public:
 	int multiSteps() const { return multiSteps_; }
 	void setMultiSteps(const int value) { multiSteps_ = value; }
 
-	bool simulationRunning() const { return simulationRunning_; }
-	void setSimulationRunning(const bool value) { simulationRunning_ = value; }
+	bool simulationRunning() const { return runner_.simulationRunning(); }
+	void setSimulationRunning(const bool value) { runner_.setSimulationRunning(value); }
 
 	bool restart() const { return restart_; }
 	void setRestart(const bool value) { restart_ = value; }
@@ -157,7 +158,6 @@ private:
 	pipeline pipe_{};
 
 	int multiSteps_ = 5;
-	bool simulationRunning_ = false;
 	bool restart_ = false;
 	std::string statusText_;
 
@@ -166,16 +166,11 @@ private:
 	ProgramLoader loader_;
 	Terminal terminal_;
 	PipelineEngine engine_;
-	SimulationStats stats_;
-	History history_;
+	RunController runner_;
 
 	void allocateMemory();
 	void clear();
 	void resetState();
-
-	void process_result(const RESULT* result, StepOutcome& outcome);
-	StepOutcome one_cycle(const pipeline* pipearg, processor* cpuarg);
-	void check_stalls(int status, PipelineUnit unit, int rawreg, StepOutcome& outcome);
 };
 
 } // namespace qtmips64

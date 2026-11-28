@@ -65,11 +65,12 @@ add_library(qtmips64_core STATIC
     src/core/terminal.cpp
     src/core/pipeline_engine.h
     src/core/pipeline_engine.cpp
+    src/core/run_controller.h
+    src/core/run_controller.cpp
     src/core/simulator.h
     src/core/simulator.cpp
     src/core/simulator_loader.cpp
     src/core/simulator_io.cpp
-    src/core/simulator_history.cpp
 )
 
 target_include_directories(qtmips64_core

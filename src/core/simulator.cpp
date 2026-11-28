@@ -15,7 +15,8 @@ namespace qtmips64 {
 Simulator::Simulator()
 	: loader_(memory_, codeSize_, dataSize_),
 	  terminal_(memory_),
-	  engine_(cpu_, pipe_, terminal_)
+	  engine_(cpu_, pipe_, terminal_),
+	  runner_(cpu_, pipe_, engine_, terminal_)
 {
 	cpu_.reset();
 	pipe_.reset(static_cast<int>(addLatency_),
@@ -40,9 +41,8 @@ void Simulator::allocateMemory()
 
 void Simulator::clear()
 {
-	stats_.reset();
+	runner_.resetSession();
 	cpu_.PC = 0;
-	history_.reset();
 	multiSteps_ = 5;
 }
 
@@ -113,56 +113,20 @@ void Simulator::toggleBreakpoint(const WORD32 address)
 	}
 }
 
-StepOutcome Simulator::one_cycle(const pipeline* pipearg, processor* cpuarg)
-{
-	StepOutcome outcome;
-	RESULT result{};
-
-	if (cpuarg->status == HALTED)
-	{
-		outcome.state = StepState::Halted;
-		return outcome;
-	}
-
-	engine_.configure({forwarding_, delaySlot_, branchTargetBuffer_});
-	const int status = engine_.tick(result);
-
-	stats_.cycles++;
-	process_result(&result, outcome);
-	history_.update(*pipearg, *cpuarg, result, stats_.cycles);
-	if (terminal_.update())
-	{
-		outcome.state = StepState::WaitingForInput;
-		return outcome;
-	}
-	if (status == HALTED)
-	{
-		cpuarg->status = HALTED;
-		outcome.state = StepState::Halted;
-	}
-
-	return outcome;
-}
-
 StepOutcome Simulator::step()
 {
-	return one_cycle(&pipe_, &cpu_);
+	runner_.configure({forwarding_, delaySlot_, branchTargetBuffer_},
+	                  static_cast<int>(addLatency_),
+	                  static_cast<int>(mulLatency_));
+	return runner_.step();
 }
 
 StepOutcome Simulator::stepMulti(const int count)
 {
-	StepOutcome outcome;
-	simulationRunning_ = true;
-	for (int i = 0; i < count - 1; i++)
-	{
-		outcome = one_cycle(&pipe_, &cpu_);
-		if (outcome.state != StepState::Running) break;
-	}
-	if (outcome.state == StepState::Running)
-		outcome = one_cycle(&pipe_, &cpu_);
-
-	simulationRunning_ = false;
-	return outcome;
+	runner_.configure({forwarding_, delaySlot_, branchTargetBuffer_},
+	                  static_cast<int>(addLatency_),
+	                  static_cast<int>(mulLatency_));
+	return runner_.stepMulti(count);
 }
 
 void Simulator::setRegisterValue(const std::size_t index, const WORD64 value)
