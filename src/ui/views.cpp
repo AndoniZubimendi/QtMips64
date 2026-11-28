@@ -488,8 +488,8 @@ protected:
 				const_cast<char*>(dialog.value().toLatin1().constData()),
 				nullptr, 16);
 			unpack(value, &sim_->cpu.data[address]);
-			for (int i = 0; i < STEP; ++i)
-				sim_->cpu.dstat[address + i] = WRITTEN;
+			std::fill(sim_->cpu.dstat + address,
+			          sim_->cpu.dstat + address + STEP, WRITTEN);
 		}
 		else if (event->button() == Qt::RightButton)
 		{
@@ -504,8 +504,8 @@ protected:
 			if (dialog.exec() != QDialog::Accepted) return;
 			number.d = atof(dialog.value().toLatin1().constData());
 			unpack(number.u, &sim_->cpu.data[address]);
-			for (int i = 0; i < STEP; ++i)
-				sim_->cpu.dstat[address + i] = WRITTEN;
+			std::fill(sim_->cpu.dstat + address,
+			          sim_->cpu.dstat + address + STEP, WRITTEN);
 		}
 		else
 		{
@@ -1139,8 +1139,12 @@ protected:
 		QFontMetrics fm(font);
 		QString terminal = fromUtf8(sim_->cpu.Terminal);
 		const QStringList lines = terminal.split(QLatin1Char('\n'));
-		for (int i = 0; i < lines.size(); ++i)
-			p.drawText(2, i * lh + fm.ascent(), lines.at(i));
+		int lineIndex = 0;
+		for (const auto& line : lines)
+		{
+			p.drawText(2, lineIndex * lh + fm.ascent(), line);
+			++lineIndex;
+		}
 
 		if (sim_->cpu.keyboard == 1)
 		{
