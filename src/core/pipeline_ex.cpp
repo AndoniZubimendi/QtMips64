@@ -271,7 +271,8 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<PipelineStatus> status)
 }
 
 PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
-	int rA, rB, opcode, type, function;
+	InstructionType type;
+	int rA, rB, opcode, function;
 	SIGNED64 rlt;
 	instruction ins;
 	bool condition = true;
@@ -298,21 +299,21 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 
 	switch (type)
 	{
-	case FLOAD:
+	case InstructionType::FLoad:
 		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; }
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		unavail(&cpu_, READ, ins.rt);
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
-	case LOAD:
+	case InstructionType::Load:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		unavail(&cpu_, READ, ins.rt);
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
-	case FSTORE:
-	case STORE:
+	case InstructionType::FStore:
+	case InstructionType::Store:
 		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		/* bodge */
 
@@ -321,7 +322,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		fpA.u = cpu_.rreg[rA].val;
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
-	case REG1I:
+	case InstructionType::Reg1I:
 		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; } //new
 		unavail(&cpu_, BOTH, ins.rt);
 		switch (opcode)
@@ -337,7 +338,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
 		}
 		break;
-	case REG2I:
+	case InstructionType::Reg2I:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; } //new
 		unavail(&cpu_, BOTH, ins.rt);
@@ -378,7 +379,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
 		}
 		break;
-	case REG2S:
+	case InstructionType::Reg2S:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
 		unavail(&cpu_, BOTH, ins.rd);
@@ -403,8 +404,8 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
-	case JUMP:
-	case JREG:
+	case InstructionType::Jump:
+	case InstructionType::JReg:
 		if (ins.opcode == I_JAL || (ins.opcode == I_SPECIAL && ins.function == R_JALR))
 		{
 			unavail(&cpu_, BOTH, 31);
@@ -419,10 +420,10 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		//  if (config_.forwarding && opcode==I_JAL || (opcode==I_SPECIAL && function==R_JALR))
 		//      cpu_.wreg[31].source = RegisterSource::Ex;
 		break;
-	case HALT:
+	case InstructionType::Halt:
 		break;
 
-	case REG3:
+	case InstructionType::Reg3:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
 		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
@@ -495,7 +496,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
-	case REGID:
+	case InstructionType::RegId:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; }
 		unavail(&cpu_, BOTH, ins.rd);
@@ -507,7 +508,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
 		}
 		break;
-	case REGDI:
+	case InstructionType::RegDI:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; }
 		unavail(&cpu_, BOTH, ins.rt);
@@ -519,10 +520,10 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
 		}
 		break;
-	case JREGN:
+	case InstructionType::JRegN:
 		break;
 
-	case REG2C:
+	case InstructionType::Reg2C:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
 		fpA.u = cpu_.rreg[rA].val;
@@ -543,7 +544,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		}
 		break;
 
-	case REG2F:
+	case InstructionType::Reg2F:
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		if (waw(&pipe_, type, function, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; } //new
 
@@ -574,7 +575,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		}
 		break;
 
-	case NOP:
+	case InstructionType::Nop:
 	default:
 		break;
 	}

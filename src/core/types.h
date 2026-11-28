@@ -209,27 +209,30 @@ enum {
 	B_TYPE = 6
 };
 
-constexpr auto NOP = 0;
-constexpr auto LOAD = 1;
-constexpr auto STORE = 2;
-constexpr auto REG1I = 3;
-constexpr auto REG2I = 4;
-constexpr auto REG2S = 5;
-constexpr auto JUMP = 6;
-constexpr auto JREG = 7;
-constexpr auto HALT = 8;
-constexpr auto REG3F = 9;
-constexpr auto BRANCH = 10;
-constexpr auto REG3 = 11;
-constexpr auto REGID = 12;
-constexpr auto FLOAD = 13;
-constexpr auto FSTORE = 14;
-constexpr auto JREGN = 15;
-constexpr auto REG2F = 16;
-constexpr auto REG3X = 17;
-constexpr auto REGDI = 18;
-constexpr auto REG2C = 19;
-constexpr auto BC = 20;
+enum class InstructionType : std::uint8_t
+{
+	Nop = 0,
+	Load = 1,
+	Store = 2,
+	Reg1I = 3,
+	Reg2I = 4,
+	Reg2S = 5,
+	Jump = 6,
+	JReg = 7,
+	Halt = 8,
+	Reg3F = 9,
+	Branch = 10,
+	Reg3 = 11,
+	RegId = 12,
+	FLoad = 13,
+	FStore = 14,
+	JRegN = 15,
+	Reg2F = 16,
+	Reg3X = 17,
+	RegDI = 18,
+	Reg2C = 19,
+	Bc = 20
+};
 
 constexpr auto I_SPECIAL = 0x00;
 constexpr auto I_COP1 = 0x11;
@@ -312,7 +315,7 @@ struct op_code_info
 {
 	const char* name;
 	BYTE type;
-	BYTE subtype;
+	InstructionType subtype;
 	WORD32 op_code;
 };
 
@@ -357,7 +360,8 @@ struct symbol_table
 
 struct instruction
 {
-	int type, function, opcode, tf, target;
+	InstructionType type;
+	int function, opcode, tf, target;
 	int rs, rt, rd;
 	int src1, src2;
 	SIGNED32 Imm;

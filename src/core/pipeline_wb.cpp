@@ -8,7 +8,7 @@ namespace qtmips64 {
 
 PipelineStatus PipelineEngine::wb_stage() const {
 	PipelineStatus status;
-	int type;
+	InstructionType type;
 	bool condition;
 	const instruction ins = pipe_.mem_wb.ins;
 
@@ -19,8 +19,8 @@ PipelineStatus PipelineEngine::wb_stage() const {
 	status = PipelineStatus::Ok;
 	switch (type)
 	{
-	case LOAD:
-	case FLOAD:
+	case InstructionType::Load:
+	case InstructionType::FLoad:
 		if (ins.rt == 0) break;
 		if (!config_.forwarding)
 		{
@@ -33,9 +33,9 @@ PipelineStatus PipelineEngine::wb_stage() const {
 				cpu_.rreg[ins.rt].source = cpu_.wreg[ins.rt].source = RegisterSource::Register;
 		}
 		break;
-	case REG1I:
-	case REG2I:
-	case REGDI:
+	case InstructionType::Reg1I:
+	case InstructionType::Reg2I:
+	case InstructionType::RegDI:
 		if (ins.rt == 0) break;
 		if (!config_.forwarding)
 		{
@@ -47,8 +47,8 @@ PipelineStatus PipelineEngine::wb_stage() const {
 				cpu_.rreg[ins.rt].source = cpu_.wreg[ins.rt].source = RegisterSource::Register;
 		}
 		break;
-	case REGID:
-	case REG2F:
+	case InstructionType::RegId:
+	case InstructionType::Reg2F:
 		if (ins.rd == 0) break;
 		if (!config_.forwarding)
 		{
@@ -60,10 +60,10 @@ PipelineStatus PipelineEngine::wb_stage() const {
 				cpu_.rreg[ins.rd].source = cpu_.wreg[ins.rd].source = RegisterSource::Register;
 		}
 		break;
-	case REG3:
-	case REG3X:
-	case REG2S:
-	case REG3F:
+	case InstructionType::Reg3:
+	case InstructionType::Reg3X:
+	case InstructionType::Reg2S:
+	case InstructionType::Reg3F:
 		if (ins.rd == 0 || !condition) break;
 		if (!config_.forwarding)
 		{
@@ -75,7 +75,7 @@ PipelineStatus PipelineEngine::wb_stage() const {
 				cpu_.rreg[ins.rd].source = cpu_.wreg[ins.rd].source = RegisterSource::Register;
 		}
 		break;
-	case JUMP:
+	case InstructionType::Jump:
 		if (ins.opcode == I_JAL)
 		{
 			if (!config_.forwarding)
@@ -89,7 +89,7 @@ PipelineStatus PipelineEngine::wb_stage() const {
 			}
 		}
 		break;
-	case JREG:
+	case InstructionType::JReg:
 		if (ins.opcode == I_SPECIAL && ins.function == R_JALR)
 		{
 			if (!config_.forwarding)
@@ -103,7 +103,7 @@ PipelineStatus PipelineEngine::wb_stage() const {
 			}
 		}
 		break;
-	case HALT:
+	case InstructionType::Halt:
 		status = PipelineStatus::Halted;
 		break;
 	default:

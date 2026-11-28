@@ -44,10 +44,10 @@ PipelineStatus PipelineEngine::if_stage() const {
 	if (!config_.delay_slot && pipe_.branch)
 	{
 		pipe_.if_id.active = false;
-		pipe_.if_id.ins.type = NOP;
+		pipe_.if_id.ins.type = InstructionType::Nop;
 	}
 
-	if (pipe_.if_id.ins.type == HALT) pipe_.active = false;
+	if (pipe_.if_id.ins.type == InstructionType::Halt) pipe_.active = false;
 
 	/* check for branches */
 

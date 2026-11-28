@@ -5,12 +5,12 @@
 
 namespace qtmips64 {
 
-int get_type(WORD32 instruct);
-int parse(WORD32 instruct, instruction* ins);
+InstructionType get_type(WORD32 instruct);
+InstructionType parse(WORD32 instruct, instruction* ins);
 bool available(const processor* cpu, int r);
 void unavail(processor* cpu, int type, int r);
 void make_available(processor* cpu, int r, WORD64 lmd);
-bool waw(const pipeline* pipe, int type, int function, int r);
+bool waw(const pipeline* pipe, InstructionType type, int function, int r);
 bool already_target(const pipeline* pipe, int reg);
 bool already_waitedfor(const pipeline* pipe, int reg);
 

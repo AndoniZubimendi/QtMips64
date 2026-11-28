@@ -5,23 +5,24 @@
 
 namespace qtmips64 {
 
-int get_type(const WORD32 instruct)
+InstructionType get_type(const WORD32 instruct)
 {
-	int type, function, opcode, op3;
-	type = 0;
+	InstructionType type;
+	int function, opcode, op3;
+	type = InstructionType::Nop;
 	opcode = (instruct >> 26);
 	if (opcode == I_SPECIAL)
 	{
 		function = (instruct & 0x3F);
-		type = REG3;
+		type = InstructionType::Reg3;
 		if (function == R_DMULU || function == R_DMUL || function == R_DDIV || function == R_DDIVU)
-			type = REG3X;
+			type = InstructionType::Reg3X;
 		if (function == R_DSRL || function == R_DSRA || function == R_DSLL)
-			type = REG2S;
+			type = InstructionType::Reg2S;
 		if (function == R_JR || function == R_JALR)
-			type = JREG;
+			type = InstructionType::JReg;
 		if (function == R_NOP)
-			type = NOP;
+			type = InstructionType::Nop;
 		return type;
 	}
 
@@ -32,37 +33,38 @@ int get_type(const WORD32 instruct)
 		function = (instruct & 0x3F);
 		if (fmt == I_DOUBLE)
 		{
-			type = REG3F;
+			type = InstructionType::Reg3F;
 			if (function == F_CVT_L_D || function == F_CVT_D_L || function == F_MOV_D)
-				type = REG2F;
+				type = InstructionType::Reg2F;
 			if (function == F_C_LT_D || function == F_C_LE_D || function == F_C_EQ_D)
-				type = REG2C;
+				type = InstructionType::Reg2C;
 		}
-		if (fmt == I_MTC1) type = REGID;
-		if (fmt == I_MFC1) type = REGDI;
-		if (fmt == I_BC)   type = BC;
+		if (fmt == I_MTC1) type = InstructionType::RegId;
+		if (fmt == I_MFC1) type = InstructionType::RegDI;
+		if (fmt == I_BC)   type = InstructionType::Bc;
 		return type;
 	}
 
-	type = REG2I;
-	if (opcode == I_J || opcode == I_JAL) type = JUMP;
-	if (opcode == I_LUI) type = REG1I;
+	type = InstructionType::Reg2I;
+	if (opcode == I_J || opcode == I_JAL) type = InstructionType::Jump;
+	if (opcode == I_LUI) type = InstructionType::Reg1I;
 	op3 = opcode >> 3;
-	if (op3 == 0x4 || opcode == I_LD) type = LOAD;
-	if (op3 == 0x5 || opcode == I_SD) type = STORE;
-	if (opcode == I_L_D) type = FLOAD;
-	if (opcode == I_S_D) type = FSTORE;
-	if (opcode == I_BEQ || opcode == I_BNE) type = BRANCH;
-	if (opcode == I_BEQZ || opcode == I_BNEZ) type = JREGN;
-	if (opcode == I_HALT) type = HALT;
+	if (op3 == 0x4 || opcode == I_LD) type = InstructionType::Load;
+	if (op3 == 0x5 || opcode == I_SD) type = InstructionType::Store;
+	if (opcode == I_L_D) type = InstructionType::FLoad;
+	if (opcode == I_S_D) type = InstructionType::FStore;
+	if (opcode == I_BEQ || opcode == I_BNE) type = InstructionType::Branch;
+	if (opcode == I_BEQZ || opcode == I_BNEZ) type = InstructionType::JRegN;
+	if (opcode == I_HALT) type = InstructionType::Halt;
 
 	return type;
 }
 
-int parse(const WORD32 instruct, instruction* ins)
+InstructionType parse(const WORD32 instruct, instruction* ins)
 { // decode the instruction
 	SIGNED32 extend;
-	int type, r1, r2, r3, r4;
+	InstructionType type;
+	int r1, r2, r3, r4;
 
 	type = get_type(instruct);
 
@@ -87,89 +89,89 @@ int parse(const WORD32 instruct, instruction* ins)
 
 	switch (type)
 	{
-	case REG3:
-	case REG3X:
+	case InstructionType::Reg3:
+	case InstructionType::Reg3X:
 		ins->rt = ins->src1 = r1;
 		ins->rs = ins->src2 = r2;
 		ins->rd = r3;
 		ins->target = r3;
 		break;
 
-	case REG2I:
+	case InstructionType::Reg2I:
 		ins->rt = r1;
 		ins->rs = ins->src2 = r2;
 		ins->rd = -1;
 		ins->target = r1;
 		break;
 
-	case REG1I:
+	case InstructionType::Reg1I:
 		ins->rt = r1;
 		ins->rs = -1;
 		ins->rd = -1;
 		ins->target = r1;
 		break;
 
-	case LOAD:
+	case InstructionType::Load:
 		ins->rt = r1;
 		ins->rs = ins->src2 = r2;
 		ins->rd = -1;
 		ins->target = r1;
 		break;
 
-	case STORE:
+	case InstructionType::Store:
 		ins->rt = ins->src1 = r1;
 		ins->rs = ins->src2 = r2;
 		ins->rd = -1;
 		break;
 
-	case FSTORE:
+	case InstructionType::FStore:
 		ins->rs = ins->src1 = r2;
 		ins->rt = ins->src2 = r1 + 32;
 		ins->rd = -1;   // no rd
 		break;
 
-	case FLOAD:
+	case InstructionType::FLoad:
 		ins->rs = ins->src2 = r2;
 		ins->rt = r1 + 32;
 		ins->rd = -1;  // no rd
 		ins->target = ins->rt;
 		break;
 
-	case REG3F:
+	case InstructionType::Reg3F:
 		ins->rs = ins->src1 = r3 + 32;
 		ins->rd = r4 + 32;
 		ins->rt = ins->src2 = r1 + 32;
 		ins->target = ins->rd;
 		break;
 
-	case REG2F:
+	case InstructionType::Reg2F:
 		ins->rs = ins->src1 = r3 + 32;
 		ins->rt = -1;    // no rt
 		ins->rd = r4 + 32;
 		ins->target = ins->rd;
 		break;
 
-	case REG2C:
+	case InstructionType::Reg2C:
 		ins->rs = ins->src1 = r3 + 32;
 		ins->rt = ins->src2 = r1 + 32;
 		ins->rd = -1;   // no rd
 		break;
 
-	case REGID:
+	case InstructionType::RegId:
 		ins->rs = -1;  // no rs
 		ins->rt = ins->src1 = r1;
 		ins->rd = r3 + 32;
 		ins->target = ins->rd;
 		break;
 
-	case REGDI:
+	case InstructionType::RegDI:
 		ins->rs = -1; // no rs
 		ins->rt = r1;
 		ins->rd = ins->src1 = r3 + 32;
 		ins->target = ins->rt;
 		break;
 
-	case JUMP:
+	case InstructionType::Jump:
 		ins->rt = -1;
 		ins->rs = -1;
 		ins->rd = -1;
@@ -178,14 +180,14 @@ int parse(const WORD32 instruct, instruction* ins)
 		if (ins->opcode == I_JAL) ins->target = 31;
 		break;
 
-	case JREG:
+	case InstructionType::JReg:
 		ins->rt = ins->src1 = r1;
 		ins->rs = -1;
 		ins->rd = -1;
 		if (ins->opcode == I_SPECIAL && ins->function == R_JALR) ins->target = 31;
 		break;
 
-	case REG2S:
+	case InstructionType::Reg2S:
 		ins->rt = -1;
 		ins->rs = ins->src2 = r2;
 		ins->rd = r3;
@@ -193,21 +195,21 @@ int parse(const WORD32 instruct, instruction* ins)
 		ins->Imm = (instruct >> 6) & 0x1F;
 		break;
 
-	case JREGN:
+	case InstructionType::JRegN:
 		ins->rt = ins->src1 = r1;
 		ins->rs = -1;
 		ins->rd = -1;
 		break;
 
-	case BRANCH:
+	case InstructionType::Branch:
 		ins->rt = ins->src1 = r1;
 		ins->rs = ins->src2 = r2;
 		ins->rd = -1;
 		break;
 
-	case HALT:
-	case NOP:
-	case BC:
+	case InstructionType::Halt:
+	case InstructionType::Nop:
+	case InstructionType::Bc:
 	default:
 		ins->rt = -1;
 		ins->rs = -1;
@@ -266,23 +268,23 @@ void make_available(processor* cpu, const int r, const WORD64 lmd)
    by one of the FP units.... it may be necessary to stall
 */
 
-bool waw(const pipeline* pipe, const int type, const int function, const int r)
+bool waw(const pipeline* pipe, const InstructionType type, const int function, const int r)
 {
 	int i;
 	switch (type)
 	{
 		// any instruction which writes to a register...
-	case REGID:
-	case REGDI:
-	case LOAD:
-	case FLOAD:
-	case FSTORE:
-	case STORE:
-	case REG2F:
-	case REG3:
-	case REG1I:
-	case REG2I:
-	case REG2S:
+	case InstructionType::RegId:
+	case InstructionType::RegDI:
+	case InstructionType::Load:
+	case InstructionType::FLoad:
+	case InstructionType::FStore:
+	case InstructionType::Store:
+	case InstructionType::Reg2F:
+	case InstructionType::Reg3:
+	case InstructionType::Reg1I:
+	case InstructionType::Reg2I:
+	case InstructionType::Reg2S:
 		if (pipe->div.active && pipe->div.cycles < pipe->DIV_LATENCY && pipe->div.ins.rd == r) return true;
 		for (i = 1; i < pipe->MUL_LATENCY; i++)
 			if (pipe->m[i].active && pipe->m[i].ins.rd == r) return true;
@@ -290,8 +292,8 @@ bool waw(const pipeline* pipe, const int type, const int function, const int r)
 			if (pipe->a[i].active && pipe->a[i].ins.rd == r) return true;
 		break;
 
-	case REG3F:
-	case REG3X:
+	case InstructionType::Reg3F:
+	case InstructionType::Reg3X:
 		switch (function)
 		{
 		case F_DIV_D:

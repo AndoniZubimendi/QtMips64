@@ -9,7 +9,8 @@ namespace qtmips64 {
 
 PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
 	PipelineStatus status;
-	int i, opcode, function, type, rB;
+	InstructionType type;
+	int i, opcode, function, rB;
 	instruction ins;
 	BYTE   b;
 	WORD16 h;
@@ -32,8 +33,8 @@ PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
 
 	switch (type)
 	{
-	case LOAD:
-	case FLOAD:
+	case InstructionType::Load:
+	case InstructionType::FLoad:
 		status = PipelineStatus::Loads;
 		unavail(&cpu_, BOTH, ins.rt);
 
@@ -173,8 +174,8 @@ PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
 			cpu_.wreg[ins.rt].source = RegisterSource::Mem;
 		}
 		break;
-	case STORE:
-	case FSTORE:
+	case InstructionType::Store:
+	case InstructionType::FStore:
 		rB = pipe_.ex_mem.rB;
 		if (!available(&cpu_, rB)) { rawreg = rB; return PipelineStatus::Raw; }
 		status = PipelineStatus::Stores;
@@ -235,23 +236,23 @@ PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
 			}
 		}
 		break;
-	case REG3:
-	case REG3X:
-	case REG3F:
-	case REG2S:
+	case InstructionType::Reg3:
+	case InstructionType::Reg3X:
+	case InstructionType::Reg3F:
+	case InstructionType::Reg2S:
 		if (condition && config_.forwarding && ins.rd != 0) cpu_.wreg[ins.rd].source = RegisterSource::Mem;
 		break;
-	case REG1I:
-	case REG2I:
-	case REGDI:
+	case InstructionType::Reg1I:
+	case InstructionType::Reg2I:
+	case InstructionType::RegDI:
 		if (config_.forwarding && ins.rt != 0) cpu_.wreg[ins.rt].source = RegisterSource::Mem;
 		break;
-	case REGID:
-	case REG2F:
+	case InstructionType::RegId:
+	case InstructionType::Reg2F:
 		if (config_.forwarding && ins.rd != 0) cpu_.wreg[ins.rd].source = RegisterSource::Mem;
 		break;
-	case JUMP:
-	case JREG:
+	case InstructionType::Jump:
+	case InstructionType::JReg:
 		if (config_.forwarding && (opcode == I_JAL || (opcode == I_SPECIAL && function == R_JALR)))
 			cpu_.wreg[31].source = RegisterSource::Mem;
 		break;

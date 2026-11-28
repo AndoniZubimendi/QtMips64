@@ -8,7 +8,8 @@ namespace qtmips64 {
 
 PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	PipelineStatus status;
-	int type, branch_status;
+	InstructionType type;
+	int branch_status;
 	instruction ins;
 	bool predictable;
 	WORD64 A = 0;
@@ -24,7 +25,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	if (pipe_.integer.active)
 	{
 
-		if (type != REG3F && type != REG3X)  return PipelineStatus::Stalled; /* exit is blocked */
+		if (type != InstructionType::Reg3F && type != InstructionType::Reg3X)  return PipelineStatus::Stalled; /* exit is blocked */
 		/* get A and B registers as required */
 			//	else
 			//	{
@@ -39,11 +40,11 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 
 	switch (type)
 	{
-	case LOAD:
-	case FLOAD:
-	case REG2I:
-	case REG2S:
-	case REG2F:
+	case InstructionType::Load:
+	case InstructionType::FLoad:
+	case InstructionType::Reg2I:
+	case InstructionType::Reg2S:
+	case InstructionType::Reg2F:
 		if (!config_.forwarding)
 		{ // Stall it in ID - must wait for reg to be Written Back
 			if (!available(&cpu_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
@@ -52,7 +53,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		pipe_.integer.rB = -1;
 		break;
 
-	case REGID:
+	case InstructionType::RegId:
 		if (!config_.forwarding)
 		{ // Stall it in ID - must wait for reg to be Written Back
 			if (!available(&cpu_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
@@ -61,7 +62,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		pipe_.integer.rB = -1;
 		break;
 
-	case REGDI:
+	case InstructionType::RegDI:
 		if (!config_.forwarding)
 		{ // Stall it in ID - must wait for reg to be Written Back
 			if (!available(&cpu_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Raw; }
@@ -71,10 +72,10 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		break;
 
 
-	case STORE:
-	case REG3:
-	case FSTORE:
-	case REG2C:
+	case InstructionType::Store:
+	case InstructionType::Reg3:
+	case InstructionType::FStore:
+	case InstructionType::Reg2C:
 		if (!config_.forwarding)
 		{
 			if (!available(&cpu_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
@@ -84,20 +85,20 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		pipe_.integer.rB = ins.rt;
 		break;
 
-	case REG3F:
-	case REG3X:
+	case InstructionType::Reg3F:
+	case InstructionType::Reg3X:
 		if (!config_.forwarding)
 		{
 			if (!available(&cpu_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 			if (!available(&cpu_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		}
 		break;
-	case JREG:
-	case JREGN:
+	case InstructionType::JReg:
+	case InstructionType::JRegN:
 		if (!available(&cpu_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		B = cpu_.rreg[ins.rt].val;
 		break;
-	case BRANCH:
+	case InstructionType::Branch:
 		if (!available(&cpu_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		if (!available(&cpu_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		A = cpu_.rreg[ins.rs].val;
@@ -120,43 +121,43 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 
 	switch (type)
 	{
-	case REG2F:
-	case REG2S:
+	case InstructionType::Reg2F:
+	case InstructionType::Reg2S:
 		if (already_target(&pipe_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; }
 		if (already_waitedfor(&pipe_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::War; } // new
 		break;
-	case REG2C:
-	case STORE:
-	case FSTORE:
+	case InstructionType::Reg2C:
+	case InstructionType::Store:
+	case InstructionType::FStore:
 		if (already_target(&pipe_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		break;
-	case REG2I:
-	case LOAD:
-	case FLOAD:
+	case InstructionType::Reg2I:
+	case InstructionType::Load:
+	case InstructionType::FLoad:
 		if (already_target(&pipe_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		if (already_waitedfor(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::War; }
 		break;
-	case REG1I:
+	case InstructionType::Reg1I:
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		if (already_waitedfor(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::War; }
 		break;
-	case REG3:
+	case InstructionType::Reg3:
 		if (already_target(&pipe_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; }
 		if (already_waitedfor(&pipe_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::War; }
 		break;
-	case REGDI:
-	case REGID:
+	case InstructionType::RegDI:
+	case InstructionType::RegId:
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::Waw; }
 		if (already_waitedfor(&pipe_, ins.rd)) { rawreg = ins.rd; return PipelineStatus::War; }
 		break;
-	case REG3F:
-	case REG3X:
+	case InstructionType::Reg3F:
+	case InstructionType::Reg3X:
 		switch (ins.function)
 		{
 		case F_ADD_D:
@@ -213,7 +214,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		}
 		pipe_.if_id.active = false;
 		return PipelineStatus::Ok;
-	case BRANCH:
+	case InstructionType::Branch:
 		if (already_target(&pipe_, ins.rs)) { rawreg = ins.rs; return PipelineStatus::Raw; }
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 
@@ -235,7 +236,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		pipe_.if_id.active = false;
 		break;
 
-	case BC:
+	case InstructionType::Bc:
 		branch_complete = true;
 		branch_status = BRANCH_NOT_TAKEN;
 		predictable = true;
@@ -254,7 +255,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		pipe_.if_id.active = false;
 		break;
 
-	case JREGN:
+	case InstructionType::JRegN:
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 
 		branch_complete = true;
@@ -274,7 +275,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		}
 		pipe_.if_id.active = false;
 		break;
-	case JUMP:
+	case InstructionType::Jump:
 		predictable = true;
 		branch_status = BRANCH_TAKEN;
 		if (ins.opcode == I_J)
@@ -297,7 +298,7 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 		 //			unavail(&cpu_,WRITE,31);
 		}
 		break;
-	case JREG:
+	case InstructionType::JReg:
 		if (already_target(&pipe_, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Raw; }
 
 		branch_status = BRANCH_TAKEN;
