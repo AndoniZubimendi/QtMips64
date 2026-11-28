@@ -114,6 +114,8 @@ resets y los cambios de arquitectura.
 ├── CMakeLists.txt
 ├── README.md
 ├── CHANGES.md
+├── LICENSE               Apache License 2.0
+├── NOTICE                atribución a WinMIPS64
 ├── src/
 │   ├── core/             motor portable, sin dependencias de Qt ni MFC
 │   │   ├── types.h       tipos de ancho fijo y constantes del simulador
@@ -196,6 +198,15 @@ bug en WinMIPS64, conviene revisar si también afecta a QtMips64.
 - `main`: desarrollo actual de QtMips64.
 - `legacy`: versión WinMIPS64 original basada en MFC, conservada como
   referencia histórica. No recibe mantenimiento en esta línea de desarrollo.
+
+## Licencia
+
+QtMips64 se distribuye bajo la **Apache License 2.0**, la misma licencia que
+el proyecto original WinMIPS64. El texto completo está en
+[`LICENSE`](LICENSE) y las atribuciones en [`NOTICE`](NOTICE).
+
+Las notas de copyright y atribución del proyecto original se conservan en los
+archivos fuente derivados y en la documentación.
 
 ## Créditos
 

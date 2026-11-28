@@ -215,7 +215,8 @@ void MainWindow::createActions()
 			"La Plata, Argentina<br>andoni.zubimendi@gmail.com<br>"
 			"https://github.com/mcarrickscott/WinMIPS64</p>"
 			"<p><b>QtMips64</b>: interfaz Qt6 y motor portable derivados del "
-			"proyecto WinMIPS64.</p>");
+			"proyecto WinMIPS64.</p>"
+			"<p>Licencia Apache 2.0.</p>");
 	});
 }
 

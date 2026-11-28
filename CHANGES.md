@@ -17,3 +17,4 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 - Configuración mediante `QSettings`.
 - Pruebas automáticas del motor, ejemplos y documentación de referencia.
 - Nuevo nombre, estructura e ícono propios de QtMips64.
+- Licencia Apache 2.0, la misma del proyecto original WinMIPS64.

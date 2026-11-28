@@ -1,0 +1,16 @@
+QtMips64
+========
+
+QtMips64 is a portable Qt6/C++17 port of WinMIPS64.
+
+WinMIPS64 is an instruction set simulator for the MIPS64 architecture,
+originally created by Mike Scott and later maintained by Andoni Zubimendi.
+The original project is available at:
+
+    https://github.com/mcarrickscott/WinMIPS64
+
+The QtMips64 interface and portable adaptations are distributed under the
+Apache License, Version 2.0, the same license used by WinMIPS64. See LICENSE.
+
+The original WinMIPS64 copyright and attribution notices are retained in the
+derived source files and documentation.
