@@ -14,7 +14,8 @@ namespace qtmips64 {
 
 Simulator::Simulator()
 	: assembler_(memory_, CODESIZE, DATASIZE),
-	  engine_(cpu, pipe)
+	  terminal_(memory_),
+	  engine_(cpu, pipe, terminal_)
 {
 	init_processor(&cpu, static_cast<int>(CODESIZE), static_cast<int>(DATASIZE));
 	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
@@ -23,12 +24,8 @@ Simulator::Simulator()
 	allocateMemory();
 
 	cpu.status = RUNNING;
-	cpu.Terminal.clear();
-	cpu.nlines = 0;
-	cpu.ncols = 0;
-	cpu.drawit = FALSE;
-	cpu.keyboard = 0;
 	cpu.fp_cc = FALSE;
+	terminal_.reset();
 
 	clear();
 	statusText = "Listo";
@@ -52,7 +49,6 @@ void Simulator::bindProcessorPointers()
 	cpu.cstat = memory_.codeStats();
 	cpu.data = memory_.data();
 	cpu.dstat = memory_.dataStats();
-	cpu.screen = memory_.screen();
 }
 
 void Simulator::clear()
@@ -78,15 +74,8 @@ void Simulator::resetState()
 	memory_.resetCodeStats();
 	cpu.status = RUNNING;
 	clear();
-	for (unsigned i = 0; i < 16; i++) cpu.mm[i] = 0;
-	memory_.resetScreen();
-	cpu.Terminal.clear();
-	cpu.nlines = 0;
-	cpu.ncols = 0;
-	cpu.drawit = FALSE;
-	cpu.keyboard = 0;
+	terminal_.reset();
 	cpu.fp_cc = FALSE;
-	terminal_.resetInput();
 	statusText = "Listo";
 	errorText_.clear();
 }
@@ -125,14 +114,8 @@ void Simulator::setArchitecture(unsigned codeBits, unsigned dataBits,
 	assembler_.reset();
 	clear();
 	cpu.status = RUNNING;
-	cpu.Terminal.clear();
-	cpu.nlines = 0;
-	cpu.ncols = 0;
-	cpu.drawit = FALSE;
-	cpu.keyboard = 0;
 	cpu.fp_cc = FALSE;
-	for (unsigned i = 0; i < 16; i++) cpu.mm[i] = 0;
-	terminal_.resetInput();
+	terminal_.reset();
 	statusText = "Arquitectura actualizada";
 }
 
@@ -164,7 +147,7 @@ int Simulator::one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show)
 	stats_.cycles++;
 	process_result(&result, show);
 	history_.update(*pipearg, *cpuarg, result, stats_.cycles);
-	if (terminal_.update(*cpuarg)) return WAITING_FOR_INPUT;
+	if (terminal_.update()) return WAITING_FOR_INPUT;
 	if (status == HALTED)
 	{
 		cpuarg->status = HALTED;

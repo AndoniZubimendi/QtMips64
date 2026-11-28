@@ -326,13 +326,6 @@ struct processor
 	std::span<BYTE> cstat;
 	std::span<BYTE> data;
 	std::span<BYTE> dstat;
-	BYTE   mm[16];
-	std::span<WORD32> screen;
-	WORD32 nlines;
-	WORD32 ncols;
-	BOOL drawit;
-	std::string Terminal;
-	WORD32 keyboard;
 	WORD32 PC;
 	reg    rreg[64];
 	reg    wreg[64];

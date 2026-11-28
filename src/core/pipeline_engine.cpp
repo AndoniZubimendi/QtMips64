@@ -3,8 +3,8 @@
 
 namespace qtmips64 {
 
-PipelineEngine::PipelineEngine(processor& cpu, pipeline& pipe)
-	: cpu_(cpu), pipe_(pipe)
+PipelineEngine::PipelineEngine(processor& cpu, pipeline& pipe, Terminal& terminal)
+	: cpu_(cpu), pipe_(pipe), terminal_(terminal)
 {
 }
 

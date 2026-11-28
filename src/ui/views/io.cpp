@@ -56,7 +56,7 @@ public:
 		const int cw = charWidth();
 		const int lh = lineHeight();
 		const int width = qMax(640, 82 * cw);
-		const int height = qMax(440, static_cast<int>(sim_->cpu.nlines + 2) * lh + 16);
+		const int height = qMax(440, static_cast<int>(sim_->terminal().nlines() + 2) * lh + 16);
 		if (size() != QSize(width, height))
 			setFixedSize(width, height);
 		update();
@@ -75,7 +75,7 @@ protected:
 		const int cell = 8;
 		const int size = GSXY * cell;
 
-		if (sim_->cpu.drawit)
+		if (sim_->terminal().drawit())
 		{
 			p.setPen(Qt::black);
 			p.setBrush(Qt::NoBrush);
@@ -87,18 +87,18 @@ protected:
 			}
 			for (int i = 0; i < GSXY * GSXY; ++i)
 			{
-				if (sim_->cpu.screen[i] == MIPS_WHITE) continue;
+				if (sim_->terminal().screen()[i] == MIPS_WHITE) continue;
 				const int x = i % GSXY;
 				const int y = GSXY - 1 - i / GSXY;
 				p.fillRect(originX + cell * x, originY + cell * y,
-				           cell + 1, cell + 1, mipsColor(sim_->cpu.screen[i]));
+				           cell + 1, cell + 1, mipsColor(sim_->terminal().screen()[i]));
 			}
 		}
 
 		QFont font = monospaceFont(9);
 		p.setFont(font);
 		QFontMetrics fm(font);
-		QString terminal = fromUtf8(sim_->cpu.Terminal);
+		QString terminal = fromUtf8(sim_->terminal().text());
 		const QStringList lines = terminal.split(QLatin1Char('\n'));
 		int lineIndex = 0;
 		for (const auto& line : lines)
@@ -107,10 +107,10 @@ protected:
 			++lineIndex;
 		}
 
-		if (sim_->cpu.keyboard == 1)
+		if (sim_->terminal().keyboard() == 1)
 		{
-			const int x = 2 + static_cast<int>(sim_->cpu.ncols) * cw;
-			const int y = static_cast<int>(sim_->cpu.nlines) * lh + 2;
+			const int x = 2 + static_cast<int>(sim_->terminal().ncols()) * cw;
+			const int y = static_cast<int>(sim_->terminal().nlines()) * lh + 2;
 			p.fillRect(x, y, 2, qMax(2, lh - 2), Qt::black);
 		}
 	}
@@ -175,14 +175,14 @@ IOView::IOView(Simulator* sim, QWidget* parent)
 void IOView::refresh()
 {
 	canvas_->refreshCanvas();
-	if (!sim_->cpu.drawit && sim_->cpu.nlines != lastNLines_)
+	if (!sim_->terminal().drawit() && sim_->terminal().nlines() != lastNLines_)
 	{
-		const int textHeight = static_cast<int>(sim_->cpu.nlines + 2) * canvas_->lineHeight();
+		const int textHeight = static_cast<int>(sim_->terminal().nlines() + 2) * canvas_->lineHeight();
 		if (textHeight > viewport()->height())
 			verticalScrollBar()->setValue(verticalScrollBar()->maximum());
 		else
 			verticalScrollBar()->setValue(0);
-		lastNLines_ = sim_->cpu.nlines;
+		lastNLines_ = sim_->terminal().nlines();
 	}
 	canvas_->update();
 }

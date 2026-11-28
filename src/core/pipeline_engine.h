@@ -5,6 +5,8 @@
 
 namespace qtmips64 {
 
+class Terminal;
+
 struct PipelineConfig
 {
 	bool forwarding = true;
@@ -13,13 +15,12 @@ struct PipelineConfig
 };
 
 // Thin controller around the existing pipeline stages.  It owns no state:
-// processor and pipeline are owned by Simulator.  The first iteration only
-// moves configuration and tick orchestration out of Simulator; the stage
-// functions in pipeline.cpp remain unchanged.
+// processor and pipeline are owned by Simulator; the terminal owns the MMIO
+// registers used by the MEM stage.
 class PipelineEngine
 {
 public:
-	PipelineEngine(processor& cpu, pipeline& pipe);
+	PipelineEngine(processor& cpu, pipeline& pipe, Terminal& terminal);
 
 	void configure(const PipelineConfig& config) { config_ = config; }
 	const PipelineConfig& config() const { return config_; }
@@ -38,6 +39,7 @@ private:
 
 	processor& cpu_;
 	pipeline& pipe_;
+	Terminal& terminal_;
 	PipelineConfig config_;
 };
 

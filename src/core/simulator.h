@@ -55,6 +55,9 @@ public:
 	History& history() { return history_; }
 	const History& history() const { return history_; }
 
+	Terminal& terminal() { return terminal_; }
+	const Terminal& terminal() const { return terminal_; }
+
 	// Last loaded file.  It is used by reload() and shown in the title bar.
 	std::filesystem::path lastFile;
 
@@ -105,7 +108,7 @@ public:
 
 	void refreshTerminalMetrics();
 
-	bool waitingForInput() const { return cpu.keyboard != 0; }
+	bool waitingForInput() const { return terminal_.waitingForInput(); }
 	bool halted() const { return cpu.status == HALTED; }
 
 	const std::string& errorText() const { return errorText_; }

@@ -2,6 +2,7 @@
 #include "pipeline_engine.h"
 
 #include "pipeline_internal.h"
+#include "terminal.h"
 #include "types.h"
 #include "utils.h"
 
@@ -17,6 +18,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 	WORD64  u;
 	SIGNED64 s;
 	BOOL condition, mmio;
+	BYTE* mmioBytes = terminal_.mmio().data();
 
 	pipe_.mem_wb.active = FALSE;
 	if (!pipe_.ex_mem.active) return EMPTY;
@@ -52,7 +54,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 			{
 			case I_LB:
 				if (mmio)
-					b = loadRaw<BYTE>(&cpu_.mm[ptr - MMIO]);
+					b = loadRaw<BYTE>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					if (cpu_.dstat[ptr] == VACANT) status = DATA_ERR;
@@ -63,7 +65,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 				break;
 			case I_LBU:
 				if (mmio)
-					b = loadRaw<BYTE>(&cpu_.mm[ptr - MMIO]);
+					b = loadRaw<BYTE>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					if (cpu_.dstat[ptr] == VACANT) status = DATA_ERR;
@@ -80,7 +82,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 					break;
 				}
 				if (mmio)
-					h = loadRaw<WORD16>(&cpu_.mm[ptr - MMIO]);
+					h = loadRaw<WORD16>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					for (i = 0; i < 2; i++)
@@ -98,7 +100,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 					break;
 				}
 				if (mmio)
-					h = loadRaw<WORD16>(&cpu_.mm[ptr - MMIO]);
+					h = loadRaw<WORD16>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					for (i = 0; i < 2; i++)
@@ -116,7 +118,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 					break;
 				}
 				if (mmio)
-					w = loadRaw<WORD32>(&cpu_.mm[ptr - MMIO]);
+					w = loadRaw<WORD32>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					for (i = 0; i < 4; i++)
@@ -134,7 +136,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 					break;
 				}
 				if (mmio)
-					w = loadRaw<WORD32>(&cpu_.mm[ptr - MMIO]);
+					w = loadRaw<WORD32>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					for (i = 0; i < 4; i++)
@@ -154,7 +156,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 					break;
 				}
 				if (mmio)
-					pipe_.mem_wb.LMD = loadRaw<WORD64>(&cpu_.mm[ptr - MMIO]);
+					pipe_.mem_wb.LMD = loadRaw<WORD64>(&mmioBytes[ptr - MMIO]);
 				else
 				{
 					for (i = 0; i < 8; i++)
@@ -193,7 +195,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 				if (!mmio) cpu_.dstat[ptr] = WRITTEN;
 				b = static_cast<BYTE>(cpu_.rreg[rB].val);
 				if (!mmio) storeRaw<BYTE>(&cpu_.data[ptr], b);
-				else storeRaw<BYTE>(&cpu_.mm[ptr - MMIO], b);
+				else storeRaw<BYTE>(&mmioBytes[ptr - MMIO], b);
 				break;
 			case I_SH:
 				if (ptr % 2 != 0)
@@ -205,7 +207,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 				if (!mmio) for (i = 0; i < 2; i++) cpu_.dstat[ptr + i] = WRITTEN;
 				h = (WORD16)cpu_.rreg[rB].val;
 				if (!mmio) storeRaw<WORD16>(&cpu_.data[ptr], h);
-				else storeRaw<WORD16>(&cpu_.mm[ptr - MMIO], h);
+				else storeRaw<WORD16>(&mmioBytes[ptr - MMIO], h);
 				break;
 			case I_SW:
 				if (ptr % 4 != 0)
@@ -216,7 +218,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 				if (!mmio) for (i = 0; i < 4; i++) cpu_.dstat[ptr + i] = WRITTEN;
 				w = static_cast<WORD32>(cpu_.rreg[rB].val);
 				if (!mmio) storeRaw<WORD32>(&cpu_.data[ptr], w);
-				else storeRaw<WORD32>(&cpu_.mm[ptr - MMIO], w);
+				else storeRaw<WORD32>(&mmioBytes[ptr - MMIO], w);
 				break;
 			case I_SD:
 			case I_S_D:
@@ -227,7 +229,7 @@ int PipelineEngine::mem_stage(int* rawreg)
 				}
 				if (!mmio) for (i = 0; i < 8; i++) cpu_.dstat[ptr + i] = WRITTEN;
 				if (!mmio) storeRaw<WORD64>(&cpu_.data[ptr], cpu_.rreg[rB].val);
-				else storeRaw<WORD64>(&cpu_.mm[ptr - MMIO], cpu_.rreg[rB].val);
+				else storeRaw<WORD64>(&mmioBytes[ptr - MMIO], cpu_.rreg[rB].val);
 				break;
 			default:
 				break;

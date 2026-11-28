@@ -113,37 +113,69 @@ val: .word 0x12345678
 
 void testTerminal()
 {
-	Terminal terminal;
-	processor cpu{};
+	Memory memory;
+	memory.resize(0x100, 0x100);
+	Terminal terminal(memory);
+	auto mmio = terminal.mmio();
 
-	cpu.mm[0] = 1;
-	storeRaw<WORD64>(&cpu.mm[8], static_cast<WORD64>(42));
-	check(terminal.update(cpu) == 0, "Terminal::update de impresión no debe esperar entrada");
-	check(cpu.Terminal == "42\n", "Terminal debe imprimir un entero");
+	mmio[0] = 1;
+	storeRaw<WORD64>(&mmio[8], static_cast<WORD64>(42));
+	check(terminal.update() == 0, "Terminal::update de impresión no debe esperar entrada");
+	check(terminal.text() == "42\n", "Terminal debe imprimir un entero");
 
-	cpu.mm[0] = 6;
-	terminal.update(cpu);
-	check(cpu.Terminal.empty(), "Terminal debe limpiar el texto");
+	mmio[0] = 6;
+	terminal.update();
+	check(terminal.text().empty(), "Terminal debe limpiar el texto");
 
-	cpu.mm[0] = 8;
-	check(terminal.update(cpu) == 1, "Terminal debe indicar espera de teclado");
-	check(cpu.keyboard == 1, "Terminal debe activar modo teclado 1");
+	mmio[0] = 8;
+	check(terminal.update() == 1, "Terminal debe indicar espera de teclado");
+	check(terminal.keyboard() == 1, "Terminal debe activar modo teclado 1");
 
-	check(!terminal.inputChar(cpu, '1', false).consumed, "el primer dígito no consume la entrada");
-	check(!terminal.inputChar(cpu, '2', false).consumed, "el segundo dígito no consume la entrada");
-	check(!terminal.inputChar(cpu, '3', false).consumed, "el tercer dígito no consume la entrada");
-	const auto result = terminal.inputChar(cpu, 13, false);
+	check(!terminal.inputChar('1', false).consumed, "el primer dígito no consume la entrada");
+	check(!terminal.inputChar('2', false).consumed, "el segundo dígito no consume la entrada");
+	check(!terminal.inputChar('3', false).consumed, "el tercer dígito no consume la entrada");
+	const auto result = terminal.inputChar(13, false);
 	check(result.consumed, "Enter debe consumir la entrada");
-	check(cpu.mm[8] == 123, "Terminal debe convertir la línea a número");
-	check(cpu.keyboard == 0, "Terminal debe desactivar el modo teclado");
+	check(mmio[8] == 123, "Terminal debe convertir la línea a número");
+	check(terminal.keyboard() == 0, "Terminal debe desactivar el modo teclado");
 
-	cpu.keyboard = 2;
-	const auto key = terminal.inputChar(cpu, 'A', true);
+	mmio[0] = 9;
+	check(terminal.update() == 1, "Terminal debe indicar espera de teclado 2");
+	const auto key = terminal.inputChar('A', true);
 	check(key.consumed && key.resume, "teclado 2 debe consumir y devolver resume");
 
-	cpu.Terminal = "ab\ncde";
-	terminal.refreshMetrics(cpu);
-	check(cpu.nlines == 1 && cpu.ncols == 3, "refreshMetrics debe recalcular líneas y columnas");
+	mmio[0] = 6;
+	terminal.update();
+	const char message[] = "ab\ncde";
+	auto data = memory.data();
+	for (std::size_t i = 0; i < sizeof(message); ++i)
+		data[i] = static_cast<BYTE>(message[i]);
+	mmio[0] = 4;
+	storeRaw<WORD64>(&mmio[8], static_cast<WORD64>(0));
+	terminal.update();
+	check(terminal.text() == "ab\ncde", "Terminal debe imprimir una cadena de memoria");
+	check(terminal.nlines() == 1 && terminal.ncols() == 3,
+	      "refreshMetrics debe recalcular líneas y columnas");
+
+	mmio[0] = 5;
+	storeRaw<WORD64>(&mmio[8],
+	                 (static_cast<WORD64>(2) << 40) |
+	                 (static_cast<WORD64>(3) << 32) | 0x00ff0000u);
+	terminal.update();
+	check(terminal.drawit(), "Terminal debe activar el modo gráfico");
+	check(terminal.screen()[GSXY * 3 + 2] == 0x00ff0000,
+	      "Terminal debe escribir el píxel en la pantalla de Memory");
+
+	mmio[0] = 7;
+	terminal.update();
+	check(!terminal.drawit(), "Terminal debe desactivar el modo gráfico");
+	check(terminal.screen()[GSXY * 3 + 2] == MIPS_WHITE,
+	      "Terminal debe limpiar la pantalla");
+
+	terminal.reset();
+	check(terminal.text().empty() && terminal.keyboard() == 0 &&
+	      !terminal.drawit() && mmio[0] == 0,
+	      "reset debe limpiar el estado del terminal");
 }
 
 void testSimulationStats()
@@ -230,23 +262,21 @@ void testHistory()
 
 void testPipelineEngine()
 {
+	Memory memory;
+	memory.resize(0x100, 0x100);
+	Terminal terminal(memory);
+
 	processor cpu{};
 	pipeline pipe{};
 	init_processor(&cpu, 0x100, 0x100);
 	init_pipeline(&pipe, 4, 7, 24);
 
-	std::vector<BYTE> code(0x100, 0);
-	std::vector<BYTE> cstat(0x100, 0);
-	std::vector<BYTE> data(0x100, 0);
-	std::vector<BYTE> dstat(0x100, 0);
-	std::vector<WORD32> screen(GBYTES, MIPS_WHITE);
-	cpu.code = code;
-	cpu.cstat = cstat;
-	cpu.data = data;
-	cpu.dstat = dstat;
-	cpu.screen = screen;
+	cpu.code = memory.code();
+	cpu.cstat = memory.codeStats();
+	cpu.data = memory.data();
+	cpu.dstat = memory.dataStats();
 
-	PipelineEngine engine(cpu, pipe);
+	PipelineEngine engine(cpu, pipe, terminal);
 	PipelineConfig config;
 	config.forwarding = false;
 	config.delay_slot = true;

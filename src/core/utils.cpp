@@ -444,7 +444,6 @@ void init_processor(processor* cpu, int codesize, int datasize)
 	cpu->cstat = {};
 	cpu->data = {};
 	cpu->dstat = {};
-	cpu->screen = {};
 	cpu->status = RUNNING;
 }
 

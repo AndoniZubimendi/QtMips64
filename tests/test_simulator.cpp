@@ -115,8 +115,8 @@ void testIo()
 	std::string error;
 	check(sim.loadFile(path, &error) == 0, "carga del programa de E/S: " + error);
 	runToHalt(sim);
-	check(sim.cpu.Terminal == "123\n",
-	      "la salida del terminal debe ser '123\\n', obtenida: " + sim.cpu.Terminal);
+	check(sim.terminal().text() == "123\n",
+	      "la salida del terminal debe ser '123\\n', obtenida: " + sim.terminal().text());
 	std::filesystem::remove(path);
 }
 
@@ -275,7 +275,7 @@ void testExamples()
 		check(sim.loadFile(path, &error) == 0, "carga de hola.s: " + error);
 		runToHalt(sim);
 		check(sim.halted(), "hola.s debe terminar");
-		check(sim.cpu.Terminal.find("Hola desde QtMips64") != std::string::npos,
+		check(sim.terminal().text().find("Hola desde QtMips64") != std::string::npos,
 		      "hola.s debe imprimir el saludo");
 	}
 	{
@@ -285,7 +285,7 @@ void testExamples()
 		check(sim.loadFile(path, &error) == 0, "carga de suma.s: " + error);
 		runToHalt(sim);
 		check(sim.halted(), "suma.s debe terminar");
-		check(sim.cpu.Terminal == "55\n", "suma.s debe imprimir 55");
+		check(sim.terminal().text() == "55\n", "suma.s debe imprimir 55");
 	}
 	{
 		Simulator sim;
@@ -303,7 +303,7 @@ void testExamples()
 		sim.inputChar('2');
 		sim.inputChar(13);
 		runToHalt(sim);
-		check(sim.cpu.Terminal == "42\n42\n", "eco.s debe repetir el 42");
+		check(sim.terminal().text() == "42\n42\n", "eco.s debe repetir el 42");
 	}
 #endif
 }
@@ -333,8 +333,8 @@ void testGraphics()
 	std::string error;
 	check(sim.loadFile(path, &error) == 0, "carga del programa gráfico: " + error);
 	runToHalt(sim);
-	check(sim.cpu.drawit == TRUE, "el programa gráfico debe activar el modo gráfico");
-	check(sim.cpu.screen[GSXY * 2 + 1] == 0x00ff0000,
+	check(sim.terminal().drawit() == TRUE, "el programa gráfico debe activar el modo gráfico");
+	check(sim.terminal().screen()[GSXY * 2 + 1] == 0x00ff0000,
 	      "el píxel (1,2) debe quedar en rojo");
 	std::filesystem::remove(path);
 }
@@ -370,7 +370,7 @@ void testKeyboardInput()
 	sim.inputChar(13);
 	runToHalt(sim);
 	check(sim.halted(), "el programa de entrada debe terminar");
-	check(sim.cpu.Terminal == "42\n42\n",
+	check(sim.terminal().text() == "42\n42\n",
 	      "la terminal debe reflejar el eco y la salida 42");
 	std::filesystem::remove(path);
 }
@@ -718,7 +718,7 @@ val: .byte 0, 0, 0, 0, 0, 0, 0, 0
 	check(sim.cpu.rreg[2].val == 0x34, "lb debe leer el byte escrito");
 	check(sim.cpu.rreg[3].val == 0x34, "ld debe leer el doubleword escrito");
 	check(sim.cpu.data.size() == sim.cpu.datasize, "data span debe cubrir toda la memoria de datos");
-	check(sim.cpu.screen.size() == static_cast<std::size_t>(GBYTES), "screen span debe cubrir la terminal gráfica");
+	check(sim.terminal().screen().size() == static_cast<std::size_t>(GBYTES), "screen span debe cubrir la terminal gráfica");
 	std::filesystem::remove(path);
 }
 

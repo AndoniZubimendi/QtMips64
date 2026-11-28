@@ -70,7 +70,6 @@ int Simulator::reload(std::string* error)
 
 int Simulator::openfile(const std::filesystem::path& path)
 {
-	unsigned i;
 	int res;
 
 	resetState();
@@ -79,13 +78,7 @@ int Simulator::openfile(const std::filesystem::path& path)
 	memory_.resetDataStats();
 	memory_.resetCode();
 	memory_.resetCodeStats();
-	for (i = 0; i < 16; i++) cpu.mm[i] = 0;
-	memory_.resetScreen();
-	cpu.Terminal.clear();
-	cpu.nlines = 0;
-	cpu.ncols = 0;
-	cpu.drawit = FALSE;
-	cpu.keyboard = 0;
+	terminal_.reset();
 
 	assembler_.reset();
 	if (path.empty())
