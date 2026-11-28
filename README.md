@@ -98,6 +98,18 @@ En `examples/` hay programas listos para probar:
 
 La descripción completa está en [`examples/README.md`](examples/README.md).
 
+## Releases
+
+La primera release portable de Windows se publica como ZIP, sin instalador:
+
+- `QtMips64-<versión>-win64.zip`
+- incluye `qtmips64.exe`, las DLLs/plugins de Qt, traducciones y los ejemplos;
+- no requiere tener Qt instalado en la máquina destino.
+
+El flujo de release está documentado en
+[`docs/RELEASING.md`](docs/RELEASING.md). Las versiones publicadas están en
+<https://github.com/AndoniZubimendi/QtMips64/releases>.
+
 ## Pruebas
 
 ```sh
@@ -121,7 +133,7 @@ diferencias esperadas están en [`tests/README.md`](tests/README.md).
 .
 ├── CMakeLists.txt
 ├── README.md
-├── CHANGES.md
+├── CHANGELOG.md
 ├── LICENSE               Apache License 2.0
 ├── NOTICE                atribución a WinMIPS64
 ├── src/

@@ -5,6 +5,19 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 <https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
+## 1.1.0
+
+- Primera release portable para Windows x64, distribuida como ZIP sin
+  instalador.
+- Vista de ciclos con columna fija de instrucciones y encabezado de ciclos;
+  el scroll horizontal mueve solo los ciclos.
+- Visualización de atascos RAW/WAW/WAR/estructurales y de branch stalls
+  (`BTS`/`BMS`) en el gráfico de ciclos.
+- Suite de regresión contra el pipeline oficial de WinMIPS64.
+- Ejemplos curados y renombrados.
+- Edición de registros enteros en decimal o hexadecimal y tooltips de
+  registros.
+
 ## 1.0.0
 
 - Primer port estable a Qt 6/C++17.
@@ -18,5 +31,3 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 - Pruebas automáticas del motor, ejemplos y documentación de referencia.
 - Nuevo nombre, estructura e ícono propios de QtMips64.
 - Licencia Apache 2.0, la misma del proyecto original WinMIPS64.
-- Vista de ciclos: RAW/WAW/WAR/estructurales mueven la etapa al final del
-  tramo, y se muestran los atascos de branch como BTS/BMS.
