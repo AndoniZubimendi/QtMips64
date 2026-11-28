@@ -181,13 +181,13 @@ void testExamples()
 		std::string error;
 		const auto path = std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / "eco.s";
 		check(sim.loadFile(path, &error) == LoadResult::Success, "carga de eco.s: " + error);
-		int status = 0;
+		StepOutcome outcome;
 		for (int i = 0; i < 1000; ++i)
 		{
-			status = sim.step(false);
-			if (status == WAITING_FOR_INPUT) break;
+			outcome = sim.step();
+			if (outcome.state == StepState::WaitingForInput) break;
 		}
-		check(status == WAITING_FOR_INPUT, "eco.s debe esperar entrada");
+		check(outcome.state == StepState::WaitingForInput, "eco.s debe esperar entrada");
 		sim.inputChar('4');
 		sim.inputChar('2');
 		sim.inputChar(13);
@@ -244,13 +244,13 @@ void testKeyboardInput()
 
 	std::string error;
 	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de entrada: " + error);
-	int status = 0;
+	StepOutcome outcome;
 	for (int i = 0; i < 1000; ++i)
 	{
-		status = sim.step(false);
-		if (status == WAITING_FOR_INPUT) break;
+		outcome = sim.step();
+		if (outcome.state == StepState::WaitingForInput) break;
 	}
-	check(status == WAITING_FOR_INPUT, "el programa debe esperar entrada");
+	check(outcome.state == StepState::WaitingForInput, "el programa debe esperar entrada");
 	check(sim.waitingForInput(), "el simulador debe quedar en modo teclado");
 	sim.inputChar('4');
 	sim.inputChar('2');

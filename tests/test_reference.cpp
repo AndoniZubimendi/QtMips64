@@ -162,8 +162,8 @@ void runCase(const ReferenceCase& test)
 	{
 		for (int i = 0; i < 200000 && !sim.halted(); ++i)
 		{
-			const int status = sim.step(false);
-			if (status == WAITING_FOR_INPUT) break;
+			const StepOutcome outcome = sim.step();
+			if (outcome.state == StepState::WaitingForInput) break;
 		}
 
 		check(sim.halted(), std::string(test.name) + ": debe terminar");

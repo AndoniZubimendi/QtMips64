@@ -16,6 +16,7 @@ int main()
 	qtmips64::tests::testKeyboardInput();
 	qtmips64::tests::testErrors();
 	qtmips64::tests::testArchitectureAndReset();
+	qtmips64::tests::testStepOutcomeEvents();
 	qtmips64::tests::testSimulatorAccessors();
 	qtmips64::tests::testPipelineOptions();
 	qtmips64::tests::testStructuralStallAccounting();

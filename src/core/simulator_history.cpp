@@ -1,47 +1,42 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "simulator.h"
 
-#include <string>
-
 namespace qtmips64 {
 
-void Simulator::check_stalls(const int status, const char* str, const int rawreg, std::string& txt)
+void Simulator::check_stalls(const int status, const PipelineUnit unit,
+                             const int rawreg, StepOutcome& outcome)
 {
 	if (!stats_.countDataHazard(status)) return;
 
-	const char* hazard = status == RAW ? "RAW" : status == WAW ? "WAW" : "WAR";
-	std::string mess = "  Atasco " + std::string(hazard) + " en " + std::string(str) + " (";
-	mess += rawreg < 32 ? "R" + std::to_string(rawreg)
-	                    : "F" + std::to_string(rawreg - 32);
-	mess += ")";
-	txt += mess;
+	outcome.events.push_back(
+		SimulationEvent{SimulationEventKind::DataHazard, unit, status, rawreg});
 }
 
-void Simulator::process_result(const RESULT* result, const bool show)
+void Simulator::process_result(const RESULT* result, StepOutcome& outcome)
 {
-	std::string txt;
-
 	if (result->WB == OK || result->WB == HALTED) stats_.countInstruction();
 	if (!delaySlot_ && result->ID == BRANCH_TAKEN_STALL)
 	{
 		stats_.countBranchTakenStall();
-		txt += "  Atasco Branch Taken";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::BranchTakenStall});
 	}
 	if (result->ID == BRANCH_MISPREDICTED_STALL)
 	{
 		stats_.countBranchMispredictionStall();
-		txt += "  Atasco Branch Misprediction";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::BranchMispredictionStall});
 	}
 
 	if (result->MEM == LOADS || result->MEM == DATA_ERR) stats_.countLoad();
 	if (result->MEM == STORES) stats_.countStore();
 
-	check_stalls(result->ID, "ID", result->idrr, txt);
-	check_stalls(result->EX, "EX", result->exrr, txt);
-	check_stalls(result->ADDER[0], "ADD", result->addrr, txt);
-	check_stalls(result->MULTIPLIER[0], "MUL", result->mulrr, txt);
-	check_stalls(result->DIVIDER, "DIV", result->divrr, txt);
-	check_stalls(result->MEM, "MEM", result->memrr, txt);
+	check_stalls(result->ID, PipelineUnit::Id, result->idrr, outcome);
+	check_stalls(result->EX, PipelineUnit::Ex, result->exrr, outcome);
+	check_stalls(result->ADDER[0], PipelineUnit::Add, result->addrr, outcome);
+	check_stalls(result->MULTIPLIER[0], PipelineUnit::Mul, result->mulrr, outcome);
+	check_stalls(result->DIVIDER, PipelineUnit::Div, result->divrr, outcome);
+	check_stalls(result->MEM, PipelineUnit::Mem, result->memrr, outcome);
 
 	if (result->MEM != RAW)
 	{
@@ -50,42 +45,49 @@ void Simulator::process_result(const RESULT* result, const bool show)
 		if (result->EX == STALLED)
 		{
 			stats_.countStructuralStall();
-			txt += "  Atasco Estructural en EX";
+			outcome.events.push_back(
+				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Ex});
 		}
 		if (result->DIVIDER == STALLED)
 		{
 			stats_.countStructuralStall();
-			txt += "  Atasco Estructural en FP-DIV";
+			outcome.events.push_back(
+				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Div});
 		}
 		if (result->MULTIPLIER[mulLatency_ - 1] == STALLED)
 		{
 			stats_.countStructuralStall();
-			txt += "  Atasco Estructural en FP-MUL";
+			outcome.events.push_back(
+				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Mul});
 		}
 		if (result->ADDER[addLatency_ - 1] == STALLED)
 		{
 			stats_.countStructuralStall();
-			txt += "  Atasco Estructural en FP-ADD";
+			outcome.events.push_back(
+				SimulationEvent{SimulationEventKind::StructuralStall, PipelineUnit::Add});
 		}
 	}
 	if (result->IF == NO_SUCH_CODE_MEMORY)
 	{
-		txt += "  No existe esa dirección de código!";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::NoSuchCodeMemory});
 		cpu_.status = HALTED;
 	}
 	if (result->EX == INTEGER_OVERFLOW)
-		txt += "  Desbordamiento de número entero!";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::IntegerOverflow});
 	if (result->DIVIDER == DIVIDE_BY_ZERO)
-		txt += "  División por Cero en DIV!";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::DivideByZero});
 	if (result->MEM == DATA_ERR)
-		txt += "  Memoria no inicializada en MEM!";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::UninitializedMemory});
 	if (result->MEM == NO_SUCH_DATA_MEMORY)
-		txt += "  No existe esa dirección de datos!";
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::NoSuchDataMemory});
 	if (result->MEM == DATA_MISALIGNED)
-		txt += "  Error Fatal - LOAD/STORE de memoria mal alineado!";
-
-	if (show)
-		statusText_ = txt.empty() ? "Listo" : txt;
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::MisalignedMemory});
 }
 
 } // namespace qtmips64

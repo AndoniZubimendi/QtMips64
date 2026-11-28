@@ -15,6 +15,7 @@
 #include "memory.h"
 #include "pipeline_engine.h"
 #include "simulation_stats.h"
+#include "step_outcome.h"
 #include "terminal.h"
 #include "types.h"
 #include "utils.h"
@@ -113,11 +114,11 @@ public:
 	// Re-load lastFile.  Returns Success when there is nothing to reload.
 	LoadResult reload(std::string* error = nullptr);
 
-	// Execute one clock cycle.  Returns OK, HALTED or WAITING_FOR_INPUT.
-	int step(bool showStatus = true);
+	// Execute one clock cycle.
+	StepOutcome step();
 
 	// Execute up to count cycles, stopping early on halt or input.
-	int stepMulti(int count, bool showStatus = true);
+	StepOutcome stepMulti(int count);
 
 	void toggleBreakpoint(WORD32 address);
 
@@ -176,9 +177,9 @@ private:
 
 	LoadResult openfile(const std::filesystem::path& path);
 
-	void process_result(const RESULT* result, bool show);
-	int one_cycle(const pipeline* pipearg, processor* cpuarg, bool show);
-	void check_stalls(int status, const char* str, int rawreg, std::string& txt);
+	void process_result(const RESULT* result, StepOutcome& outcome);
+	StepOutcome one_cycle(const pipeline* pipearg, processor* cpuarg);
+	void check_stalls(int status, PipelineUnit unit, int rawreg, StepOutcome& outcome);
 
 	void setParseError(int line, const std::string& detail = std::string());
 	void setDataLine(unsigned index, const char* line);

@@ -44,6 +44,41 @@ val: .word 7
 	std::filesystem::remove(path);
 }
 
+void testStepOutcomeEvents()
+{
+	Simulator sim;
+	const auto path = writeProgram("step_outcome", R"(
+.data
+val: .word 7
+.text
+    ld r1, val(r0)
+    dadd r2, r1, r1
+    halt
+)");
+
+	std::string error;
+	check(sim.loadFile(path, &error) == LoadResult::Success,
+	      "carga del programa de StepOutcome: " + error);
+	sim.setForwarding(false);
+
+	bool sawRaw = false;
+	for (int i = 0; i < 100 && !sim.halted(); ++i)
+	{
+		const StepOutcome outcome = sim.step();
+		for (const SimulationEvent& event : outcome.events)
+		{
+			if (event.kind == SimulationEventKind::DataHazard &&
+			    event.status == RAW &&
+			    event.unit == PipelineUnit::Id &&
+			    event.reg == 1)
+				sawRaw = true;
+		}
+	}
+
+	check(sawRaw, "StepOutcome debe reportar el RAW de ID en eventos");
+	std::filesystem::remove(path);
+}
+
 void testSimulatorAccessors()
 {
 	Simulator sim;

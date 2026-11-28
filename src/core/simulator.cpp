@@ -133,60 +133,56 @@ void Simulator::toggleBreakpoint(const WORD32 address)
 	}
 }
 
-int Simulator::one_cycle(const pipeline* pipearg, processor* cpuarg, const bool show)
+StepOutcome Simulator::one_cycle(const pipeline* pipearg, processor* cpuarg)
 {
-	int status = 0;
+	StepOutcome outcome;
 	RESULT result{};
 
-	if (cpuarg->status == HALTED) return HALTED;
+	if (cpuarg->status == HALTED)
+	{
+		outcome.state = StepState::Halted;
+		return outcome;
+	}
 
 	engine_.configure({forwarding_, delaySlot_, branchTargetBuffer_});
-	status = engine_.tick(result);
+	const int status = engine_.tick(result);
 
 	stats_.cycles++;
-	process_result(&result, show);
+	process_result(&result, outcome);
 	history_.update(*pipearg, *cpuarg, result, stats_.cycles);
-	if (terminal_.update()) return WAITING_FOR_INPUT;
+	if (terminal_.update())
+	{
+		outcome.state = StepState::WaitingForInput;
+		return outcome;
+	}
 	if (status == HALTED)
 	{
 		cpuarg->status = HALTED;
-		return HALTED;
+		outcome.state = StepState::Halted;
 	}
 
-	return status;
+	return outcome;
 }
 
-int Simulator::step(const bool showStatus)
+StepOutcome Simulator::step()
 {
-	if (cpu_.status == HALTED)
-	{
-		if (showStatus) statusText_ = "Simulación finalizada";
-		return HALTED;
-	}
-
-	const int status = one_cycle(&pipe_, &cpu_, showStatus ? true : false);
-	if (status == WAITING_FOR_INPUT)
-		statusText_ = "Esperando Entrada";
-	return status;
+	return one_cycle(&pipe_, &cpu_);
 }
 
-int Simulator::stepMulti(const int count, const bool showStatus)
+StepOutcome Simulator::stepMulti(const int count)
 {
-	int status = 0;
+	StepOutcome outcome;
 	simulationRunning_ = true;
 	for (int i = 0; i < count - 1; i++)
 	{
-		status = one_cycle(&pipe_, &cpu_, false);
-		if (status) break;
+		outcome = one_cycle(&pipe_, &cpu_);
+		if (outcome.state != StepState::Running) break;
 	}
-	if (status == 0)
-		status = one_cycle(&pipe_, &cpu_, showStatus ? true : false);
-
-	if (status == WAITING_FOR_INPUT)
-		statusText_ = "Esperando Entrada";
+	if (outcome.state == StepState::Running)
+		outcome = one_cycle(&pipe_, &cpu_);
 
 	simulationRunning_ = false;
-	return status;
+	return outcome;
 }
 
 } // namespace qtmips64

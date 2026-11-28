@@ -47,6 +47,7 @@ add_library(qtmips64_core STATIC
     src/core/load_result.h
     src/core/simulation_stats.h
     src/core/simulation_stats.cpp
+    src/core/step_outcome.h
     src/core/memory.h
     src/core/memory.cpp
     src/core/assembler.h

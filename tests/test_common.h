@@ -37,8 +37,8 @@ inline void runToHalt(Simulator& sim, int maxCycles = 100000)
 {
 	for (int i = 0; i < maxCycles && !sim.halted(); ++i)
 	{
-		const int status = sim.step(false);
-		if (status == WAITING_FOR_INPUT) break;
+		const StepOutcome outcome = sim.step();
+		if (outcome.state == StepState::WaitingForInput) break;
 	}
 }
 
@@ -53,6 +53,7 @@ void testGraphics();
 void testKeyboardInput();
 void testErrors();
 void testArchitectureAndReset();
+void testStepOutcomeEvents();
 void testSimulatorAccessors();
 void testPipelineOptions();
 void testStructuralStallAccounting();
