@@ -1,0 +1,21 @@
+# Normalize text files to LF.  Binary assets are excluded below.
+* text=auto eol=lf
+
+*.s text eol=lf
+*.cmake text eol=lf
+CMakeLists.txt text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+
+# Windows scripts keep native CRLF line endings.
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary resources.
+*.png binary
+*.ico binary
+*.icns binary
+*.pdf binary
+*.zip binary

@@ -24,9 +24,10 @@ El port compila y funciona en Linux con Qt 6.12. Fue verificado con:
 - persistencia de opciones, último directorio y último archivo;
 - pruebas automáticas del motor (`ctest`).
 
-Todavía no se compiló en Windows ni en macOS desde este entorno. El código es
-C++17 estándar y la UI usa únicamente Qt Widgets, pero conviene verificar con
-MSVC y con un kit de Qt de cada plataforma antes de publicar binarios.
+La release Windows x64 se compila y prueba mediante GitHub Actions. macOS
+todavía no se probó desde este entorno; conviene verificar con un kit de Qt
+antes de publicar binarios para esa plataforma. El código es C++20 estándar y
+la UI usa únicamente Qt Widgets.
 
 ## Características
 
@@ -44,7 +45,7 @@ MSVC y con un kit de Qt de cada plataforma antes de publicar binarios.
 ## Requisitos
 
 - CMake 3.21 o superior.
-- Un compilador con C++17.
+- Un compilador con C++20.
 - Qt 6.2 o superior con el módulo **Widgets**.
 - Ninja (recomendado) o el generador nativo de la plataforma.
 
@@ -137,6 +138,12 @@ configuraciones de forwarding, delay slot y BTB contra valores de referencia
 generados con el `pipeline.cpp` oficial de WinMIPS64. Los detalles y las
 diferencias esperadas están en [`tests/README.md`](tests/README.md).
 
+## Estilo de código
+
+Las convenciones de formato, llaves, indentación y nombres están en
+[`docs/STYLE.md`](docs/STYLE.md). La configuración para editores y
+`clang-format` está en `.editorconfig` y `.clang-format`.
+
 ## Estructura
 
 ```text
@@ -163,7 +170,7 @@ diferencias esperadas están en [`tests/README.md`](tests/README.md).
 ├── tests/                pruebas del motor
 ├── examples/             programas MIPS64 de ejemplo
 ├── resources/            ícono, recursos Qt y recurso de Windows
-└── docs/                 documentación heredada de WinMIPS64
+└── docs/                 referencia, release y guías de estilo
 ```
 
 La UI mantiene la organización MDI del original: una ventana principal con
@@ -177,7 +184,7 @@ El port se hizo en una rama separada para no alterar el proyecto MFC original.
 En esta rama:
 
 - se eliminaron la solución de Visual Studio y el código MFC;
-- el motor se adaptó a C++17 portable;
+- el motor se adaptó a C++20 portable;
 - la interfaz se reimplementó con Qt Widgets;
 - los archivos `.ini`, `.las` y `.pth` de Windows se reemplazaron por
   `QSettings`;

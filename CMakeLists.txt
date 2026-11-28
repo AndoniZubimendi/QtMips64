@@ -161,6 +161,13 @@ target_compile_definitions(qtmips64_reference_tests PRIVATE
     QTMIPS64_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME qtmips64_reference COMMAND qtmips64_reference_tests)
 
+set_tests_properties(
+    qtmips64_core
+    qtmips64_components
+    qtmips64_reference
+    PROPERTIES TIMEOUT 120
+)
+
 install(TARGETS qtmips64
     BUNDLE DESTINATION .
     RUNTIME DESTINATION bin
