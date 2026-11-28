@@ -10,6 +10,8 @@
 #include <iostream>
 #include <string>
 
+using namespace qtmips64;
+
 namespace {
 
 int failures = 0;

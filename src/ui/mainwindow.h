@@ -13,6 +13,8 @@ class QMdiArea;
 class QMdiSubWindow;
 class QTimer;
 
+namespace qtmips64 {
+
 class CodeView;
 class RegistersView;
 class DataView;
@@ -123,3 +125,5 @@ private:
 	QMdiSubWindow* addView(const QString& title, QWidget* view,
 	                       int width, int height, bool visible);
 };
+
+} // namespace qtmips64

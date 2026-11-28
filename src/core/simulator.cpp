@@ -10,6 +10,8 @@
 #include <istream>
 #include <string>
 
+namespace qtmips64 {
+
 constexpr auto MAX_LINE = 200;
 
 namespace {
@@ -1827,3 +1829,5 @@ int Simulator::stepMulti(int count, bool showStatus)
 	simulation_running = false;
 	return status;
 }
+
+} // namespace qtmips64

@@ -32,6 +32,8 @@
 
 #include <filesystem>
 
+namespace qtmips64 {
+
 namespace {
 
 std::filesystem::path toPath(const QString& text)
@@ -791,3 +793,5 @@ void MainWindow::dropEvent(QDropEvent* event)
 		loadFileInternal(path);
 	event->acceptProposedAction();
 }
+
+} // namespace qtmips64

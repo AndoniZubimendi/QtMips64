@@ -8,6 +8,8 @@
 #include <QFontDatabase>
 #include <QString>
 
+namespace qtmips64 {
+
 inline QFont monospaceFont(int pointSize = 10)
 {
 	QFont font = QFontDatabase::systemFont(QFontDatabase::FixedFont);
@@ -44,3 +46,5 @@ inline QString fromUtf8(const std::string& text)
 	}
 	return result;
 }
+
+} // namespace qtmips64

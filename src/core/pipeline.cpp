@@ -47,6 +47,8 @@
 #include "types.h"
 #include "utils.h"
 
+namespace qtmips64 {
+
 /* get instruction type */
 
 constexpr auto MMIO = 0x10000;
@@ -1876,3 +1878,5 @@ int clock_tick(pipeline* pipe, processor* mips, BOOL forwarding, BOOL delay_slot
 
 	return OK;
 }
+
+} // namespace qtmips64

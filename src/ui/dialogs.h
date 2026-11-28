@@ -6,6 +6,8 @@
 class QLineEdit;
 class QSpinBox;
 
+namespace qtmips64 {
+
 class HexValueDialog : public QDialog
 {
 public:
@@ -63,3 +65,5 @@ private:
 	QSpinBox* mulLatency_;
 	QSpinBox* divLatency_;
 };
+
+} // namespace qtmips64

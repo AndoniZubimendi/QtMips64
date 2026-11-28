@@ -17,6 +17,8 @@
 #include <string>
 #include <vector>
 
+namespace qtmips64 {
+
 class Simulator
 {
 public:
@@ -164,3 +166,5 @@ private:
 	void setDataLine(unsigned index, const char* line);
 	void setCodeLine(unsigned index, const char* line);
 };
+
+} // namespace qtmips64

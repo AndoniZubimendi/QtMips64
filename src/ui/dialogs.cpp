@@ -12,6 +12,8 @@
 #include <QSpinBox>
 #include <QVBoxLayout>
 
+namespace qtmips64 {
+
 HexValueDialog::HexValueDialog(QWidget* parent, const QString& title,
                                const QString& name, const QString& value,
                                int maxDigits)
@@ -218,3 +220,5 @@ int ArchitectureDialog::dataBits() const { return dataBits_->value(); }
 int ArchitectureDialog::addLatency() const { return addLatency_->value(); }
 int ArchitectureDialog::mulLatency() const { return mulLatency_->value(); }
 int ArchitectureDialog::divLatency() const { return divLatency_->value(); }
+
+} // namespace qtmips64

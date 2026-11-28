@@ -1,6 +1,8 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "history.h"
 
+namespace qtmips64 {
+
 namespace {
 
 const char* causeName(int cause)
@@ -135,3 +137,5 @@ std::string cycleCellLabel(const record& history, int index)
 	}
 	return stageChanged ? stageName(cell.stage, cell.substage) : std::string();
 }
+
+} // namespace qtmips64

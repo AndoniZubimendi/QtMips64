@@ -8,12 +8,15 @@
 #include <QTextBrowser>
 #include <QWidget>
 
+class QLabel;
+
+namespace qtmips64 {
+
 class Simulator;
 class CodeCanvas;
 class RegistersCanvas;
 class DataCanvas;
 class CyclesModel;
-class QLabel;
 class InstructionsCanvas;
 class IOCanvas;
 
@@ -139,3 +142,5 @@ private:
 	IOCanvas* canvas_;
 	WORD32 lastNLines_;
 };
+
+} // namespace qtmips64

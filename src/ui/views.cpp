@@ -23,6 +23,8 @@
 #include <cstring>
 #include <QStringList>
 
+namespace qtmips64 {
+
 namespace {
 
 QString word64ToHex(WORD64 value)
@@ -1240,3 +1242,5 @@ void IOView::notifyInputChanged()
 {
 	emit inputChanged();
 }
+
+} // namespace qtmips64

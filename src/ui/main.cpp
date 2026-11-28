@@ -11,6 +11,8 @@
 
 #include <clocale>
 
+using namespace qtmips64;
+
 int main(int argc, char* argv[])
 {
 	QApplication app(argc, argv);

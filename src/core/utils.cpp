@@ -9,6 +9,8 @@
 #include <cstdlib>
 #include "utils.h"
 
+namespace qtmips64 {
+
 /* Architectural globals */
 
 int bits(int num)
@@ -515,3 +517,5 @@ char* registerName(int regnum, char* buffer, BOOL registerAsNumber) {
 
 	return buffer;
 }
+
+} // namespace qtmips64

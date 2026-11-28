@@ -15,6 +15,8 @@
 #include <span>
 #include <string>
 
+namespace qtmips64 {
+
 constexpr bool FALSE = false;
 constexpr bool TRUE = true;
 
@@ -432,3 +434,5 @@ inline void storeRaw(void* ptr, T value)
 	for (std::size_t i = 0; i < sizeof(T); ++i)
 		bytes[i] = static_cast<BYTE>(value >> (8 * i));
 }
+
+} // namespace qtmips64

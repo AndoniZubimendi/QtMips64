@@ -5,6 +5,8 @@
 
 #include <string_view>
 
+namespace qtmips64 {
+
 extern int bits(int);
 extern int sprintnbits(char*, WORD32, int);
 extern WORD32 pack32(const BYTE*);
@@ -35,3 +37,5 @@ extern void init_processor(processor*, int, int);
 extern void init_pipeline(pipeline*, int, int, int);
 extern int clock_tick(pipeline*, processor*, BOOL, BOOL, BOOL, RESULT*);
 extern char* registerName(int regnum, char* buffer, BOOL registerAsNumber);
+
+} // namespace qtmips64
