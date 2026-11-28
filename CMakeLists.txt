@@ -42,7 +42,7 @@ qt_add_executable(qtmips64
 target_link_libraries(qtmips64 PRIVATE qtmips64_core Qt6::Widgets)
 
 if (WIN32)
-    file(TO_NATIVE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/qtmips64.ico"
+    file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/qtmips64.ico"
          QTMIPS64_ICON_PATH)
     configure_file(resources/qtmips64.rc.in
                    "${CMAKE_CURRENT_BINARY_DIR}/qtmips64.rc" @ONLY)
