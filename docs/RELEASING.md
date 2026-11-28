@@ -48,6 +48,7 @@ El ZIP contiene:
 QtMips64-1.1.0-win64/
   qtmips64.exe
   Qt6*.dll
+  msvcp140.dll / vcruntime140.dll
   platforms/qwindows.dll
   translations/qtbase_es.qm
   examples/

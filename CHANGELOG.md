@@ -8,7 +8,7 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 ## 1.1.0
 
 - Primera release portable para Windows x64, distribuida como ZIP sin
-  instalador.
+  instalador, con runtime MSVC y traducciones incluidas.
 - Vista de ciclos con columna fija de instrucciones y encabezado de ciclos;
   el scroll horizontal mueve solo los ciclos.
 - Visualización de atascos RAW/WAW/WAR/estructurales y de branch stalls

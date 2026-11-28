@@ -17,7 +17,9 @@ int main(int argc, char* argv[])
 	std::setlocale(LC_NUMERIC, "C");
 
 	QTranslator qtTranslator;
-	if (qtTranslator.load("qtbase_es", QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+	const QString translationsPath = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
+	if (qtTranslator.load("qtbase_es", translationsPath) ||
+	    qtTranslator.load("qt_es", translationsPath))
 		QApplication::installTranslator(&qtTranslator);
 	QApplication::setApplicationName("QtMips64");
 	QApplication::setOrganizationName("QtMips64");

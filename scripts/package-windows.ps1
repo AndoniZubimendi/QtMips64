@@ -32,6 +32,19 @@ if ($LASTEXITCODE -ne 0) {
     throw "windeployqt falló con código $LASTEXITCODE."
 }
 
+# Para que el ZIP sea realmente portable, copiar las DLLs del runtime MSVC en
+# lugar de depender de ejecutar vc_redist.x64.exe.
+if ($env:VCToolsRedistDir) {
+    $crtRoot = Join-Path $env:VCToolsRedistDir "x64"
+    $crtDir = Get-ChildItem $crtRoot -Directory -ErrorAction SilentlyContinue |
+        Where-Object { $_.Name -like "Microsoft.VC*.CRT" } |
+        Select-Object -First 1
+    if ($crtDir) {
+        Copy-Item (Join-Path $crtDir.FullName "*.dll") $stage -Force
+    }
+}
+Remove-Item (Join-Path $stage "vc_redist.x64.exe") -ErrorAction SilentlyContinue
+
 Copy-Item (Join-Path $root "examples") $stage -Recurse
 Copy-Item (Join-Path $root "docs") $stage -Recurse
 Copy-Item (Join-Path $root "README.md") $stage
