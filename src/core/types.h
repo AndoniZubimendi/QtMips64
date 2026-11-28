@@ -12,6 +12,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
+#include <span>
 #include <string>
 
 constexpr bool FALSE = false;
@@ -319,12 +320,12 @@ struct processor
 	int    status;
 	WORD32 codesize;
 	WORD32 datasize;
-	BYTE* code;
-	BYTE* cstat;
-	BYTE* data;
-	BYTE* dstat;
+	std::span<BYTE> code;
+	std::span<BYTE> cstat;
+	std::span<BYTE> data;
+	std::span<BYTE> dstat;
 	BYTE   mm[16];
-	WORD32* screen;
+	std::span<WORD32> screen;
 	WORD32 nlines;
 	WORD32 ncols;
 	BOOL drawit;

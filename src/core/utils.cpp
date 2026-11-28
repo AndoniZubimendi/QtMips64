@@ -438,8 +438,11 @@ void init_processor(processor* cpu, int codesize, int datasize)
 	cpu->PC = 0;
 	cpu->codesize = codesize;
 	cpu->datasize = datasize;
-	cpu->code = nullptr;
-	cpu->data = nullptr;
+	cpu->code = {};
+	cpu->cstat = {};
+	cpu->data = {};
+	cpu->dstat = {};
+	cpu->screen = {};
 	cpu->status = RUNNING;
 }
 

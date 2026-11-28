@@ -488,8 +488,8 @@ protected:
 				const_cast<char*>(dialog.value().toLatin1().constData()),
 				nullptr, 16);
 			unpack(value, &sim_->cpu.data[address]);
-			std::fill(sim_->cpu.dstat + address,
-			          sim_->cpu.dstat + address + STEP, WRITTEN);
+			std::fill(sim_->cpu.dstat.data() + address,
+			          sim_->cpu.dstat.data() + address + STEP, WRITTEN);
 		}
 		else if (event->button() == Qt::RightButton)
 		{
@@ -504,8 +504,8 @@ protected:
 			if (dialog.exec() != QDialog::Accepted) return;
 			number.d = atof(dialog.value().toLatin1().constData());
 			unpack(number.u, &sim_->cpu.data[address]);
-			std::fill(sim_->cpu.dstat + address,
-			          sim_->cpu.dstat + address + STEP, WRITTEN);
+			std::fill(sim_->cpu.dstat.data() + address,
+			          sim_->cpu.dstat.data() + address + STEP, WRITTEN);
 		}
 		else
 		{

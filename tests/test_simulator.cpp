@@ -3,6 +3,7 @@
 #include "simulator.h"
 #include "utils.h"
 
+#include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -693,6 +694,32 @@ void testErrors()
 	std::filesystem::remove(path);
 }
 
+void testMemoryModelConsistency()
+{
+	Simulator sim;
+	const auto path = writeProgram("mem_model", R"(
+.data
+val: .byte 0, 0, 0, 0, 0, 0, 0, 0
+.text
+    daddi r1, r0, 0x34
+    sb r1, val(r0)
+    lb r2, val(r0)
+    sd r1, val(r0)
+    ld r3, val(r0)
+    halt
+)");
+
+	std::string error;
+	check(sim.loadFile(path, &error) == 0, "carga mem_model: " + error);
+	runToHalt(sim);
+	check(sim.halted(), "mem_model debe terminar");
+	check(sim.cpu.rreg[2].val == 0x34, "lb debe leer el byte escrito");
+	check(sim.cpu.rreg[3].val == 0x34, "ld debe leer el doubleword escrito");
+	check(sim.cpu.data.size() == sim.cpu.datasize, "data span debe cubrir toda la memoria de datos");
+	check(sim.cpu.screen.size() == static_cast<std::size_t>(GBYTES), "screen span debe cubrir la terminal gráfica");
+	std::filesystem::remove(path);
+}
+
 } // namespace
 
 int main()
@@ -714,6 +741,7 @@ int main()
 	testCycleCellLabels();
 	testGraphics();
 	testKeyboardInput();
+	testMemoryModelConsistency();
 	testErrors();
 
 	if (failures != 0)

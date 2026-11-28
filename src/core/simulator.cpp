@@ -167,11 +167,11 @@ void Simulator::allocateMemory()
 
 void Simulator::bindProcessorPointers()
 {
-	cpu.code = codeMem_.data();
-	cpu.cstat = cstatMem_.data();
-	cpu.data = dataMem_.data();
-	cpu.dstat = dstatMem_.data();
-	cpu.screen = screenMem_.data();
+	cpu.code = codeMem_;
+	cpu.cstat = cstatMem_;
+	cpu.data = dataMem_;
+	cpu.dstat = dstatMem_;
+	cpu.screen = screenMem_;
 }
 
 void Simulator::clear()

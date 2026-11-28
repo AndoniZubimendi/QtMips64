@@ -377,7 +377,7 @@ static int IF(pipeline* pipe, processor* cpu, BOOL delay_slot, BOOL branch_targe
 
 	if (pipe->if_id.active) return STALLED;
 	/*
-		if (cpu->cstat!=nullptr)
+		if (!cpu->cstat.empty())
 			if (cpu->cstat[cpu->PC])
 			{
 		 //       cpu->cstat[cpu->PC]=0; // Clear Break-point
