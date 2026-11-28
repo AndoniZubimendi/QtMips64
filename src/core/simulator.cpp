@@ -13,7 +13,7 @@
 namespace qtmips64 {
 
 Simulator::Simulator()
-	: assembler_(memory_, codeSize_, dataSize_),
+	: loader_(memory_, codeSize_, dataSize_),
 	  terminal_(memory_),
 	  engine_(cpu_, pipe_, terminal_)
 {
@@ -35,7 +35,7 @@ Simulator::~Simulator() = default;
 void Simulator::allocateMemory()
 {
 	memory_.resize(codeSize_, dataSize_, cpu_);
-	assembler_.resize(codeSize_, dataSize_);
+	loader_.resize(codeSize_, dataSize_);
 }
 
 void Simulator::clear()
@@ -57,7 +57,7 @@ void Simulator::resetState()
 	clear();
 	terminal_.reset();
 	statusText_ = "Listo";
-	errorText_.clear();
+	loader_.clearError();
 }
 
 void Simulator::reset()
@@ -69,7 +69,7 @@ void Simulator::fullReset()
 {
 	memory_.resetData();
 	memory_.resetDataStats();
-	assembler_.clearDatalines();
+	loader_.clearDatalines();
 	resetState();
 }
 
@@ -92,7 +92,7 @@ void Simulator::setArchitecture(const unsigned codeBits, const unsigned dataBits
 	            static_cast<int>(mulLatency_),
 	            static_cast<int>(divLatency_));
 	allocateMemory();
-	assembler_.reset();
+	loader_.resetAssembler();
 	clear();
 	terminal_.reset();
 	statusText_ = "Arquitectura actualizada";

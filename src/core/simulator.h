@@ -9,11 +9,11 @@
 // operations below.
 //
 
-#include "assembler.h"
 #include "history.h"
 #include "load_result.h"
 #include "memory.h"
 #include "pipeline_engine.h"
+#include "program_loader.h"
 #include "simulation_stats.h"
 #include "step_outcome.h"
 #include "terminal.h"
@@ -63,11 +63,11 @@ public:
 	void setRegisterValue(std::size_t index, WORD64 value);
 	void writeData64(WORD32 address, WORD64 value);
 
-	const std::vector<std::string>& codelines() const { return assembler_.codelines(); }
-	const std::vector<std::string>& datalines() const { return assembler_.datalines(); }
-	const std::vector<std::string>& assembly() const { return assembler_.assembly(); }
-	const std::vector<std::string>& mnemonic() const { return assembler_.mnemonic(); }
-	unsigned assembledCodeSize() const { return assembler_.assembledCodeSize(); }
+	const std::vector<std::string>& codelines() const { return loader_.codelines(); }
+	const std::vector<std::string>& datalines() const { return loader_.datalines(); }
+	const std::vector<std::string>& assembly() const { return loader_.assembly(); }
+	const std::vector<std::string>& mnemonic() const { return loader_.mnemonic(); }
+	unsigned assembledCodeSize() const { return loader_.assembledCodeSize(); }
 
 	SimulationStats& stats() { return stats_; }
 	const SimulationStats& stats() const { return stats_; }
@@ -79,7 +79,7 @@ public:
 	const Terminal& terminal() const { return terminal_; }
 
 	// Last loaded file.  It is used by reload() and shown in the title bar.
-	const std::filesystem::path& lastFile() const { return lastFile_; }
+	const std::filesystem::path& lastFile() const { return loader_.lastFile(); }
 
 	int multiSteps() const { return multiSteps_; }
 	void setMultiSteps(const int value) { multiSteps_ = value; }
@@ -133,7 +133,7 @@ public:
 	bool waitingForInput() const { return terminal_.waitingForInput(); }
 	bool halted() const { return cpu_.status == HALTED; }
 
-	const std::string& errorText() const { return errorText_; }
+	const std::string& errorText() const { return loader_.errorText(); }
 
 	// Change code/data sizes and FP latencies, then reallocate everything.
 	void setArchitecture(unsigned codeBits, unsigned dataBits,
@@ -156,7 +156,6 @@ private:
 	processor cpu_{};
 	pipeline pipe_{};
 
-	std::filesystem::path lastFile_;
 	int multiSteps_ = 5;
 	bool simulationRunning_ = false;
 	bool restart_ = false;
@@ -164,27 +163,19 @@ private:
 
 	// Owned storage.  processor keeps non-owning spans into Memory.
 	Memory memory_;
-	Assembler assembler_;
+	ProgramLoader loader_;
 	Terminal terminal_;
 	PipelineEngine engine_;
 	SimulationStats stats_;
 	History history_;
 
-	std::string errorText_;
-
 	void allocateMemory();
 	void clear();
 	void resetState();
 
-	LoadResult openfile(const std::filesystem::path& path);
-
 	void process_result(const RESULT* result, StepOutcome& outcome);
 	StepOutcome one_cycle(const pipeline* pipearg, processor* cpuarg);
 	void check_stalls(int status, PipelineUnit unit, int rawreg, StepOutcome& outcome);
-
-	void setParseError(int line, const std::string& detail = std::string());
-	void setDataLine(unsigned index, const char* line);
-	void setCodeLine(unsigned index, const char* line);
 };
 
 } // namespace qtmips64

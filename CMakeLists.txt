@@ -59,6 +59,8 @@ add_library(qtmips64_core STATIC
     src/core/memory.cpp
     src/core/assembler.h
     src/core/assembler.cpp
+    src/core/program_loader.h
+    src/core/program_loader.cpp
     src/core/terminal.h
     src/core/terminal.cpp
     src/core/pipeline_engine.h
