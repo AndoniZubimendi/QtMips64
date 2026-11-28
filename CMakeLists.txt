@@ -111,6 +111,10 @@ target_compile_definitions(qtmips64_tests PRIVATE
     QTMIPS64_EXAMPLES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/examples")
 add_test(NAME qtmips64_core COMMAND qtmips64_tests)
 
+add_executable(qtmips64_components_tests tests/test_components.cpp)
+target_link_libraries(qtmips64_components_tests PRIVATE qtmips64_core)
+add_test(NAME qtmips64_components COMMAND qtmips64_components_tests)
+
 add_executable(qtmips64_reference_tests tests/test_reference.cpp)
 target_link_libraries(qtmips64_reference_tests PRIVATE qtmips64_core)
 target_compile_definitions(qtmips64_reference_tests PRIVATE
