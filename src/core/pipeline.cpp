@@ -868,7 +868,7 @@ static int EX_DIV(pipeline* pipe, processor* cpu, BOOL forwarding, int* rawreg)
 	int rA, rB;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;
-	BOOL status = EMPTY;
+	int status = EMPTY;
 
 	fpR.d = 0.0;
 

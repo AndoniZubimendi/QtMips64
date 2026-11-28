@@ -5,6 +5,7 @@
 //
 // The original project used the MFC/Windows typedefs (WORD32 = unsigned long,
 // BOOL = int, CString, ...).  WORD32 must be exactly 32 bits on every
+// platform; BOOL is now a real bool in this port.
 // platform, so this header uses the fixed width types from <cstdint>.
 //
 
@@ -56,7 +57,7 @@ using SIGNED32 = std::int32_t;
 using SIGNED64 = std::int64_t;
 
 using DWORD32 = std::uint32_t;
-using BOOL = int;
+using BOOL = bool;
 
 constexpr WORD32 makeRgb(int r, int g, int b)
 {
