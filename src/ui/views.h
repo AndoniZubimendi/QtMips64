@@ -4,6 +4,7 @@
 #include "types.h"
 
 #include <QScrollArea>
+#include <QTableView>
 #include <QTextBrowser>
 #include <QWidget>
 
@@ -11,7 +12,8 @@ class Simulator;
 class CodeCanvas;
 class RegistersCanvas;
 class DataCanvas;
-class CyclesCanvas;
+class CyclesModel;
+class QLabel;
 class InstructionsCanvas;
 class IOCanvas;
 
@@ -89,15 +91,22 @@ private:
 	Simulator* sim_;
 };
 
-class CyclesView : public QScrollArea
+class CyclesView : public QTableView
 {
 public:
 	explicit CyclesView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh(bool follow = false);
 
+protected:
+	void resizeEvent(QResizeEvent* event) override;
+	void showEvent(QShowEvent* event) override;
+
 private:
+	void updateCorner();
+
 	Simulator* sim_;
-	CyclesCanvas* canvas_;
+	CyclesModel* model_;
+	QLabel* cornerLabel_;
 };
 
 class InstructionsView : public QScrollArea

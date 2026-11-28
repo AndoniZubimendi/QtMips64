@@ -227,8 +227,9 @@ valores numéricos contra el pipeline oficial y no las etiquetas gráficas. Ver
   en el original.
 - La disposición inicial de las subventanas es un mosaico propio; el menú
   **Ventana → Mosaico** usa el mosaico estándar de `QMdiArea`.
-- La ventana de ciclos muestra el histograma de etapas; la ventana de
-  instrucciones es una vista adicional.
+- La ventana de ciclos muestra el histograma de etapas con una columna fija de
+  instrucciones y encabezado de ciclos; el desplazamiento horizontal mueve
+  solo los ciclos. La ventana de instrucciones es una vista adicional.
 - `docs/` conserva documentación de referencia heredada de WinMIPS64. No es
   documentación específica de la interfaz Qt.
 

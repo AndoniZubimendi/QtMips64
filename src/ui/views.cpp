@@ -8,6 +8,10 @@
 
 #include <QFontMetrics>
 #include <QKeyEvent>
+#include <QAbstractTableModel>
+#include <QHeaderView>
+#include <QLabel>
+#include <QStyledItemDelegate>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
@@ -732,120 +736,253 @@ void PipelineView::paintEvent(QPaintEvent*)
 // Cycles view
 // ===========================================================================
 
-class CyclesCanvas : public QWidget
+namespace {
+
+constexpr int CycleRowHeight = 14;
+constexpr int CycleColumnWidth = 32;
+
+QColor cycleStageColor(int stage)
+{
+	switch (stage)
+	{
+	case IFETCH: return mipsColor(MIPS_YELLOW);
+	case IDECODE: return mipsColor(MIPS_CYAN);
+	case INTEX: return mipsColor(MIPS_RED);
+	case MULEX: return mipsColor(MIPS_DCYAN);
+	case ADDEX: return mipsColor(MIPS_DGREEN);
+	case DIVEX: return mipsColor(MIPS_DYELLOW);
+	case MEMORY: return mipsColor(MIPS_GREEN);
+	case WRITEB: return mipsColor(MIPS_MAGENTA);
+	default: return QColor();
+	}
+}
+
+} // namespace
+
+class CyclesModel : public QAbstractTableModel
 {
 public:
-	explicit CyclesCanvas(Simulator* sim)
-		: QWidget(nullptr), sim_(sim)
+	enum Roles
 	{
-		setAttribute(Qt::WA_OpaquePaintEvent);
+		StageRole = Qt::UserRole + 1,
+		LabelRole
+	};
+
+	explicit CyclesModel(Simulator* sim, QObject* parent = nullptr)
+		: QAbstractTableModel(parent), sim_(sim)
+	{
+		veryStart_ = sim_->history[0].start_cycle;
 	}
 
-	static constexpr int RowHeight = 14;
-	static constexpr int ColumnWidth = 32;
-
-	void refreshCanvas()
+	void refresh()
 	{
-		const unsigned veryStart = sim_->history[0].start_cycle;
-		const unsigned widthCycles = sim_->cycles >= veryStart
-			? sim_->cycles - veryStart + 2 : 2;
-		const int width = qMin(2000000, static_cast<int>(widthCycles) * ColumnWidth);
-		const int height = qMax(20, static_cast<int>(sim_->entries) * RowHeight + 20);
-		if (size() != QSize(width, height))
-			setFixedSize(width, height);
-		update();
+		beginResetModel();
+		veryStart_ = sim_->history[0].start_cycle;
+		endResetModel();
 	}
 
-protected:
-	void paintEvent(QPaintEvent* event) override
+	int rowCount(const QModelIndex&) const override
 	{
-		QPainter p(this);
-		p.fillRect(event->rect(), Qt::white);
-		p.setBrush(Qt::NoBrush);
-		p.setPen(Qt::black);
-		QFont font = uiFont();
-		font.setPixelSize(11);
-		p.setFont(font);
+		return static_cast<int>(sim_->entries);
+	}
 
-		const unsigned veryStart = sim_->history[0].start_cycle;
-		const int firstRow = qMax(0, event->rect().top() / RowHeight);
-		const int lastRow = qMin(static_cast<int>(sim_->entries) - 1,
-		                         event->rect().bottom() / RowHeight + 1);
+	int columnCount(const QModelIndex&) const override
+	{
+		const unsigned width = sim_->cycles >= veryStart_
+			? sim_->cycles - veryStart_ + 2 : 2;
+		return static_cast<int>(width);
+	}
 
-		for (int i = firstRow; i <= lastRow; ++i)
+	QVariant data(const QModelIndex& index, int role) const override
+	{
+		if (!index.isValid()) return QVariant();
+		const int row = index.row();
+		if (row < 0 || row >= static_cast<int>(sim_->entries))
+			return QVariant();
+
+		const record& history = sim_->history[row];
+		if (sim_->cycles < history.start_cycle)
+			return QVariant();
+
+		const int offset = static_cast<int>(history.start_cycle) -
+		                   static_cast<int>(veryStart_);
+		const int j = index.column() - offset;
+		const int maxJ = static_cast<int>(sim_->cycles - history.start_cycle);
+		if (j < 0 || j > maxJ || j >= 500)
+			return QVariant();
+
+		const entry& cell = history.status[j];
+		if (cell.stage == 0)
+			return QVariant();
+
+		if (role == StageRole)
+			return static_cast<int>(cell.stage);
+		if (role == LabelRole || role == Qt::DisplayRole)
+			return fromUtf8(cycleCellLabel(history, j));
+		if (role == Qt::BackgroundRole)
+			return cycleStageColor(cell.stage);
+		return QVariant();
+	}
+
+	QVariant headerData(int section, Qt::Orientation orientation, int role) const override
+	{
+		if (orientation == Qt::Horizontal)
 		{
-			const unsigned myStart = sim_->history[i].start_cycle;
-			if (sim_->cycles < myStart) continue;
-			unsigned jmax = sim_->cycles - myStart;
-			if (jmax > 499) jmax = 499;
-
-			for (unsigned j = 0; j <= jmax; ++j)
-			{
-				const int stage = sim_->history[i].status[j].stage;
-				const unsigned k = j + myStart - veryStart;
-				if (k * ColumnWidth > static_cast<unsigned>(event->rect().right()) + ColumnWidth)
-					continue;
-
-				QRect box(static_cast<int>(k) * ColumnWidth, i * RowHeight,
-				          ColumnWidth, 12);
-				QColor color;
-
-				switch (stage)
-				{
-				case IFETCH: color = mipsColor(MIPS_YELLOW); break;
-				case IDECODE: color = mipsColor(MIPS_CYAN); break;
-				case INTEX: color = mipsColor(MIPS_RED); break;
-				case MULEX: color = mipsColor(MIPS_DCYAN); break;
-				case ADDEX: color = mipsColor(MIPS_DGREEN); break;
-				case DIVEX: color = mipsColor(MIPS_DYELLOW); break;
-				case MEMORY: color = mipsColor(MIPS_GREEN); break;
-				case WRITEB: color = mipsColor(MIPS_MAGENTA); break;
-				default: break;
-				}
-
-				const QString label = fromUtf8(
-					cycleCellLabel(sim_->history[i], static_cast<int>(j)));
-
-				if (stage != 0)
-				{
-					p.fillRect(box, color);
-					p.setPen(Qt::black);
-					p.drawRect(QRectF(box));
-				}
-
-				if (!label.isEmpty())
-				{
-					const QRect textRect = box.adjusted(3, 0, -1, 0);
-					p.drawText(textRect, Qt::AlignLeft | Qt::AlignVCenter, label);
-				}
-
-			}
+			if (role == Qt::DisplayRole)
+				return QString::number(veryStart_ + static_cast<unsigned>(section));
+			if (role == Qt::TextAlignmentRole)
+				return static_cast<int>(Qt::AlignCenter);
+			if (role == Qt::FontRole)
+				return monospaceFont(8);
+			return QVariant();
 		}
+
+		if (role == Qt::DisplayRole)
+		{
+			if (section < 0 || section >= static_cast<int>(sim_->entries))
+				return QString();
+			const unsigned index = sim_->history[section].IR / 4;
+			if (index < sim_->assembly.size())
+			{
+				const QString text = fromUtf8(sim_->assembly[index]);
+				if (!text.isEmpty()) return text;
+			}
+			return QString("0x%1").arg(sim_->history[section].IR, 0, 16);
+		}
+		if (role == Qt::FontRole)
+			return monospaceFont(9);
+		if (role == Qt::TextAlignmentRole)
+			return static_cast<int>(Qt::AlignLeft | Qt::AlignVCenter);
+		return QVariant();
 	}
 
 private:
 	Simulator* sim_;
+	unsigned veryStart_ = 0;
+};
+
+class CyclesDelegate : public QStyledItemDelegate
+{
+public:
+	using QStyledItemDelegate::QStyledItemDelegate;
+
+	QSize sizeHint(const QStyleOptionViewItem&, const QModelIndex&) const override
+	{
+		return QSize(CycleColumnWidth, CycleRowHeight);
+	}
+
+	void paint(QPainter* painter, const QStyleOptionViewItem& option,
+	           const QModelIndex& index) const override
+	{
+		QRect rect = option.rect;
+		painter->fillRect(rect, Qt::white);
+
+		const int stage = index.data(CyclesModel::StageRole).toInt();
+		if (stage == 0) return;
+
+		painter->fillRect(rect, cycleStageColor(stage));
+		painter->setPen(Qt::black);
+		painter->setBrush(Qt::NoBrush);
+		painter->drawRect(QRectF(rect));
+
+		const QString label = index.data(CyclesModel::LabelRole).toString();
+		if (label.isEmpty()) return;
+
+		QFont font = uiFont();
+		font.setPixelSize(11);
+		painter->setFont(font);
+		painter->drawText(rect.adjusted(3, 0, -1, 0),
+		                  Qt::AlignLeft | Qt::AlignVCenter, label);
+	}
 };
 
 CyclesView::CyclesView(Simulator* sim, QWidget* parent)
-	: QScrollArea(parent),
+	: QTableView(parent),
 	  sim_(sim),
-	  canvas_(new CyclesCanvas(sim))
+	  model_(new CyclesModel(sim, this)),
+	  cornerLabel_(new QLabel("Instrucción", this))
 {
-	setWidgetResizable(false);
-	setFrameShape(QFrame::NoFrame);
-	setMinimumSize(240, 160);
-	setWidget(canvas_);
+	setModel(model_);
+	setItemDelegate(new CyclesDelegate(this));
+	setShowGrid(false);
+	setWordWrap(false);
+	setTextElideMode(Qt::ElideRight);
+	setSelectionMode(QAbstractItemView::NoSelection);
+	setEditTriggers(QAbstractItemView::NoEditTriggers);
+	setAlternatingRowColors(false);
+	setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+	setVerticalScrollMode(QAbstractItemView::ScrollPerPixel);
+	setStyleSheet("QTableView { background: white; }");
+
+	horizontalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+	horizontalHeader()->setDefaultSectionSize(CycleColumnWidth);
+	horizontalHeader()->setMinimumSectionSize(CycleColumnWidth);
+	horizontalHeader()->setSectionsClickable(false);
+	horizontalHeader()->setFixedHeight(20);
+	horizontalHeader()->setFont(monospaceFont(8));
+
+	verticalHeader()->setSectionResizeMode(QHeaderView::Fixed);
+	verticalHeader()->setDefaultSectionSize(CycleRowHeight);
+	verticalHeader()->setMinimumSectionSize(CycleRowHeight);
+	verticalHeader()->setSectionsClickable(false);
+	verticalHeader()->setFixedWidth(190);
+	verticalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+	verticalHeader()->setFont(monospaceFont(9));
+
+	cornerLabel_->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+	cornerLabel_->setContentsMargins(4, 0, 0, 0);
+	cornerLabel_->setStyleSheet(
+		"QLabel { background: palette(button); color: palette(button-text);"
+		" border-right: 1px solid palette(mid);"
+		" border-bottom: 1px solid palette(mid); }");
+	cornerLabel_->raise();
+
+	refresh(false);
+}
+
+void CyclesView::updateCorner()
+{
+	if (!cornerLabel_) return;
+	cornerLabel_->setGeometry(0, 0, qMax(1, verticalHeader()->width()),
+	                          qMax(1, horizontalHeader()->height()));
+	cornerLabel_->raise();
+}
+
+void CyclesView::resizeEvent(QResizeEvent* event)
+{
+	QTableView::resizeEvent(event);
+	updateCorner();
+}
+
+void CyclesView::showEvent(QShowEvent* event)
+{
+	QTableView::showEvent(event);
+	updateCorner();
 }
 
 void CyclesView::refresh(bool follow)
 {
-	canvas_->refreshCanvas();
+	const int oldH = horizontalScrollBar()->value();
+	const int oldV = verticalScrollBar()->value();
+
+	model_->refresh();
+	for (int row = 0; row < model_->rowCount(QModelIndex()); ++row)
+		verticalHeader()->resizeSection(row, CycleRowHeight);
+	verticalHeader()->setDefaultSectionSize(CycleRowHeight);
+
 	if (follow)
 	{
 		horizontalScrollBar()->setValue(horizontalScrollBar()->maximum());
 		verticalScrollBar()->setValue(verticalScrollBar()->maximum());
 	}
+	else
+	{
+		horizontalScrollBar()->setValue(
+			qMin(oldH, horizontalScrollBar()->maximum()));
+		verticalScrollBar()->setValue(
+			qMin(oldV, verticalScrollBar()->maximum()));
+	}
+	updateCorner();
 }
 
 // ===========================================================================
