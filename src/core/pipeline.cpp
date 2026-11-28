@@ -63,7 +63,7 @@ int PipelineEngine::tick(RESULT& result_ref)
 
 	/* Copy Write to Read registers */
 
-	for (i = 0; i < 64; i++) mips->rreg[i] = mips->wreg[i];
+	for (i = 0; i < static_cast<int>(mips->rreg.size()); i++) mips->rreg[i] = mips->wreg[i];
 
 	return OK;
 }

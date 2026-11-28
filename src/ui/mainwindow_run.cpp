@@ -75,7 +75,7 @@ void MainWindow::runTick()
 		status = sim_.step(false);
 		if (status != 0) break;
 		if (sim_.cpu().PC < sim_.codeSize() &&
-		    (sim_.cpu().cstat[sim_.cpu().PC] & 1))
+		    (sim_.cpu().cstat[sim_.cpu().PC] & BreakpointFlag))
 		{
 			breakpoint = true;
 			break;

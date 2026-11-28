@@ -431,8 +431,7 @@ bool getsym(const symbol_table* table, const int size, const char*& ptr, WORD32*
 
 void init_processor(processor* cpu, const int codesize, const int datasize)
 {
-	int i;
-	for (i = 0; i < 64; i++)
+	for (std::size_t i = 0; i < cpu->rreg.size(); i++)
 	{
 		cpu->rreg[i].val = cpu->wreg[i].val = 0;
 		cpu->rreg[i].source = cpu->wreg[i].source = FROM_REGISTER;

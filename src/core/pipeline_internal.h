@@ -5,8 +5,6 @@
 
 namespace qtmips64 {
 
-inline constexpr WORD32 MMIO = 0x10000;
-
 int get_type(WORD32 instruct);
 int parse(WORD32 instruct, instruction* ins);
 bool available(const processor* cpu, int r);

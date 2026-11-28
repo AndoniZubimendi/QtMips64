@@ -316,11 +316,11 @@ void Assembler::setCodeLine(const unsigned index, const char* line)
 
 
 bool Assembler::getcodesym(const char*& ptr, WORD32* m) const {
-	return getsym(codeTable_, static_cast<int>(codeSymptr_), ptr, m);
+	return getsym(codeTable_.data(), static_cast<int>(codeSymptr_), ptr, m);
 }
 
 bool Assembler::getdatasym(const char*& ptr, WORD32* m) const {
-	return getsym(dataTable_, static_cast<int>(dataSymptr_), ptr, m);
+	return getsym(dataTable_.data(), static_cast<int>(dataSymptr_), ptr, m);
 }
 
 int Assembler::instruction(const char* start)
@@ -513,7 +513,7 @@ bool Assembler::directive(const int pass, const char* ptr, const char* line)
 			if (codeOrData_ == DATA)
 			{
 				do {
-					dataptr_ += 4;
+					dataptr_ += AssemblyErrorFlag;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
 				if (dataptr_ > dataSize_) return false;
 			}
@@ -1016,7 +1016,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 	if (error)
 	{
 		code_word = 0;
-		if (codeptr_ < codeSize_) memory_.codeStats()[codeptr_] = 4;
+		if (codeptr_ < codeSize_) memory_.codeStats()[codeptr_] = AssemblyErrorFlag;
 		ret_val = 1;
 		parseError_ = "Pasada 2 - Error en línea " + std::to_string(lineptr) +
 			"\nInstrucción inválida o mal formada.";

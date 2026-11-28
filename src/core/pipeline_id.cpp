@@ -336,9 +336,9 @@ int PipelineEngine::id_stage(int* rawreg) const {
 		if (branch_status == BRANCH_TAKEN)
 		{
 			status = BRANCH_TAKEN_STALL;
-			if ((cpu_.cstat[pipe_.if_id.IR] & 2) == 0)
+			if ((cpu_.cstat[pipe_.if_id.IR] & BranchPredictedFlag) == 0)
 			{ // throw in an extra stall...
-				cpu_.cstat[pipe_.if_id.IR] |= 2;
+				cpu_.cstat[pipe_.if_id.IR] |= BranchPredictedFlag;
 				pipe_.if_id.active = true;
 				return status;
 			}
@@ -353,9 +353,9 @@ int PipelineEngine::id_stage(int* rawreg) const {
 			if (pipe_.if_id.predicted)
 			{ // its was predicted, but it didn't happen!
 				status = BRANCH_MISPREDICTED_STALL;
-				if (cpu_.cstat[pipe_.if_id.IR] & 2)
+				if (cpu_.cstat[pipe_.if_id.IR] & BranchPredictedFlag)
 				{
-					cpu_.cstat[pipe_.if_id.IR] &= 0xfd;
+					cpu_.cstat[pipe_.if_id.IR] &= static_cast<BYTE>(~BranchPredictedFlag);
 					pipe_.if_id.active = true;
 					return status;
 				}

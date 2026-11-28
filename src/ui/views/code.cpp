@@ -107,14 +107,14 @@ protected:
 			p.fillRect(0, top, width(), lh, background);
 
 			QColor textColor = Qt::black;
-			if (sim_->cpu().cstat[address] & 1) textColor = mipsColor(MIPS_BLUE);
-			else if (sim_->cpu().cstat[address] & 4) textColor = mipsColor(MIPS_RED);
+			if (sim_->cpu().cstat[address] & BreakpointFlag) textColor = mipsColor(MIPS_BLUE);
+			else if (sim_->cpu().cstat[address] & AssemblyErrorFlag) textColor = mipsColor(MIPS_RED);
 			p.setPen(textColor);
 
 			QString source = line < static_cast<int>(sim_->codelines().size())
 				? fromUtf8(sim_->codelines()[static_cast<size_t>(line)])
 				: QString();
-			QString marker = (sim_->cpu().cstat[address] & 2) ? QString(QChar(0x00AB)) : " ";
+			QString marker = (sim_->cpu().cstat[address] & BranchPredictedFlag) ? QString(QChar(0x00AB)) : " ";
 			QString text = addressToHex(address, sim_->codeSize()) + marker +
 				word32ToHex(pack32(&sim_->cpu().code[address])) + " " + source;
 			p.drawText(4, top + fm.ascent() + 1, text);

@@ -4,6 +4,7 @@
 #include "memory.h"
 #include "types.h"
 
+#include <array>
 #include <filesystem>
 #include <string>
 #include <vector>
@@ -62,8 +63,8 @@ private:
 	std::vector<std::string> assembly_;
 	std::vector<std::string> mnemonic_;
 
-	symbol_table codeTable_[SYMTABSIZE]{};
-	symbol_table dataTable_[SYMTABSIZE]{};
+	std::array<symbol_table, SYMTABSIZE> codeTable_{};
+	std::array<symbol_table, SYMTABSIZE> dataTable_{};
 	unsigned codeptr_ = 0;
 	unsigned dataptr_ = 0;
 	unsigned codeSymptr_ = 0;

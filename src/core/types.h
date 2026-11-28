@@ -9,6 +9,7 @@
 // platform, so this header uses the fixed width types from <cstdint>.
 //
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -59,6 +60,19 @@ using SIGNED32 = std::int32_t;
 using SIGNED64 = std::int64_t;
 
 using DWORD32 = std::uint32_t;
+
+inline constexpr std::size_t RegisterCount = 64;
+inline constexpr std::size_t FpRegisterOffset = 32;
+inline constexpr std::size_t PipelineStageCount = 10;
+inline constexpr std::size_t HistoryEntryLimit = 50;
+inline constexpr std::size_t HistoryCycleLimit = 500;
+inline constexpr std::size_t MmioSize = 16;
+inline constexpr WORD32 MmioBase = 0x10000;
+
+// Bits stored in processor::cstat.
+inline constexpr BYTE BreakpointFlag = 0x01;
+inline constexpr BYTE BranchPredictedFlag = 0x02;
+inline constexpr BYTE AssemblyErrorFlag = 0x04;
 
 constexpr WORD32 makeRgb(const int r, const int g, const int b)
 {
@@ -282,8 +296,8 @@ struct RESULT
 	int MEM;
 	int WB;
 	int DIVIDER;
-	int ADDER[10];
-	int MULTIPLIER[10];
+	std::array<int, PipelineStageCount> ADDER;
+	std::array<int, PipelineStageCount> MULTIPLIER;
 	int idrr;
 	int exrr;
 	int memrr;
@@ -323,8 +337,8 @@ struct processor
 	std::span<BYTE> data;
 	std::span<BYTE> dstat;
 	WORD32 PC;
-	reg    rreg[64];
-	reg    wreg[64];
+	std::array<reg, RegisterCount> rreg;
+	std::array<reg, RegisterCount> wreg;
 	bool fp_cc;
 };
 
@@ -382,8 +396,8 @@ struct pipeline
 
 	if_id_reg  if_id;
 	id_ex_reg integer;
-	id_ex_reg m[10];
-	id_ex_reg a[10];
+	std::array<id_ex_reg, PipelineStageCount> m;
+	std::array<id_ex_reg, PipelineStageCount> a;
 	id_ex_reg div;
 	ex_mem_reg ex_mem;
 	mem_wb_reg  mem_wb;
@@ -400,7 +414,7 @@ struct record
 {
 	WORD32 IR;
 	WORD32 start_cycle;
-	entry status[500];
+	std::array<entry, HistoryCycleLimit> status;
 };
 
 // Helpers for the unaligned little-endian accesses that the original Windows

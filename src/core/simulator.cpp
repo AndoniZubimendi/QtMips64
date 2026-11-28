@@ -65,7 +65,7 @@ void Simulator::resetState()
 	              static_cast<int>(mulLatency_), static_cast<int>(divLatency_));
 
 	cpu_.PC = 0;
-	for (unsigned i = 0; i < 64; i++)
+	for (std::size_t i = 0; i < cpu_.rreg.size(); i++)
 	{
 		cpu_.rreg[i].val = cpu_.wreg[i].val = 0;
 		cpu_.rreg[i].source = cpu_.wreg[i].source = FROM_REGISTER;
@@ -121,15 +121,15 @@ void Simulator::setArchitecture(const unsigned codeBits, const unsigned dataBits
 void Simulator::toggleBreakpoint(const WORD32 address)
 {
 	if (address >= codeSize_) return;
-	if ((cpu_.cstat[address] & 1) == 0)
+	if ((cpu_.cstat[address] & BreakpointFlag) == 0)
 	{
 		statusText_ = "Asignando Break-Point";
-		cpu_.cstat[address] |= 1;
+		cpu_.cstat[address] |= BreakpointFlag;
 	}
 	else
 	{
 		statusText_ = "Eliminando Break-Point";
-		cpu_.cstat[address] &= 0xfe;
+		cpu_.cstat[address] &= static_cast<BYTE>(~BreakpointFlag);
 	}
 }
 

@@ -3,6 +3,7 @@
 
 #include "types.h"
 
+#include <array>
 #include <span>
 #include <string>
 
@@ -39,15 +40,15 @@ public:
 	bool drawit() const { return drawit_; }
 	std::span<const WORD32> screen() const;
 
-	std::span<BYTE> mmio() { return std::span<BYTE>(mm_, sizeof(mm_)); }
-	std::span<const BYTE> mmio() const { return std::span<const BYTE>(mm_, sizeof(mm_)); }
+	std::span<BYTE> mmio() { return mm_; }
+	std::span<const BYTE> mmio() const { return mm_; }
 
 private:
 	Memory& memory_;
 
 	std::string text_;
 	std::string inputLine_;
-	BYTE mm_[16]{};
+	std::array<BYTE, MmioSize> mm_{};
 	WORD32 keyboard_ = 0;
 	WORD32 nlines_ = 0;
 	WORD32 ncols_ = 0;

@@ -99,7 +99,7 @@ int PipelineEngine::ex_div(int* rawreg) const {
 // Note that both the instruction at the front AND the instruction at the back
 // can suffer stalls... so seperate status for each
 
-void PipelineEngine::ex_mul(int* rawreg, int* status) const {
+void PipelineEngine::ex_mul(int* rawreg, const std::span<int> status) const {
 	int i, rA, rB, MULS;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;
@@ -189,7 +189,7 @@ void PipelineEngine::ex_mul(int* rawreg, int* status) const {
 
 }
 
-void PipelineEngine::ex_add(int* rawreg, int* status) const {
+void PipelineEngine::ex_add(int* rawreg, const std::span<int> status) const {
 	int i, rA, rB, ADDS;
 	instruction ins;
 	DOUBLE64 fpA, fpB, fpR;

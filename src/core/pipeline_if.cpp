@@ -55,7 +55,7 @@ int PipelineEngine::if_stage() const {
 	pipe_.if_id.NPC = cpu_.PC + 4;
 	pipe_.if_id.predicted = false;
 
-	if (!pipe_.branch && config_.branch_target_buffer && (cpu_.cstat[cpu_.PC] & 2))
+	if (!pipe_.branch && config_.branch_target_buffer && (cpu_.cstat[cpu_.PC] & BranchPredictedFlag))
 	{ // predict branch taken
 		pipe_.if_id.NPC = cpu_.PC + 4 + 4 * ins.Imm;
 		pipe_.if_id.predicted = true;

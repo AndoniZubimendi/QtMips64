@@ -12,8 +12,8 @@ namespace qtmips64 {
 class History
 {
 public:
-	static constexpr unsigned MaxEntries = 50;
-	static constexpr unsigned MaxCycles = 500;
+	static constexpr unsigned MaxEntries = HistoryEntryLimit;
+	static constexpr unsigned MaxCycles = HistoryCycleLimit;
 
 	History() { reset(); }
 
@@ -23,15 +23,13 @@ public:
 	            unsigned cycles);
 
 	unsigned entries() const { return entries_; }
-	unsigned offset() const { return offset_; }
 
 	const record& operator[](const unsigned index) const { return history_[index]; }
 	record& operator[](const unsigned index) { return history_[index]; }
 
 private:
-	record history_[MaxEntries]{};
+	std::array<record, MaxEntries> history_{};
 	WORD32 entries_ = 1;
-	WORD32 offset_ = 0;
 };
 
 // Returns the text shown in one cell of the cycles chart for a history entry.

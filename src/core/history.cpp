@@ -46,7 +46,7 @@ int idHistoryCause(const RESULT& result)
 	if (isDataHazard(result.MEM)) return result.MEM;
 	if (isDataHazard(result.DIVIDER)) return result.DIVIDER;
 
-	for (int i = 0; i < 10; ++i)
+	for (int i = 0; i < static_cast<int>(result.ADDER.size()); ++i)
 	{
 		if (isDataHazard(result.ADDER[i])) return result.ADDER[i];
 		if (isDataHazard(result.MULTIPLIER[i])) return result.MULTIPLIER[i];
@@ -87,7 +87,6 @@ void History::reset()
 		item = record{};
 
 	entries_ = 1;
-	offset_ = 0;
 	history_[0].IR = 0;
 	history_[0].start_cycle = 0;
 	history_[0].status[0].stage = IFETCH;

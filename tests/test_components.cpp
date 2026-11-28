@@ -223,7 +223,6 @@ void testHistory()
 {
 	History history;
 	check(history.entries() == 1, "History debe empezar con una entrada");
-	check(history.offset() == 0, "History debe empezar con offset cero");
 	check(history[0].IR == 0 && history[0].status[0].stage == IFETCH,
 	      "History debe sembrar la primera entrada en IF");
 
@@ -254,8 +253,7 @@ void testHistory()
 	check(history.entries() == 3, "update debe seguir agregando entradas");
 
 	history.reset();
-	check(history.entries() == 1 && history.offset() == 0,
-	      "reset debe volver a una sola entrada");
+	check(history.entries() == 1, "reset debe volver a una sola entrada");
 	check(history[0].IR == 0 && history[0].status[0].stage == IFETCH,
 	      "reset debe restaurar la entrada inicial");
 }
