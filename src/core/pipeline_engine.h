@@ -29,6 +29,12 @@ public:
 private:
 	int if_stage();
 	int id_stage(int* rawreg);
+	int ex_div(int* rawreg);
+	void ex_mul(int* rawreg, int* status);
+	void ex_add(int* rawreg, int* status);
+	int ex_int(int* rawreg);
+	int mem_stage(int* rawreg);
+	int wb_stage();
 
 	processor& cpu_;
 	pipeline& pipe_;
