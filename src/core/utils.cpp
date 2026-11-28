@@ -3,6 +3,7 @@
 
 #include "types.h"
 #include <array>
+#include <string_view>
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
@@ -128,8 +129,10 @@ int delimiter(int c)
 	return 0;
 }
 
-int compare(const char* ptr1, const char* ptr2)
+int compare(std::string_view s1, std::string_view s2)
 { // compare strings, up to 0 in the second with all of the first
+	const char* ptr1 = s1.data();
+	const char* ptr2 = s2.data();
 	int incr = 0;
 	if (ptr1 == nullptr) return 0;
 	while (*ptr2 == *ptr1)
@@ -137,7 +140,7 @@ int compare(const char* ptr1, const char* ptr2)
 		if (*ptr2 == 0) break;
 		ptr1++; ptr2++; incr++;
 	}
-	if (*ptr2 == 0 && !isalnum(*ptr1)) return incr;
+	if (*ptr2 == 0 && !isalnum(static_cast<unsigned char>(*ptr1))) return incr;
 	return 0;
 
 }
@@ -182,10 +185,10 @@ char* skip(char* ptr, char c)
 	*/
 }
 
-int is_symbol(char* start)
+int is_symbol(const char* start)
 {
 	int len = 0;
-	char* ptr = start;
+	const char* ptr = start;
 	while (!delimiter(*ptr)) { ptr++; len++; }
 	ptr--; len--;
 	if (*ptr == ':') return len;

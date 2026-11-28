@@ -3,6 +3,8 @@
 
 #include "types.h"
 
+#include <string_view>
+
 extern int bits(int);
 extern int sprintnbits(char*, WORD32, int);
 extern WORD32 pack32(const BYTE*);
@@ -16,10 +18,10 @@ extern void sprintdouble(char*, double);
 extern void sprintword(char*, WORD64);
 extern BOOL in_range(WORD32, WORD32);
 extern int delimiter(int);
-extern int compare(const char*, const char*);
+extern int compare(std::string_view, std::string_view);
 extern char* skip(char*, char);
 extern char* skipover(char*, char);
-extern int is_symbol(char*);
+extern int is_symbol(const char*);
 extern char* eatwhite(char*);
 extern int fgetreg(char*&);
 extern int alignment(int, int);
