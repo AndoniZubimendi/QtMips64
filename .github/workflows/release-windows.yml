@@ -29,6 +29,11 @@ jobs:
           arch: win64_msvc2022_64
           cache: true
 
+      - name: Configurar MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
       - name: Resolver versión
         id: version
         shell: pwsh
@@ -43,15 +48,15 @@ jobs:
       - name: Configurar
         shell: pwsh
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 `
+          cmake -S . -B build -G Ninja `
             -DCMAKE_BUILD_TYPE=Release `
             -DCMAKE_PREFIX_PATH="$env:QT_ROOT_DIR"
 
       - name: Compilar
-        run: cmake --build build --config Release
+        run: cmake --build build
 
       - name: Probar
-        run: ctest --test-dir build -C Release --output-on-failure
+        run: ctest --test-dir build --output-on-failure
 
       - name: Empaquetar portable
         shell: pwsh
