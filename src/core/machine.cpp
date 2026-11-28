@@ -1,5 +1,7 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
-#include "types.h"
+#include "machine.h"
+
+#include <algorithm>
 
 namespace qtmips64 {
 
@@ -36,6 +38,55 @@ void pipeline::reset(const int addLatency, const int mulLatency,
 	halting = false;
 	mem_wb.condition = true;
 	ex_mem.condition = true;
+}
+
+Machine::Machine()
+	: terminal_(memory_),
+	  engine_(cpu_, pipe_, terminal_)
+{
+	cpu_.reset();
+	pipe_.reset(static_cast<int>(addLatency_),
+	            static_cast<int>(mulLatency_),
+	            static_cast<int>(divLatency_));
+	allocateMemory();
+	terminal_.reset();
+}
+
+void Machine::allocateMemory()
+{
+	memory_.resize(codeSize_, dataSize_, cpu_);
+}
+
+void Machine::setArchitecture(const unsigned codeBits, const unsigned dataBits,
+                              const unsigned addLatency, const unsigned mulLatency,
+                              const unsigned divLatency)
+{
+	codeSize_ = 1u << std::clamp(codeBits, 8u, 13u);
+	dataSize_ = 1u << std::clamp(dataBits, 4u, 11u);
+	addLatency_ = std::clamp(addLatency, 2u, 8u);
+	mulLatency_ = std::clamp(mulLatency, 2u, 8u);
+	divLatency_ = std::clamp(divLatency, 10u, 30u);
+
+	forwarding_ = true;
+	delaySlot_ = false;
+	branchTargetBuffer_ = false;
+
+	cpu_.reset();
+	pipe_.reset(static_cast<int>(addLatency_),
+	            static_cast<int>(mulLatency_),
+	            static_cast<int>(divLatency_));
+	allocateMemory();
+	terminal_.reset();
+}
+
+void Machine::reset()
+{
+	pipe_.reset(static_cast<int>(addLatency_),
+	            static_cast<int>(mulLatency_),
+	            static_cast<int>(divLatency_));
+	cpu_.reset();
+	memory_.resetCodeStats();
+	terminal_.reset();
 }
 
 } // namespace qtmips64

@@ -11,6 +11,7 @@
 
 #include "history.h"
 #include "load_result.h"
+#include "machine.h"
 #include "memory.h"
 #include "pipeline_engine.h"
 #include "program_loader.h"
@@ -34,20 +35,20 @@ public:
 	// Architecture and configuration
 	// ---------------------------------------------------------------------
 
-	unsigned codeSize() const { return codeSize_; }
-	unsigned dataSize() const { return dataSize_; }
-	unsigned addLatency() const { return addLatency_; }
-	unsigned mulLatency() const { return mulLatency_; }
-	unsigned divLatency() const { return divLatency_; }
+	unsigned codeSize() const { return machine_.codeSize(); }
+	unsigned dataSize() const { return machine_.dataSize(); }
+	unsigned addLatency() const { return machine_.addLatency(); }
+	unsigned mulLatency() const { return machine_.mulLatency(); }
+	unsigned divLatency() const { return machine_.divLatency(); }
 
-	bool forwarding() const { return forwarding_; }
-	void setForwarding(const bool value) { forwarding_ = value; }
+	bool forwarding() const { return machine_.forwarding(); }
+	void setForwarding(const bool value) { machine_.setForwarding(value); }
 
-	bool delaySlot() const { return delaySlot_; }
-	void setDelaySlot(const bool value) { delaySlot_ = value; }
+	bool delaySlot() const { return machine_.delaySlot(); }
+	void setDelaySlot(const bool value) { machine_.setDelaySlot(value); }
 
-	bool branchTargetBuffer() const { return branchTargetBuffer_; }
-	void setBranchTargetBuffer(const bool value) { branchTargetBuffer_ = value; }
+	bool branchTargetBuffer() const { return machine_.branchTargetBuffer(); }
+	void setBranchTargetBuffer(const bool value) { machine_.setBranchTargetBuffer(value); }
 
 	bool registersAsNumbers() const { return registersAsNumbers_; }
 	void setRegistersAsNumbers(const bool value) { registersAsNumbers_ = value; }
@@ -56,9 +57,9 @@ public:
 	// Simulation state
 	// ---------------------------------------------------------------------
 
-	const processor& cpu() const { return cpu_; }
+	const processor& cpu() const { return machine_.cpu(); }
 
-	const pipeline& pipe() const { return pipe_; }
+	const pipeline& pipe() const { return machine_.pipe(); }
 
 	// Controlled mutation used by the register/data editors in the UI.
 	void setRegisterValue(std::size_t index, WORD64 value);
@@ -76,8 +77,8 @@ public:
 	History& history() { return runner_.history(); }
 	const History& history() const { return runner_.history(); }
 
-	Terminal& terminal() { return terminal_; }
-	const Terminal& terminal() const { return terminal_; }
+	Terminal& terminal() { return machine_.terminal(); }
+	const Terminal& terminal() const { return machine_.terminal(); }
 
 	// Last loaded file.  It is used by reload() and shown in the title bar.
 	const std::filesystem::path& lastFile() const { return loader_.lastFile(); }
@@ -131,8 +132,8 @@ public:
 
 	void refreshTerminalMetrics();
 
-	bool waitingForInput() const { return terminal_.waitingForInput(); }
-	bool halted() const { return cpu_.status == HALTED; }
+	bool waitingForInput() const { return machine_.terminal().waitingForInput(); }
+	bool halted() const { return machine_.cpu().status == HALTED; }
 
 	const std::string& errorText() const { return loader_.errorText(); }
 
@@ -142,33 +143,16 @@ public:
 	                     unsigned divLatency);
 
 private:
-	// Architecture defaults (same as the original application).
-	unsigned codeSize_ = 0x400;
-	unsigned dataSize_ = 0x400;
-	unsigned addLatency_ = 4;
-	unsigned mulLatency_ = 7;
-	unsigned divLatency_ = 24;
-
-	bool forwarding_ = true;
-	bool delaySlot_ = false;
-	bool branchTargetBuffer_ = false;
 	bool registersAsNumbers_ = false;
-
-	processor cpu_{};
-	pipeline pipe_{};
 
 	int multiSteps_ = 5;
 	bool restart_ = false;
 	std::string statusText_;
 
-	// Owned storage.  processor keeps non-owning spans into Memory.
-	Memory memory_;
+	Machine machine_;
 	ProgramLoader loader_;
-	Terminal terminal_;
-	PipelineEngine engine_;
 	RunController runner_;
 
-	void allocateMemory();
 	void clear();
 	void resetState();
 };

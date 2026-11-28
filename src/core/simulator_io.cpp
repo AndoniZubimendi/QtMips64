@@ -5,12 +5,12 @@ namespace qtmips64 {
 
 void Simulator::refreshTerminalMetrics()
 {
-	terminal_.refreshMetrics();
+	machine_.terminal().refreshMetrics();
 }
 
 bool Simulator::inputChar(const unsigned int nChar)
 {
-	const auto result = terminal_.inputChar(nChar, restart_);
+	const auto result = machine_.terminal().inputChar(nChar, restart_);
 	if (result.consumed)
 	{
 		restart_ = false;

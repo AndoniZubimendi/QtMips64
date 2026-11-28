@@ -1,6 +1,7 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "assembler.h"
 #include "history.h"
+#include "machine.h"
 #include "memory.h"
 #include "packing.h"
 #include "parser.h"
@@ -130,6 +131,37 @@ void testPackingAndParser()
 	registerName(1, buffer, true);
 	check(std::string(buffer) == "R1=  ",
 	      "registerName debe usar el número cuando se solicita");
+}
+
+void testMachine()
+{
+	Machine machine;
+	check(machine.codeSize() == 0x400 && machine.dataSize() == 0x400,
+	      "Machine debe exponer la arquitectura por defecto");
+	check(machine.cpu().code.size() == machine.codeSize() &&
+	      machine.cpu().data.size() == machine.dataSize(),
+	      "Machine debe enlazar la memoria al processor");
+
+	machine.setArchitecture(9, 8, 3, 5, 10);
+	check(machine.codeSize() == 512 && machine.dataSize() == 256 &&
+	      machine.addLatency() == 3 && machine.mulLatency() == 5 &&
+	      machine.divLatency() == 10,
+	      "Machine::setArchitecture debe actualizar la configuración");
+	check(machine.cpu().code.size() == 512 && machine.cpu().data.size() == 256,
+	      "Machine::setArchitecture debe redimensionar y enlazar memoria");
+
+	machine.setForwarding(false);
+	machine.setDelaySlot(true);
+	machine.setBranchTargetBuffer(true);
+	check(!machine.forwarding() && machine.delaySlot() &&
+	      machine.branchTargetBuffer(),
+	      "Machine debe conservar la configuración del pipeline");
+
+	machine.cpu().PC = 8;
+	machine.cpu().rreg[1].val = 9;
+	machine.reset();
+	check(machine.cpu().PC == 0 && machine.cpu().rreg[1].val == 0,
+	      "Machine::reset debe reiniciar CPU y pipeline");
 }
 
 void testAssembler()
@@ -358,6 +390,7 @@ int main()
 {
 	testMemory();
 	testMachineLifecycle();
+	testMachine();
 	testPackingAndParser();
 	testAssembler();
 	testTerminal();

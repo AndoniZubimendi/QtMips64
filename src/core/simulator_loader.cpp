@@ -22,11 +22,11 @@ std::string pathUtf8(const std::filesystem::path& path)
 LoadResult Simulator::loadFile(const std::filesystem::path& path, std::string* error)
 {
 	resetState();
-	memory_.resetData();
-	memory_.resetDataStats();
-	memory_.resetCode();
-	memory_.resetCodeStats();
-	terminal_.reset();
+	machine_.memory().resetData();
+	machine_.memory().resetDataStats();
+	machine_.memory().resetCode();
+	machine_.memory().resetCodeStats();
+	machine_.terminal().reset();
 
 	const LoadResult result = loader_.assemble(path);
 	if (result != LoadResult::Success)
