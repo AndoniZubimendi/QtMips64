@@ -11,6 +11,7 @@
 
 #include "assembler.h"
 #include "history.h"
+#include "load_result.h"
 #include "memory.h"
 #include "pipeline_engine.h"
 #include "simulation_stats.h"
@@ -106,12 +107,11 @@ public:
 	// Reset the processor and clear data memory (Ctrl+F).
 	void fullReset();
 
-	// Load and assemble a file.  Returns 0 on success, 1 if the file cannot
-	// be opened, 2 on first-pass errors and 3 on second-pass errors.
-	int loadFile(const std::filesystem::path& path, std::string* error = nullptr);
+	// Load and assemble a file.
+	LoadResult loadFile(const std::filesystem::path& path, std::string* error = nullptr);
 
-	// Re-load lastFile.  Returns 0 when there is nothing to reload.
-	int reload(std::string* error = nullptr);
+	// Re-load lastFile.  Returns Success when there is nothing to reload.
+	LoadResult reload(std::string* error = nullptr);
 
 	// Execute one clock cycle.  Returns OK, HALTED or WAITING_FOR_INPUT.
 	int step(bool showStatus = true);
@@ -174,7 +174,7 @@ private:
 	void clear();
 	void resetState();
 
-	int openfile(const std::filesystem::path& path);
+	LoadResult openfile(const std::filesystem::path& path);
 
 	void process_result(const RESULT* result, bool show);
 	int one_cycle(const pipeline* pipearg, processor* cpuarg, bool show);

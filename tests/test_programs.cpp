@@ -25,7 +25,7 @@ val: .word 7
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa aritmético: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa aritmético: " + error);
 	check(pack(&sim.cpu().data[0]) == 7, "dato inicial .word");
 	runToHalt(sim);
 	check(sim.halted(), "el programa aritmético debe terminar");
@@ -56,7 +56,7 @@ done:
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa de bucle: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de bucle: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa de bucle debe terminar");
 	check(sim.cpu().rreg[1].val == 0, "el contador debe quedar en cero");
@@ -78,7 +78,7 @@ void testIo()
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa de E/S: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de E/S: " + error);
 	runToHalt(sim);
 	check(sim.terminal().text() == "123\n",
 	      "la salida del terminal debe ser '123\\n', obtenida: " + sim.terminal().text());
@@ -99,7 +99,7 @@ bytes: .byte 1, 2, 255
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga de directivas de datos: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga de directivas de datos: " + error);
 	check(sim.cpu().data[0] == 'A' && sim.cpu().data[1] == 'B' &&
 	      sim.cpu().data[2] == 'C' && sim.cpu().data[3] == 0,
 	      ".asciiz debe escribir la cadena y el terminador");
@@ -129,7 +129,7 @@ b: .double 2.25
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa de punto flotante: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de punto flotante: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa de punto flotante debe terminar");
 	DOUBLE64 result;
@@ -147,7 +147,7 @@ void testCrlfAndBom()
 		"    halt\r\n";
 	const auto path = writeProgram("crlf", source);
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "archivo CRLF con BOM: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "archivo CRLF con BOM: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa CRLF debe terminar");
 	check(sim.cpu().rreg[1].val == 5, "el programa CRLF debe calcular 5");
@@ -161,7 +161,7 @@ void testExamples()
 		Simulator sim;
 		std::string error;
 		const auto path = std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / "hola.s";
-		check(sim.loadFile(path, &error) == 0, "carga de hola.s: " + error);
+		check(sim.loadFile(path, &error) == LoadResult::Success, "carga de hola.s: " + error);
 		runToHalt(sim);
 		check(sim.halted(), "hola.s debe terminar");
 		check(sim.terminal().text().find("Hola desde QtMips64") != std::string::npos,
@@ -171,7 +171,7 @@ void testExamples()
 		Simulator sim;
 		std::string error;
 		const auto path = std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / "suma.s";
-		check(sim.loadFile(path, &error) == 0, "carga de suma.s: " + error);
+		check(sim.loadFile(path, &error) == LoadResult::Success, "carga de suma.s: " + error);
 		runToHalt(sim);
 		check(sim.halted(), "suma.s debe terminar");
 		check(sim.terminal().text() == "55\n", "suma.s debe imprimir 55");
@@ -180,7 +180,7 @@ void testExamples()
 		Simulator sim;
 		std::string error;
 		const auto path = std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / "eco.s";
-		check(sim.loadFile(path, &error) == 0, "carga de eco.s: " + error);
+		check(sim.loadFile(path, &error) == LoadResult::Success, "carga de eco.s: " + error);
 		int status = 0;
 		for (int i = 0; i < 1000; ++i)
 		{
@@ -219,7 +219,7 @@ void testGraphics()
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa gráfico: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa gráfico: " + error);
 	runToHalt(sim);
 	check(sim.terminal().drawit() == true, "el programa gráfico debe activar el modo gráfico");
 	check(sim.terminal().screen()[GSXY * 2 + 1] == 0x00ff0000,
@@ -243,7 +243,7 @@ void testKeyboardInput()
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa de entrada: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de entrada: " + error);
 	int status = 0;
 	for (int i = 0; i < 1000; ++i)
 	{
@@ -269,7 +269,7 @@ void testErrors()
 	const auto missing = std::filesystem::temp_directory_path() /
 		"qtmips64_test_archivo_que_no_existe.s";
 	std::filesystem::remove(missing);
-	check(sim.loadFile(missing, &error) == 1,
+	check(sim.loadFile(missing, &error) == LoadResult::CannotOpen,
 	      "un archivo inexistente debe devolver 1");
 	check(!error.empty(), "debe informarse el error de archivo");
 
@@ -277,7 +277,7 @@ void testErrors()
 .text
     instruccion_inexistente r1, r2, r3
 )");
-	check(sim.loadFile(path, &error) == 2,
+	check(sim.loadFile(path, &error) == LoadResult::FirstPassError,
 	      "una instrucción inválida debe fallar en la primera pasada");
 	check(!error.empty(), "debe informarse el error de sintaxis");
 	std::filesystem::remove(path);

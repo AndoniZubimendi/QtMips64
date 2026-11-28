@@ -2,6 +2,7 @@
 #pragma once
 
 #include "memory.h"
+#include "load_result.h"
 #include "types.h"
 
 #include <array>
@@ -24,9 +25,8 @@ public:
 	void reset();
 	void clearDatalines();
 
-	// Assemble a file.  Returns 0 on success, 1 when the file cannot be
-	// opened, 2 on first-pass errors and 3 on second-pass errors.
-	int assemble(const std::filesystem::path& path);
+	// Assemble a file.
+	LoadResult assemble(const std::filesystem::path& path);
 
 	const std::vector<std::string>& codelines() const { return codelines_; }
 	const std::vector<std::string>& datalines() const { return datalines_; }

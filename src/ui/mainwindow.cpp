@@ -94,8 +94,8 @@ void MainWindow::loadFileInternal(const QString& path)
 
 	const QString absolutePath = QFileInfo(path).absoluteFilePath();
 	std::string error;
-	const int result = sim_.loadFile(toPath(absolutePath), &error);
-	if (result != 0)
+	const LoadResult result = sim_.loadFile(toPath(absolutePath), &error);
+	if (result != LoadResult::Success)
 	{
 		showError(fromUtf8(sim_.errorText().empty() ? error : sim_.errorText()));
 		refreshAll(true);
@@ -125,8 +125,8 @@ void MainWindow::reloadFile()
 	}
 
 	std::string error;
-	const int result = sim_.reload(&error);
-	if (result != 0)
+	const LoadResult result = sim_.reload(&error);
+	if (result != LoadResult::Success)
 		showError(fromUtf8(sim_.errorText().empty() ? error : sim_.errorText()));
 	refreshAll(true);
 }
@@ -167,7 +167,7 @@ void MainWindow::configureArchitecture()
 	if (!sim_.lastFile().empty())
 	{
 		std::string error;
-		if (sim_.reload(&error) != 0)
+		if (sim_.reload(&error) != LoadResult::Success)
 			showError(fromUtf8(sim_.errorText().empty() ? error : sim_.errorText()));
 	}
 

@@ -28,11 +28,11 @@ std::string pathUtf8(const std::filesystem::path& path)
 
 } // namespace
 
-int Simulator::loadFile(const std::filesystem::path& path, std::string* error)
+LoadResult Simulator::loadFile(const std::filesystem::path& path, std::string* error)
 {
-	int res = openfile(path);
+	LoadResult res = openfile(path);
 
-	if (res != 0)
+	if (res != LoadResult::Success)
 	{
 		lastFile_.clear();
 		errorText_ = assembler_.parseError();
@@ -40,10 +40,17 @@ int Simulator::loadFile(const std::filesystem::path& path, std::string* error)
 		{
 			switch (res)
 			{
-			case 1: errorText_ = "No se pudo abrir el archivo."; break;
-			case 2: errorText_ = "Errores detectados en 1ra Pasada."; break;
-			case 3: errorText_ = "Errores detectados en 2da Pasada."; break;
-			default: errorText_ = "Error desconocido al cargar el archivo."; break;
+			case LoadResult::CannotOpen:
+				errorText_ = "No se pudo abrir el archivo.";
+				break;
+			case LoadResult::FirstPassError:
+				errorText_ = "Errores detectados en 1ra Pasada.";
+				break;
+			case LoadResult::SecondPassError:
+				errorText_ = "Errores detectados en 2da Pasada.";
+				break;
+			case LoadResult::Success:
+				break;
 			}
 		}
 		if (error) *error = errorText_;
@@ -55,22 +62,22 @@ int Simulator::loadFile(const std::filesystem::path& path, std::string* error)
 	errorText_.clear();
 	statusText_ = "Archivo cargado - " + pathUtf8(lastFile_);
 	if (error) error->clear();
-	return 0;
+	return LoadResult::Success;
 }
 
-int Simulator::reload(std::string* error)
+LoadResult Simulator::reload(std::string* error)
 {
 	if (lastFile_.empty())
 	{
 		if (error) error->clear();
-		return 0;
+		return LoadResult::Success;
 	}
 	return loadFile(lastFile_, error);
 }
 
-int Simulator::openfile(const std::filesystem::path& path)
+LoadResult Simulator::openfile(const std::filesystem::path& path)
 {
-	int res;
+	LoadResult res;
 
 	resetState();
 
@@ -84,15 +91,12 @@ int Simulator::openfile(const std::filesystem::path& path)
 	if (path.empty())
 	{
 		assembler_.setLoadError("No se especificó ningún archivo.");
-		return 1;
+		return LoadResult::CannotOpen;
 	}
 
 	res = assembler_.assemble(path);
-	if (res > 0)
-	{
+	if (res != LoadResult::Success)
 		statusText_.clear();
-		return res;
-	}
 
 	return res;
 }

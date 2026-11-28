@@ -156,9 +156,9 @@ void runCase(const ReferenceCase& test)
 		? std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / test.example
 		: writeProgram(test.name, test.source);
 	std::string error;
-	const int loaded = sim.loadFile(path, &error);
-	check(loaded == 0, std::string(test.name) + ": carga: " + error);
-	if (loaded == 0)
+	const LoadResult loaded = sim.loadFile(path, &error);
+	check(loaded == LoadResult::Success, std::string(test.name) + ": carga: " + error);
+	if (loaded == LoadResult::Success)
 	{
 		for (int i = 0; i < 200000 && !sim.halted(); ++i)
 		{

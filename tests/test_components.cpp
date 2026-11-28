@@ -88,7 +88,7 @@ val: .word 0x12345678
     halt
 )");
 
-	check(assembler.assemble(path) == 0, "Assembler debe aceptar un programa válido");
+	check(assembler.assemble(path) == LoadResult::Success, "Assembler debe aceptar un programa válido");
 	check(assembler.parseError().empty(), "Assembler no debe reportar error");
 	check(assembler.assembledCodeSize() == 8, "daddi + halt deben ocupar 8 bytes");
 	check(pack32(&memory.data()[0]) == 0x12345678u,
@@ -102,12 +102,12 @@ val: .word 0x12345678
 .text
     instruccion_invalida r1, r2, r3
 )");
-	check(assembler.assemble(invalid) == 2,
+	check(assembler.assemble(invalid) == LoadResult::FirstPassError,
 	      "Assembler debe fallar en la primera pasada ante una instrucción inválida");
 	check(!assembler.parseError().empty(), "Assembler debe reportar el error de sintaxis");
 	std::filesystem::remove(invalid);
 
-	check(assembler.assemble(std::filesystem::path("/no/existe/archivo.s")) == 1,
+	check(assembler.assemble(std::filesystem::path("/no/existe/archivo.s")) == LoadResult::CannotOpen,
 	      "Assembler debe fallar si el archivo no existe");
 }
 

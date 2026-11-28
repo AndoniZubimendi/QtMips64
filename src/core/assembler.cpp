@@ -193,7 +193,7 @@ int Assembler::mygets(char* line, const int max, std::istream& fp)
 	return 0;
 }
 
-int Assembler::assemble(const std::filesystem::path& path)
+LoadResult Assembler::assemble(const std::filesystem::path& path)
 {
 	constexpr auto MaxLine = 200;
 	int errors = 0;
@@ -214,7 +214,7 @@ int Assembler::assemble(const std::filesystem::path& path)
 	if (!asmfile.is_open())
 	{
 		parseError_ = "No se pudo abrir el archivo.";
-		return 1;
+		return LoadResult::CannotOpen;
 	}
 
 	for (lineptr = 1;; lineptr++)
@@ -244,14 +244,14 @@ int Assembler::assemble(const std::filesystem::path& path)
 	codeptr_ = 0;
 	dataptr_ = 0;
 
-	if (errors) return 2; // errors on pass 1
+	if (errors) return LoadResult::FirstPassError; // errors on pass 1
 
 	errors = 0;
 	asmfile.open(path, std::ios::binary);
 	if (!asmfile.is_open())
 	{
 		parseError_ = "No se pudo abrir el archivo.";
-		return 1;
+		return LoadResult::CannotOpen;
 	}
 
 	for (lineptr = 1;; lineptr++)
@@ -291,9 +291,9 @@ int Assembler::assemble(const std::filesystem::path& path)
 	{
 		if (parseError_.empty())
 			parseError_ = "Errores detectados en 2da Pasada.\nRevise la sintaxis de las instrucciones.";
-		return 3; // errors on pass 2
+		return LoadResult::SecondPassError; // errors on pass 2
 	}
-	return 0;
+	return LoadResult::Success;
 }
 
 void Assembler::setParseError(const int line, const std::string& detail)

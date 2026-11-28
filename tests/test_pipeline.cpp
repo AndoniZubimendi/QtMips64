@@ -30,7 +30,7 @@ val: .word 7
     halt
 )");
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga del programa de reset: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de reset: " + error);
 	check(pack(&sim.cpu().data[0]) == 7, "el dato debe cargarse antes del reset");
 	const BYTE firstCode = sim.cpu().code[0];
 	sim.fullReset();
@@ -99,7 +99,7 @@ done:
 		Simulator sim;
 		const auto path = writeProgram("opciones", source);
 		std::string error;
-		check(sim.loadFile(path, &error) == 0, "carga del programa de opciones: " + error);
+		check(sim.loadFile(path, &error) == LoadResult::Success, "carga del programa de opciones: " + error);
 		sim.setDelaySlot(delaySlot);
 		sim.setBranchTargetBuffer(btb);
 		sim.setForwarding(forwardingEnabled);
@@ -142,7 +142,7 @@ es_par:
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0,
+	check(sim.loadFile(path, &error) == LoadResult::Success,
 	      "carga del programa de atascos: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "el programa de atascos debe terminar");
@@ -189,7 +189,7 @@ val: .word 7
 		Simulator sim;
 		const auto path = writeProgram("stall_id", source);
 		std::string error;
-		check(sim.loadFile(path, &error) == 0, "carga de stall en ID: " + error);
+		check(sim.loadFile(path, &error) == LoadResult::Success, "carga de stall en ID: " + error);
 		sim.setForwarding(false);
 		runToHalt(sim);
 		check(sim.halted(), "el programa de stall en ID debe terminar");
@@ -207,7 +207,7 @@ val: .word 7
 		Simulator sim;
 		const auto path = writeProgram("stall_ex", source);
 		std::string error;
-		check(sim.loadFile(path, &error) == 0, "carga de stall en EX: " + error);
+		check(sim.loadFile(path, &error) == LoadResult::Success, "carga de stall en EX: " + error);
 		sim.setForwarding(true);
 		runToHalt(sim);
 		check(sim.halted(), "el programa de stall en EX debe terminar");
@@ -239,7 +239,7 @@ val: .double 1.5
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0,
+	check(sim.loadFile(path, &error) == LoadResult::Success,
 	      "carga del programa con atasco estructural FP: " + error);
 	sim.setForwarding(true);
 	runToHalt(sim);
@@ -270,7 +270,7 @@ val: .word 7
 	for (int forwarding = 0; forwarding <= 1; ++forwarding)
 	{
 		std::string error;
-		check(sim.loadFile(path, &error) == 0,
+		check(sim.loadFile(path, &error) == LoadResult::Success,
 		      "carga del programa ID/WB: " + error);
 		sim.setForwarding(forwarding != 0);
 		runToHalt(sim);
@@ -310,7 +310,7 @@ es_par:
 		Simulator sim;
 		const auto path = writeProgram("max_raw", source);
 		std::string error;
-		check(sim.loadFile(path, &error) == 0,
+		check(sim.loadFile(path, &error) == LoadResult::Success,
 		      "carga del programa de RAW máximo: " + error);
 		sim.setForwarding(forwarding != 0);
 		runToHalt(sim);
@@ -428,7 +428,7 @@ val: .byte 0, 0, 0, 0, 0, 0, 0, 0
 )");
 
 	std::string error;
-	check(sim.loadFile(path, &error) == 0, "carga mem_model: " + error);
+	check(sim.loadFile(path, &error) == LoadResult::Success, "carga mem_model: " + error);
 	runToHalt(sim);
 	check(sim.halted(), "mem_model debe terminar");
 	check(sim.cpu().rreg[2].val == 0x34, "lb debe leer el byte escrito");
