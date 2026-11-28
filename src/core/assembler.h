@@ -1,0 +1,75 @@
+// QtMips64 - port portable a Qt6 de WinMIPS64.
+#pragma once
+
+#include "memory.h"
+#include "types.h"
+
+#include <filesystem>
+#include <string>
+#include <vector>
+
+namespace qtmips64 {
+
+// Two-pass MIPS64 assembler.  It owns the symbol tables and the source/assembly
+// line views, and writes the assembled program into the supplied Memory.
+class Assembler
+{
+public:
+	static constexpr unsigned SYMTABSIZE = 1000;
+
+	Assembler(Memory& memory, unsigned codeSize, unsigned dataSize);
+
+	void resize(unsigned codeSize, unsigned dataSize);
+	void reset();
+	void clearDatalines();
+
+	// Assemble a file.  Returns 0 on success, 1 when the file cannot be
+	// opened, 2 on first-pass errors and 3 on second-pass errors.
+	int assemble(const std::filesystem::path& path);
+
+	const std::vector<std::string>& codelines() const { return codelines_; }
+	const std::vector<std::string>& datalines() const { return datalines_; }
+	const std::vector<std::string>& assembly() const { return assembly_; }
+	const std::vector<std::string>& mnemonic() const { return mnemonic_; }
+
+	const std::string& parseError() const { return parseError_; }
+	void clearParseError() { parseError_.clear(); }
+	void setLoadError(const std::string& message) { parseError_ = message; }
+
+	unsigned assembledCodeSize() const { return codeptr_; }
+
+private:
+	int mygets(char* line, int max, std::istream& fp);
+
+	BOOL getcodesym(const char*& ptr, WORD32* m);
+	BOOL getdatasym(const char*& ptr, WORD32* m);
+	int instruction(const char* start);
+	BOOL directive(int pass, const char* ptr, const char* line);
+	int first_pass(const char* line, int lineptr);
+	int second_pass(const char* line, int lineptr);
+
+	void setParseError(int line, const std::string& detail = std::string());
+	void setDataLine(unsigned index, const char* line);
+	void setCodeLine(unsigned index, const char* line);
+
+	Memory& memory_;
+	unsigned codeSize_;
+	unsigned dataSize_;
+
+	std::vector<std::string> codelines_;
+	std::vector<std::string> datalines_;
+	std::vector<std::string> assembly_;
+	std::vector<std::string> mnemonic_;
+
+	symbol_table codeTable_[SYMTABSIZE]{};
+	symbol_table dataTable_[SYMTABSIZE]{};
+	unsigned codeptr_ = 0;
+	unsigned dataptr_ = 0;
+	unsigned codeSymptr_ = 0;
+	unsigned dataSymptr_ = 0;
+	int codeOrData_ = 0;
+
+	std::string parseError_;
+};
+
+} // namespace qtmips64

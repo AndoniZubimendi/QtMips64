@@ -74,7 +74,7 @@ void StatsView::refresh()
 		.arg(sim_->branch_misprediction_stalls == 1 ? "Atasco Branch Misprediction" : "Atascos Branch Misprediction");
 
 	html += "<span style=\"color:#c00000;font-weight:bold;\"> Tamaño del Código</span>\n";
-	html += QString(" %1 Bytes\n").arg(sim_->codeptr);
+	html += QString(" %1 Bytes\n").arg(sim_->assembledCodeSize());
 	html += "</pre>";
 
 	setHtml(html);

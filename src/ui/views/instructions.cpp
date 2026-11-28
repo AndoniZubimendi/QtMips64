@@ -66,8 +66,8 @@ protected:
 		for (int i = first; i <= last; ++i)
 		{
 			unsigned index = sim_->history[i].IR / 4;
-			QString text = index < sim_->assembly.size()
-				? fromUtf8(sim_->assembly[index]) : QString();
+			QString text = index < sim_->assembly().size()
+				? fromUtf8(sim_->assembly()[index]) : QString();
 			const unsigned now = sim_->cycles >= sim_->history[i].start_cycle
 				? sim_->cycles - sim_->history[i].start_cycle : 500;
 			int cause = 0;

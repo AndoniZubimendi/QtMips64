@@ -9,6 +9,7 @@
 // operations below.
 //
 
+#include "assembler.h"
 #include "memory.h"
 #include "types.h"
 #include "utils.h"
@@ -23,8 +24,6 @@ namespace qtmips64 {
 class Simulator
 {
 public:
-	static constexpr unsigned SYMTABSIZE = 1000;
-
 	// Architecture defaults (same as the original application).
 	unsigned CODESIZE = 0x400;
 	unsigned DATASIZE = 0x400;
@@ -40,21 +39,14 @@ public:
 	processor cpu{};
 	pipeline pipe{};
 
-	std::vector<std::string> codelines;
-	std::vector<std::string> datalines;
-	std::vector<std::string> assembly;
-	std::vector<std::string> mnemonic;
+	const std::vector<std::string>& codelines() const { return assembler_.codelines(); }
+	const std::vector<std::string>& datalines() const { return assembler_.datalines(); }
+	const std::vector<std::string>& assembly() const { return assembler_.assembly(); }
+	const std::vector<std::string>& mnemonic() const { return assembler_.mnemonic(); }
+	unsigned assembledCodeSize() const { return assembler_.assembledCodeSize(); }
 
 	// Last loaded file.  It is used by reload() and shown in the title bar.
 	std::filesystem::path lastFile;
-
-	symbol_table code_table[SYMTABSIZE]{};
-	symbol_table data_table[SYMTABSIZE]{};
-	unsigned codeptr = 0;
-	unsigned dataptr = 0;
-	unsigned code_symptr = 0;
-	unsigned data_symptr = 0;
-	int CODEORDATA = 0;
 
 	unsigned cycles = 0;
 	unsigned instructions = 0;
@@ -131,26 +123,17 @@ public:
 private:
 	// Owned storage.  processor keeps non-owning spans into Memory.
 	Memory memory_;
+	Assembler assembler_;
 
 	std::string inputLine_;
 	std::string errorText_;
-	std::string parseError_;
 
 	void allocateMemory();
 	void bindProcessorPointers();
 	void clear();
 	void resetState();
 
-	int mygets(char* line, int max, std::istream& fp);
-	int openit(const std::filesystem::path& path);
 	int openfile(const std::filesystem::path& path);
-
-	BOOL getcodesym(const char*& ptr, WORD32* m);
-	BOOL getdatasym(const char*& ptr, WORD32* m);
-	int instruction(const char* start);
-	BOOL directive(int pass, const char* ptr, const char* line);
-	int first_pass(const char* line, int lineptr);
-	int second_pass(const char* line, int lineptr);
 
 	void process_result(RESULT* result, BOOL show);
 	int one_cycle(pipeline* pipearg, processor* cpuarg, BOOL show);

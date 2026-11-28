@@ -136,9 +136,9 @@ public:
 			if (section < 0 || section >= static_cast<int>(sim_->entries))
 				return QString();
 			const unsigned index = sim_->history[section].IR / 4;
-			if (index < sim_->assembly.size())
+			if (index < sim_->assembly().size())
 			{
-				const QString text = fromUtf8(sim_->assembly[index]);
+				const QString text = fromUtf8(sim_->assembly()[index]);
 				if (!text.isEmpty()) return text;
 			}
 			return QString("0x%1").arg(sim_->history[section].IR, 0, 16);

@@ -13,6 +13,7 @@
 namespace qtmips64 {
 
 Simulator::Simulator()
+	: assembler_(memory_, CODESIZE, DATASIZE)
 {
 	init_processor(&cpu, static_cast<int>(CODESIZE), static_cast<int>(DATASIZE));
 	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
@@ -37,11 +38,7 @@ Simulator::~Simulator() = default;
 void Simulator::allocateMemory()
 {
 	memory_.resize(CODESIZE, DATASIZE);
-
-	codelines.assign(CODESIZE / 4, std::string());
-	assembly.assign(CODESIZE / 4, std::string());
-	mnemonic.assign(CODESIZE / 4, std::string());
-	datalines.assign(DATASIZE / STEP, std::string());
+	assembler_.resize(CODESIZE, DATASIZE);
 
 	cpu.codesize = CODESIZE;
 	cpu.datasize = DATASIZE;
@@ -110,7 +107,7 @@ void Simulator::fullReset()
 {
 	memory_.resetData();
 	memory_.resetDataStats();
-	for (auto& line : datalines) line.clear();
+	assembler_.clearDatalines();
 	resetState();
 }
 
@@ -132,9 +129,8 @@ void Simulator::setArchitecture(unsigned codeBits, unsigned dataBits,
 	init_pipeline(&pipe, static_cast<int>(ADD_LATENCY),
 	              static_cast<int>(MUL_LATENCY), static_cast<int>(DIV_LATENCY));
 	allocateMemory();
+	assembler_.reset();
 	clear();
-	codeptr = dataptr = code_symptr = data_symptr = 0;
-	CODEORDATA = 0;
 	cpu.status = RUNNING;
 	cpu.Terminal.clear();
 	cpu.nlines = 0;

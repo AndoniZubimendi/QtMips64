@@ -60,8 +60,8 @@ inline QColor sourceColor(SIGNED32 source, bool fp)
 inline QString mnemonicAt(Simulator* sim, WORD32 address)
 {
 	unsigned index = address / 4;
-	if (index < sim->mnemonic.size())
-		return fromUtf8(sim->mnemonic[index]);
+	if (index < sim->mnemonic().size())
+		return fromUtf8(sim->mnemonic()[index]);
 	return QString();
 }
 

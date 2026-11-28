@@ -1,5 +1,6 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
-#include "simulator.h"
+#include "assembler.h"
+#include "utils.h"
 
 #include <algorithm>
 #include <cctype>
@@ -115,36 +116,216 @@ op_code_info codes[] = {
 
 } // namespace
 
-void Simulator::setParseError(int line, const std::string& detail)
+
+Assembler::Assembler(Memory& memory, unsigned codeSize, unsigned dataSize)
+	: memory_(memory), codeSize_(codeSize), dataSize_(dataSize)
+{
+	resize(codeSize_, dataSize_);
+}
+
+void Assembler::resize(unsigned codeSize, unsigned dataSize)
+{
+	codeSize_ = codeSize;
+	dataSize_ = dataSize;
+	codelines_.assign(codeSize_ / 4, std::string());
+	assembly_.assign(codeSize_ / 4, std::string());
+	mnemonic_.assign(codeSize_ / 4, std::string());
+	datalines_.assign(dataSize_ / STEP, std::string());
+}
+
+void Assembler::reset()
+{
+	codeptr_ = dataptr_ = codeSymptr_ = dataSymptr_ = 0;
+	codeOrData_ = 0;
+	parseError_.clear();
+	for (auto& line : codelines_) line.clear();
+	for (auto& line : assembly_) line.clear();
+	for (auto& line : mnemonic_) line.clear();
+	for (auto& line : datalines_) line.clear();
+	std::fill(std::begin(codeTable_), std::end(codeTable_), symbol_table{});
+	std::fill(std::begin(dataTable_), std::end(dataTable_), symbol_table{});
+}
+
+void Assembler::clearDatalines()
+{
+	for (auto& line : datalines_) line.clear();
+}
+
+// This function reads a line even if not terminated by CR/LF.
+int Assembler::mygets(char* line, int max, std::istream& fp)
+{
+	int i = 0;
+	char ch = 0;
+
+	do
+	{
+		if (!fp.get(ch))
+		{
+			if (i == 0) return 1;
+			break;
+		}
+		if (i < max - 3) line[i++] = ch;
+		else
+		{
+			line[i++] = '\n';
+			line[i] = '\0';
+			do
+			{
+				if (!fp.get(ch)) break;
+			} while (ch != '\n' && ch != '\0');
+
+			return -1;
+		}
+	} while (ch != '\n' && ch != '\0');
+
+	// Normalize CRLF files (the original used a Windows text-mode stream).
+	if (i > 1 && line[i - 1] == '\n' && line[i - 2] == '\r')
+	{
+		line[i - 2] = '\n';
+		i--;
+	}
+	else if (i > 0 && line[i - 1] == '\r')
+	{
+		i--;
+	}
+	if (ch != '\n') line[i++] = '\n'; // put in a CR if not one already
+	line[i] = '\0';
+	return 0;
+}
+
+int Assembler::assemble(const std::filesystem::path& path)
+{
+	constexpr auto MaxLine = 200;
+	int errors = 0;
+	parseError_.clear();
+	int lineptr;
+	int gotline;
+	int i, j, k;
+	char preline[MaxLine + 1];
+	char line[MaxLine + 1];
+
+	codeOrData_ = 0;
+	codeptr_ = 0;
+	dataptr_ = 0;
+	codeSymptr_ = 0;
+	dataSymptr_ = 0;
+
+	std::ifstream asmfile(path, std::ios::binary);
+	if (!asmfile.is_open())
+	{
+		parseError_ = "No se pudo abrir el archivo.";
+		return 1;
+	}
+
+	for (lineptr = 1;; lineptr++)
+	{
+		gotline = mygets(line, MaxLine, asmfile);
+		if (gotline == 1) break;
+		if (lineptr == 1 && gotline == 0 &&
+		    static_cast<unsigned char>(line[0]) == 0xEF &&
+		    static_cast<unsigned char>(line[1]) == 0xBB &&
+		    static_cast<unsigned char>(line[2]) == 0xBF)
+		{
+			std::memmove(line, line + 3, strlen(line + 3) + 1);
+		}
+		if (gotline == -1)
+		{
+			errors++;
+			setParseError(lineptr, "La línea es demasiado larga.");
+			break;
+		}
+		errors += first_pass(line, lineptr);
+		if (errors) break;
+		dataptr_ = alignment(static_cast<int>(dataptr_), STEP);
+	}
+	asmfile.close();
+
+	codeOrData_ = 0;
+	codeptr_ = 0;
+	dataptr_ = 0;
+
+	if (errors) return 2; // errors on pass 1
+
+	errors = 0;
+	asmfile.open(path, std::ios::binary);
+	if (!asmfile.is_open())
+	{
+		parseError_ = "No se pudo abrir el archivo.";
+		return 1;
+	}
+
+	for (lineptr = 1;; lineptr++)
+	{
+		if (mygets(preline, MaxLine, asmfile) == 1) break;
+		if (lineptr == 1 &&
+		    static_cast<unsigned char>(preline[0]) == 0xEF &&
+		    static_cast<unsigned char>(preline[1]) == 0xBB &&
+		    static_cast<unsigned char>(preline[2]) == 0xBF)
+		{
+			std::memmove(preline, preline + 3, strlen(preline + 3) + 1);
+		}
+		preline[strlen(preline) - 1] = 0; // remove CR/LF
+
+		for (i = j = 0;; i++)
+		{ // replace Tabs with 2 spaces
+			if (preline[i] == '\t')
+				for (k = 0; k < 2; k++) line[j++] = ' ';
+			else
+				line[j++] = preline[i];
+
+			if (preline[i] == 0)
+			{ // pad it out with spaces...
+				line[j - 1] = ' ';
+				for (; j < MaxLine; j++) line[j] = ' ';
+				line[MaxLine] = 0;
+				break;
+			}
+		}
+
+		errors += second_pass(line, lineptr);
+		dataptr_ = alignment(static_cast<int>(dataptr_), STEP);
+	}
+	asmfile.close();
+
+	if (errors)
+	{
+		if (parseError_.empty())
+			parseError_ = "Errores detectados en 2da Pasada.\nRevise la sintaxis de las instrucciones.";
+		return 3; // errors on pass 2
+	}
+	return 0;
+}
+
+void Assembler::setParseError(int line, const std::string& detail)
 {
 	parseError_ = "Pasada 1 - Error en línea " + std::to_string(line);
 	if (!detail.empty()) parseError_ += "\n" + detail;
 }
 
-void Simulator::setDataLine(unsigned index, const char* line)
+void Assembler::setDataLine(unsigned index, const char* line)
 {
-	if (index < datalines.size())
-		datalines[index] = line ? std::string(line) : std::string();
+	if (index < datalines_.size())
+		datalines_[index] = line ? std::string(line) : std::string();
 }
 
-void Simulator::setCodeLine(unsigned index, const char* line)
+void Assembler::setCodeLine(unsigned index, const char* line)
 {
-	if (index < codelines.size())
-		codelines[index] = line ? std::string(line) : std::string();
+	if (index < codelines_.size())
+		codelines_[index] = line ? std::string(line) : std::string();
 }
 
 
-BOOL Simulator::getcodesym(const char*& ptr, WORD32* m)
+BOOL Assembler::getcodesym(const char*& ptr, WORD32* m)
 {
-	return getsym(code_table, static_cast<int>(code_symptr), ptr, m);
+	return getsym(codeTable_, static_cast<int>(codeSymptr_), ptr, m);
 }
 
-BOOL Simulator::getdatasym(const char*& ptr, WORD32* m)
+BOOL Assembler::getdatasym(const char*& ptr, WORD32* m)
 {
-	return getsym(data_table, static_cast<int>(data_symptr), ptr, m);
+	return getsym(dataTable_, static_cast<int>(dataSymptr_), ptr, m);
 }
 
-int Simulator::instruction(const char* start)
+int Assembler::instruction(const char* start)
 {
 	int i = 0;
 	char text[10];
@@ -167,7 +348,7 @@ int Simulator::instruction(const char* start)
 	return i;
 }
 
-BOOL Simulator::directive(int pass, const char* ptr, const char* line)
+BOOL Assembler::directive(int pass, const char* ptr, const char* line)
 {
 	BOOL zero, bs;
 	WORD32 num, m;
@@ -191,21 +372,21 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 	switch (k)
 	{
 	case 0:     // .space
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		if (!getnum(ptr, &num)) return FALSE;
 		if (num == 0) return FALSE;
-		if (CODEORDATA == DATA)
+		if (codeOrData_ == DATA)
 		{
-			if (pass == 2 && dataptr <= DATASIZE)
-				setDataLine(dataptr / STEP, line);
-			dataptr += num;
+			if (pass == 2 && dataptr_ <= dataSize_)
+				setDataLine(dataptr_ / STEP, line);
+			dataptr_ += num;
 		}
 		return TRUE;
 	case 5:     // .ascii
 		zero = FALSE;
 		[[fallthrough]];
 	case 1:     // .asciiz
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		ptr = eatwhite(ptr);
 		if (ptr == nullptr) return -1;
 		if (*ptr != '"' && *ptr != '\'') return -1;
@@ -230,16 +411,16 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 			iptr++;
 		}
 		if (zero) num++;
-		if (CODEORDATA == DATA)
+		if (codeOrData_ == DATA)
 		{
 			if (pass == 1)
 			{
-				dataptr += num;
-				if (dataptr > DATASIZE) return FALSE;
+				dataptr_ += num;
+				if (dataptr_ > dataSize_) return FALSE;
 			}
 			if (pass == 2)
 			{
-				setDataLine(dataptr / STEP, line);
+				setDataLine(dataptr_ / STEP, line);
 				if (zero) *iptr = 0;
 				m = 0;
 				bs = FALSE;
@@ -250,10 +431,10 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 					{
 						if (*ptr == 'n') ch = '\n';
 						else ch = *ptr;
-						if (dataptr < DATASIZE)
+						if (dataptr_ < dataSize_)
 						{
-							cpu.dstat[dataptr] = WRITTEN;
-							cpu.data[dataptr++] = static_cast<BYTE>(ch);
+							memory_.dataStats()[dataptr_] = WRITTEN;
+							memory_.data()[dataptr_++] = static_cast<BYTE>(ch);
 						}
 						bs = FALSE;
 					}
@@ -262,10 +443,10 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 						if (*ptr == '\\') bs = TRUE;
 						else
 						{
-							if (dataptr < DATASIZE)
+							if (dataptr_ < dataSize_)
 							{
-								cpu.dstat[dataptr] = WRITTEN;
-								cpu.data[dataptr++] = static_cast<BYTE>(*ptr);
+								memory_.dataStats()[dataptr_] = WRITTEN;
+								memory_.data()[dataptr_++] = static_cast<BYTE>(*ptr);
 							}
 						}
 					}
@@ -277,38 +458,38 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 	case 2:            // .align
 		if (!getnum(ptr, &num)) return FALSE;
 		if (num < 2 || num > 16) return FALSE;
-		if (CODEORDATA == CODE) return FALSE;
-		if (CODEORDATA == DATA)
+		if (codeOrData_ == CODE) return FALSE;
+		if (codeOrData_ == DATA)
 		{
-			dataptr = alignment(static_cast<int>(dataptr), static_cast<int>(num));
+			dataptr_ = alignment(static_cast<int>(dataptr_), static_cast<int>(num));
 			if (pass == 2)
-				setDataLine(dataptr / STEP, line);
+				setDataLine(dataptr_ / STEP, line);
 		}
 		return TRUE;
 	case 3:            // .word
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		if (pass == 1)
 		{
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
 				do {
-					dataptr += STEP;
+					dataptr_ += STEP;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr > DATASIZE) return FALSE;
+				if (dataptr_ > dataSize_) return FALSE;
 			}
 		}
 		if (pass == 2)
 		{
 			if (!getfullnum(ptr, &fw)) return FALSE;
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
-				setDataLine(dataptr / STEP, line);
+				setDataLine(dataptr_ / STEP, line);
 				unpack(fw, b);
 				for (i = 0; i < STEP; i++)
 				{
-					if (dataptr >= DATASIZE) return FALSE;
-					cpu.dstat[dataptr] = WRITTEN;
-					cpu.data[dataptr++] = b[i];
+					if (dataptr_ >= dataSize_) return FALSE;
+					memory_.dataStats()[dataptr_] = WRITTEN;
+					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
@@ -316,9 +497,9 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 					unpack(fw, b);
 					for (i = 0; i < STEP; i++)
 					{
-						if (dataptr >= DATASIZE) return FALSE;
-						cpu.dstat[dataptr] = WRITTEN;
-						cpu.data[dataptr++] = b[i];
+						if (dataptr_ >= dataSize_) return FALSE;
+						memory_.dataStats()[dataptr_] = WRITTEN;
+						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
@@ -326,29 +507,29 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 		return TRUE;
 
 	case 10:            // .word32
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		if (pass == 1)
 		{
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
 				do {
-					dataptr += 4;
+					dataptr_ += 4;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr > DATASIZE) return FALSE;
+				if (dataptr_ > dataSize_) return FALSE;
 			}
 		}
 		if (pass == 2)
 		{
 			if (!getdatasym(ptr, &num)) return FALSE;
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
-				setDataLine(dataptr / STEP, line);
+				setDataLine(dataptr_ / STEP, line);
 				unpack32(num, b);
 				for (i = 0; i < 4; i++)
 				{
-					if (dataptr >= DATASIZE) return FALSE;
-					cpu.dstat[dataptr] = WRITTEN;
-					cpu.data[dataptr++] = b[i];
+					if (dataptr_ >= dataSize_) return FALSE;
+					memory_.dataStats()[dataptr_] = WRITTEN;
+					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
@@ -356,39 +537,39 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 					unpack32(num, b);
 					for (i = 0; i < 4; i++)
 					{
-						if (dataptr >= DATASIZE) return FALSE;
-						cpu.dstat[dataptr] = WRITTEN;
-						cpu.data[dataptr++] = b[i];
+						if (dataptr_ >= dataSize_) return FALSE;
+						memory_.dataStats()[dataptr_] = WRITTEN;
+						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
 		}
 		return TRUE;
 	case 11:            // .word16
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		if (pass == 1)
 		{
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
 				do {
-					dataptr += 2;
+					dataptr_ += 2;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr > DATASIZE) return FALSE;
+				if (dataptr_ > dataSize_) return FALSE;
 			}
 		}
 		if (pass == 2)
 		{
 			if (!getnum(ptr, &num)) return FALSE;
 			if (!in_range(num, 0xffff)) return FALSE;
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
-				setDataLine(dataptr / STEP, line);
+				setDataLine(dataptr_ / STEP, line);
 				unpack16(static_cast<WORD16>(num), b);
 				for (i = 0; i < 2; i++)
 				{
-					if (dataptr >= DATASIZE) return FALSE;
-					cpu.dstat[dataptr] = WRITTEN;
-					cpu.data[dataptr++] = b[i];
+					if (dataptr_ >= dataSize_) return FALSE;
+					memory_.dataStats()[dataptr_] = WRITTEN;
+					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
@@ -397,9 +578,9 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 					unpack16(static_cast<WORD16>(num), b);
 					for (i = 0; i < 2; i++)
 					{
-						if (dataptr >= DATASIZE) return FALSE;
-						cpu.dstat[dataptr] = WRITTEN;
-						cpu.data[dataptr++] = b[i];
+						if (dataptr_ >= dataSize_) return FALSE;
+						memory_.dataStats()[dataptr_] = WRITTEN;
+						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
@@ -407,70 +588,70 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 		return TRUE;
 
 	case 4:            // .byte
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		if (pass == 1)
 		{
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
 				do {
-					dataptr += 1;
+					dataptr_ += 1;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr > DATASIZE) return FALSE;
+				if (dataptr_ > dataSize_) return FALSE;
 			}
 		}
 		if (pass == 2)
 		{
 			if (!getnum(ptr, &num)) return FALSE;
 			if (!in_range(num, 0xff)) return FALSE;
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
-				setDataLine(dataptr / STEP, line);
-				if (dataptr >= DATASIZE) return FALSE;
-				cpu.dstat[dataptr] = WRITTEN;
-				cpu.data[dataptr++] = static_cast<unsigned char>(num);
+				setDataLine(dataptr_ / STEP, line);
+				if (dataptr_ >= dataSize_) return FALSE;
+				memory_.dataStats()[dataptr_] = WRITTEN;
+				memory_.data()[dataptr_++] = static_cast<unsigned char>(num);
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
 					if (!getnum(ptr, &num)) return FALSE;
 					if (!in_range(num, 0xff)) return FALSE;
-					if (dataptr >= DATASIZE) return FALSE;
-					cpu.dstat[dataptr] = WRITTEN;
-					cpu.data[dataptr++] = static_cast<unsigned char>(num);
+					if (dataptr_ >= dataSize_) return FALSE;
+					memory_.dataStats()[dataptr_] = WRITTEN;
+					memory_.data()[dataptr_++] = static_cast<unsigned char>(num);
 				}
 			}
 		}
 		return TRUE;
 	case 6:      // .global
 	case 7:      // .data
-		CODEORDATA = DATA;
+		codeOrData_ = DATA;
 		if (pass == 1)
 		{
 			if (eatwhite(ptr) != nullptr) return FALSE;
 		}
 		return TRUE;
 	case 12:	// double (64 bits)
-		if (CODEORDATA == CODE) return FALSE;
+		if (codeOrData_ == CODE) return FALSE;
 		if (pass == 1)
 		{
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
 				do {
-					dataptr += STEP;
+					dataptr_ += STEP;
 				} while ((ptr = skipover(ptr, ',')) != nullptr);
-				if (dataptr > DATASIZE) return FALSE;
+				if (dataptr_ > dataSize_) return FALSE;
 			}
 		}
 		if (pass == 2)
 		{
 			if (!getdouble(ptr, &db.d)) return FALSE;
-			if (CODEORDATA == DATA)
+			if (codeOrData_ == DATA)
 			{
-				setDataLine(dataptr / STEP, line);
+				setDataLine(dataptr_ / STEP, line);
 				unpack(db.u, b);
 				for (i = 0; i < STEP; i++)
 				{
-					if (dataptr >= DATASIZE) return FALSE;
-					cpu.dstat[dataptr] = WRITTEN;
-					cpu.data[dataptr++] = b[i];
+					if (dataptr_ >= dataSize_) return FALSE;
+					memory_.dataStats()[dataptr_] = WRITTEN;
+					memory_.data()[dataptr_++] = b[i];
 				}
 				while ((ptr = skip(ptr, ',')) != nullptr)
 				{
@@ -478,9 +659,9 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 					unpack(db.u, b);
 					for (i = 0; i < STEP; i++)
 					{
-						if (dataptr >= DATASIZE) return FALSE;
-						cpu.dstat[dataptr] = WRITTEN;
-						cpu.data[dataptr++] = b[i];
+						if (dataptr_ >= dataSize_) return FALSE;
+						memory_.dataStats()[dataptr_] = WRITTEN;
+						memory_.data()[dataptr_++] = b[i];
 					}
 				}
 			}
@@ -489,7 +670,7 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 
 	case 13:
 	case 8:      // .text
-		CODEORDATA = CODE;
+		codeOrData_ = CODE;
 		if (pass == 1)
 		{
 			if (eatwhite(ptr) != nullptr) return FALSE;
@@ -497,18 +678,18 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 		return TRUE;
 
 	case 9:    // .org
-		if (CODEORDATA == DATA)
+		if (codeOrData_ == DATA)
 		{
 			if (!getnum(ptr, &num)) return FALSE;
-			if (num < dataptr) return FALSE;
-			dataptr = alignment(static_cast<int>(num), STEP);
+			if (num < dataptr_) return FALSE;
+			dataptr_ = alignment(static_cast<int>(num), STEP);
 			return TRUE;
 		}
-		if (CODEORDATA == CODE)
+		if (codeOrData_ == CODE)
 		{
 			if (!getnum(ptr, &num)) return FALSE;
-			if (num < codeptr || num > CODESIZE) return FALSE;
-			codeptr = alignment(static_cast<int>(num), 4);
+			if (num < codeptr_ || num > codeSize_) return FALSE;
+			codeptr_ = alignment(static_cast<int>(num), 4);
 			return TRUE;
 		}
 		return FALSE;
@@ -520,7 +701,7 @@ BOOL Simulator::directive(int pass, const char* ptr, const char* line)
 }
 
 // Fill in symbol tables and check for syntax errors.
-int Simulator::first_pass(const char* line, int lineptr)
+int Assembler::first_pass(const char* line, int lineptr)
 {
 	int len;
 	const char* ptr = line;
@@ -531,48 +712,48 @@ int Simulator::first_pass(const char* line, int lineptr)
 
 	while ((len = is_symbol(ptr)) > 0)
 	{
-		if (CODEORDATA == 0)
+		if (codeOrData_ == 0)
 		{
 			setParseError(lineptr);
 			return 1;
 		}
-		if (CODEORDATA == CODE)
+		if (codeOrData_ == CODE)
 		{
-			if (code_symptr >= SYMTABSIZE)
+			if (codeSymptr_ >= SYMTABSIZE)
 			{
 				setParseError(lineptr, "La tabla de símbolos de código está llena.");
 				return 1;
 			}
-			code_table[code_symptr].symb.assign(ptr, static_cast<size_t>(len));
-			code_table[code_symptr].value = codeptr;
+			codeTable_[codeSymptr_].symb.assign(ptr, static_cast<size_t>(len));
+			codeTable_[codeSymptr_].value = codeptr_;
 			ptr += len + 1; // skip over the ":"
-			code_symptr++;
+			codeSymptr_++;
 		}
-		if (CODEORDATA == DATA)
+		if (codeOrData_ == DATA)
 		{
-			if (data_symptr >= SYMTABSIZE)
+			if (dataSymptr_ >= SYMTABSIZE)
 			{
 				setParseError(lineptr, "La tabla de símbolos de datos está llena.");
 				return 1;
 			}
-			data_table[data_symptr].symb.assign(ptr, static_cast<size_t>(len));
-			data_table[data_symptr].value = dataptr;
+			dataTable_[dataSymptr_].symb.assign(ptr, static_cast<size_t>(len));
+			dataTable_[dataSymptr_].value = dataptr_;
 			ptr += len + 1; // skip over the ":"
-			data_symptr++;
+			dataSymptr_++;
 		}
 		ptr = eatwhite(ptr);
 		if (ptr == nullptr) return 0;
 	}
 	if (instruction(ptr) >= 0)
 	{
-		if (CODEORDATA != CODE)
+		if (codeOrData_ != CODE)
 		{
 			setParseError(lineptr);
 			return 1;
 		}
-		codeptr = alignment(static_cast<int>(codeptr), 4);
-		codeptr += 4;
-		if (codeptr > CODESIZE)
+		codeptr_ = alignment(static_cast<int>(codeptr_), 4);
+		codeptr_ += 4;
+		if (codeptr_ > codeSize_)
 		{
 			setParseError(lineptr, "No existe esa ubicación de memoria.");
 			return 1;
@@ -585,7 +766,7 @@ int Simulator::first_pass(const char* line, int lineptr)
 	return 1;
 }
 
-int Simulator::second_pass(const char* line, int lineptr)
+int Assembler::second_pass(const char* line, int lineptr)
 {
 	WORD32 w;
 	WORD32 op, code_word = 0;
@@ -615,7 +796,7 @@ int Simulator::second_pass(const char* line, int lineptr)
 	{ // no instruction on the line, perhaps a directive?
 		if (!directive(2, ptr, line))
 		{
-			if (ptr != nullptr && CODEORDATA == DATA) return 1;
+			if (ptr != nullptr && codeOrData_ == DATA) return 1;
 		}
 		return 0;
 	}
@@ -765,7 +946,7 @@ int Simulator::second_pass(const char* line, int lineptr)
 	case JUMP:
 	case BC:
 		if (!getcodesym(ptr, &w)) break;
-		w -= (codeptr + 4);   /* relative jump */
+		w -= (codeptr_ + 4);   /* relative jump */
 		w = static_cast<SIGNED32>(w) / 4;
 		if (eatwhite(ptr) != nullptr) break;
 		error = FALSE;
@@ -779,7 +960,7 @@ int Simulator::second_pass(const char* line, int lineptr)
 		ptr = skip(ptr, ','); if (eatwhite(ptr) == nullptr) break;
 		ptr = eatwhite(ptr);
 		if (!getcodesym(ptr, &w)) break;
-		w -= (codeptr + 4);
+		w -= (codeptr_ + 4);
 		w = static_cast<SIGNED32>(w) / 4;
 		if (eatwhite(ptr) != nullptr) break;
 		error = FALSE;
@@ -790,7 +971,7 @@ int Simulator::second_pass(const char* line, int lineptr)
 		ptr = skip(ptr, ','); if (eatwhite(ptr) == nullptr) break;
 		ptr = eatwhite(ptr);
 		if (!getcodesym(ptr, &w)) break;
-		w -= (codeptr + 4);
+		w -= (codeptr_ + 4);
 		w = static_cast<SIGNED32>(w) / 4;
 		if (eatwhite(ptr) != nullptr) break;
 		error = FALSE;
@@ -829,13 +1010,13 @@ int Simulator::second_pass(const char* line, int lineptr)
 		break;
 	}
 
-	codeptr = alignment(static_cast<int>(codeptr), 4);
+	codeptr_ = alignment(static_cast<int>(codeptr_), 4);
 
 	int ret_val = 0;
 	if (error)
 	{
 		code_word = 0;
-		if (codeptr < CODESIZE) cpu.cstat[codeptr] = 4;
+		if (codeptr_ < codeSize_) memory_.codeStats()[codeptr_] = 4;
 		ret_val = 1;
 		parseError_ = "Pasada 2 - Error en línea " + std::to_string(lineptr) +
 			"\nInstrucción inválida o mal formada.";
@@ -843,10 +1024,10 @@ int Simulator::second_pass(const char* line, int lineptr)
 
 	if (ptr == nullptr)
 	{
-		if (codeptr / 4 < assembly.size())
+		if (codeptr_ / 4 < assembly_.size())
 		{
-			assembly[codeptr / 4].clear();
-			mnemonic[codeptr / 4].clear();
+			assembly_[codeptr_ / 4].clear();
+			mnemonic_[codeptr_ / 4].clear();
 		}
 	}
 	else
@@ -854,24 +1035,24 @@ int Simulator::second_pass(const char* line, int lineptr)
 		end = ptr;
 		int len = static_cast<int>(end - start);
 		if (len > 25) len = 25;
-		if (codeptr / 4 < assembly.size())
-			assembly[codeptr / 4].assign(start, static_cast<size_t>(len));
+		if (codeptr_ / 4 < assembly_.size())
+			assembly_[codeptr_ / 4].assign(start, static_cast<size_t>(len));
 
 		len = static_cast<int>(fin - start);
 		if (len > 7) len = 7;
 		std::string str1(start, static_cast<size_t>(len));
 		for (char& c : str1)
 			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-		if (codeptr / 4 < mnemonic.size())
-			mnemonic[codeptr / 4] = str1;
+		if (codeptr_ / 4 < mnemonic_.size())
+			mnemonic_[codeptr_ / 4] = str1;
 	}
 
-	setCodeLine(codeptr / 4, line);
+	setCodeLine(codeptr_ / 4, line);
 	unpack32(code_word, b);
 	for (i = 0; i < 4; i++)
 	{
-		if (codeptr >= CODESIZE) break;
-		cpu.code[codeptr++] = b[i];
+		if (codeptr_ >= codeSize_) break;
+		memory_.code()[codeptr_++] = b[i];
 	}
 
 	return ret_val;

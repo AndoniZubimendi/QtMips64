@@ -67,8 +67,8 @@ protected:
 		{
 			unsigned address = static_cast<unsigned>(row * STEP);
 			WORD64 value = pack(&sim_->cpu.data[address]);
-			QString source = row < static_cast<int>(sim_->datalines.size())
-				? fromUtf8(sim_->datalines[static_cast<size_t>(row)])
+			QString source = row < static_cast<int>(sim_->datalines().size())
+				? fromUtf8(sim_->datalines()[static_cast<size_t>(row)])
 				: QString();
 			QString text = addressToHex(address, sim_->DATASIZE) + "  " +
 				word64ToHex(value) + " " + source;

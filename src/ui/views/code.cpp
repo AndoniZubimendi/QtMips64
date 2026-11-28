@@ -112,8 +112,8 @@ protected:
 			else if (sim_->cpu.cstat[address] & 4) textColor = mipsColor(MIPS_RED);
 			p.setPen(textColor);
 
-			QString source = line < static_cast<int>(sim_->codelines.size())
-				? fromUtf8(sim_->codelines[static_cast<size_t>(line)])
+			QString source = line < static_cast<int>(sim_->codelines().size())
+				? fromUtf8(sim_->codelines()[static_cast<size_t>(line)])
 				: QString();
 			QString marker = (sim_->cpu.cstat[address] & 2) ? QString(QChar(0x00AB)) : " ";
 			QString text = addressToHex(address, sim_->CODESIZE) + marker +
