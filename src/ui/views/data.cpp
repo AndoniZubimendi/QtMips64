@@ -92,9 +92,7 @@ protected:
 			const auto value = strtoint64(
 				const_cast<char*>(dialog.value().toLatin1().constData()),
 				nullptr, 16);
-			unpack(value, &sim_->cpu().data[address]);
-			std::fill_n(sim_->cpu().dstat.data() + address,
-			          STEP, WRITTEN);
+			sim_->writeData64(address, value);
 		}
 		else if (event->button() == Qt::RightButton)
 		{
@@ -108,9 +106,7 @@ protected:
 			                         "Dirección:", current);
 			if (dialog.exec() != QDialog::Accepted) return;
 			number.d = atof(dialog.value().toLatin1().constData());
-			unpack(number.u, &sim_->cpu().data[address]);
-			std::fill_n(sim_->cpu().dstat.data() + address,
-			          STEP, WRITTEN);
+			sim_->writeData64(address, number.u);
 		}
 		else
 		{

@@ -57,9 +57,12 @@ public:
 	// ---------------------------------------------------------------------
 
 	const processor& cpu() const { return cpu_; }
-	processor& cpu() { return cpu_; }
 
 	const pipeline& pipe() const { return pipe_; }
+
+	// Controlled mutation used by the register/data editors in the UI.
+	void setRegisterValue(std::size_t index, WORD64 value);
+	void writeData64(WORD32 address, WORD64 value);
 
 	const std::vector<std::string>& codelines() const { return assembler_.codelines(); }
 	const std::vector<std::string>& datalines() const { return assembler_.datalines(); }

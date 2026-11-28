@@ -185,4 +185,21 @@ StepOutcome Simulator::stepMulti(const int count)
 	return outcome;
 }
 
+void Simulator::setRegisterValue(const std::size_t index, const WORD64 value)
+{
+	if (index >= cpu_.rreg.size()) return;
+	cpu_.rreg[index].val = value;
+	cpu_.wreg[index].val = value;
+}
+
+void Simulator::writeData64(const WORD32 address, const WORD64 value)
+{
+	constexpr std::size_t Width = sizeof(WORD64);
+	if (address > cpu_.data.size() || cpu_.data.size() - address < Width)
+		return;
+
+	storeRaw<WORD64>(&cpu_.data[address], value);
+	std::fill_n(cpu_.dstat.begin() + address, Width, WRITTEN);
+}
+
 } // namespace qtmips64

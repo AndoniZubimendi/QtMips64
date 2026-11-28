@@ -109,6 +109,17 @@ void testSimulatorAccessors()
 
 	check(sim.cpu().PC == 0 && sim.pipe().active && sim.lastFile().empty(),
 	      "cpu(), pipe() y lastFile() deben exponer el estado inicial");
+
+	sim.setRegisterValue(3, 0x1122334455667788ull);
+	check(sim.cpu().rreg[3].val == 0x1122334455667788ull &&
+	      sim.cpu().wreg[3].val == 0x1122334455667788ull,
+	      "setRegisterValue debe actualizar rreg y wreg");
+
+	sim.writeData64(8, 0x0123456789abcdefull);
+	check(pack(&sim.cpu().data[8]) == 0x0123456789abcdefull,
+	      "writeData64 debe escribir en memoria");
+	check(sim.cpu().dstat[8] == WRITTEN && sim.cpu().dstat[15] == WRITTEN,
+	      "writeData64 debe marcar los bytes escritos");
 }
 
 void testPipelineOptions()

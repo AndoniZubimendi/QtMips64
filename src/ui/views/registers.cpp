@@ -107,8 +107,7 @@ protected:
 			                         doubleToText(number.d));
 			if (dialog.exec() != QDialog::Accepted) return;
 			number.d = atof(dialog.value().toLatin1().constData());
-			sim_->cpu().rreg[index].val = number.u;
-			sim_->cpu().wreg[index].val = number.u;
+			sim_->setRegisterValue(static_cast<std::size_t>(index), number.u);
 		}
 		else
 		{
@@ -117,8 +116,7 @@ protected:
 			                          sim_->cpu().rreg[index].val);
 			if (dialog.exec() != QDialog::Accepted) return;
 			const WORD64 value = static_cast<WORD64>(dialog.value());
-			sim_->cpu().rreg[index].val = value;
-			sim_->cpu().wreg[index].val = value;
+			sim_->setRegisterValue(static_cast<std::size_t>(index), value);
 		}
 
 		view_->notifyChanged();
