@@ -191,6 +191,12 @@ bug en WinMIPS64, conviene revisar si también afecta a QtMips64.
 - `docs/` conserva documentación de referencia heredada de WinMIPS64. No es
   documentación específica de la interfaz Qt.
 
+## Ramas del repositorio
+
+- `main`: desarrollo actual de QtMips64.
+- `legacy`: versión WinMIPS64 original basada en MFC, conservada como
+  referencia histórica. No recibe mantenimiento en esta línea de desarrollo.
+
 ## Créditos
 
 - **WinMIPS64 original:** Mike Scott (2003-2013) y Andoni Zubimendi
