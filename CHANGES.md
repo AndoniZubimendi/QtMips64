@@ -2,7 +2,7 @@
 
 QtMips64 es un port portable a Qt6 de **WinMIPS64**, el simulador creado por
 Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
-<https://github.com/AndoniZubimendi/WinMIPS64> y su historial se conserva en
+<https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
 ## 1.0.0

@@ -3,7 +3,7 @@ Historial del proyecto original WinMIPS64
 
 Se conserva como referencia y atribución. WinMIPS64 fue creado por
 Mike Scott y mantenido por Andoni Zubimendi.
-Repositorio original: https://github.com/AndoniZubimendi/WinMIPS64
+Repositorio oficial: https://github.com/mcarrickscott/WinMIPS64
 
 Update History:
 

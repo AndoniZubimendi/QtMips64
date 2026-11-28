@@ -6,7 +6,7 @@ proyecto WinMIPS64**, creado por Mike Scott y mantenido posteriormente por
 Andoni Zubimendi.
 
 - Proyecto original: **WinMIPS64** — <http://indigo.ie/~mscott>
-- Repositorio original: <https://github.com/AndoniZubimendi/WinMIPS64>
+- Repositorio oficial: <https://github.com/mcarrickscott/WinMIPS64>
 - Versión base del port: **WinMIPS64 1.60**
 
 QtMips64 conserva el motor de ensamblado y simulación de WinMIPS64 y reconstruye

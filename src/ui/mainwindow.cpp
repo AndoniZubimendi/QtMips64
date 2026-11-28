@@ -213,7 +213,7 @@ void MainWindow::createActions()
 			"http://indigo.ie/~mscott</p>"
 			"<p>Andoni Zubimendi 2014-2020<br>"
 			"La Plata, Argentina<br>andoni.zubimendi@gmail.com<br>"
-			"http://github.com/AndoniZubimendi/WinMIPS64</p>"
+			"https://github.com/mcarrickscott/WinMIPS64</p>"
 			"<p><b>QtMips64</b>: interfaz Qt6 y motor portable derivados del "
 			"proyecto WinMIPS64.</p>");
 	});
