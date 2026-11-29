@@ -22,9 +22,6 @@ constexpr auto READ = 0;
 constexpr auto WRITE = 1;
 constexpr auto BOTH = 2;
 
-constexpr auto ENDLINE = 1;
-constexpr auto SPACE = 2;
-constexpr auto COMMENT = 3;
 
 constexpr auto VACANT = 0;
 constexpr auto WRITTEN = 1;

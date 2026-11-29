@@ -9,7 +9,6 @@
 #include <array>
 #include <filesystem>
 #include <istream>
-#include <sstream>
 #include <string>
 #include <vector>
 
@@ -43,23 +42,11 @@ public:
 	const std::vector<int>& codeLineNumbers() const { return codeLineNumbers_; }
 
 	const std::string& parseError() const { return parseError_; }
-	void clearParseError() { parseError_.clear(); }
 	void setLoadError(const std::string& message) { parseError_ = message; }
 
 	unsigned assembledCodeSize() const { return codeptr_; }
 
 private:
-	static int mygets(char* line, int max, std::istream& fp);
-
-	bool getcodesym(const char*& ptr, WORD32* m) const;
-	bool getdatasym(const char*& ptr, WORD32* m) const;
-
-	static int instruction(const char* start);
-	bool directive(int pass, const char* ptr, const char* line);
-	int first_pass(const char* line, int lineptr);
-	int second_pass(const char* line, int lineptr);
-
-	void setParseError(int line, const std::string& detail = std::string());
 	void setDataLine(unsigned index, const char* line);
 	void setCodeLine(unsigned index, const char* line, int lineNumber = 0);
 
