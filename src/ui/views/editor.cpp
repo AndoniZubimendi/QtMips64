@@ -3,12 +3,14 @@
 
 #include "simulator.h"
 #include "ui_utils.h"
+#include "views_common.h"
 
 #include <QFile>
 #include <QRegularExpression>
 #include <QSyntaxHighlighter>
 #include <QTextCursor>
 #include <QTextStream>
+#include <set>
 
 namespace qtmips64 {
 
@@ -125,10 +127,25 @@ void EditorView::highlightPipeline(const Simulator* sim)
 {
 	if (!sim) return;
 
+	std::set<WORD32> addresses;
+	addresses.insert(sim->cpu().PC);
+	if (sim->pipe().if_id.active) addresses.insert(sim->pipe().if_id.IR);
+	if (sim->pipe().integer.active) addresses.insert(sim->pipe().integer.IR);
+	if (sim->pipe().ex_mem.active) addresses.insert(sim->pipe().ex_mem.IR);
+	if (sim->pipe().mem_wb.active) addresses.insert(sim->pipe().mem_wb.IR);
+	for (int j = 0; j < static_cast<int>(sim->addLatency()) && j < 10; ++j)
+		if (sim->pipe().a[j].active) addresses.insert(sim->pipe().a[j].IR);
+	for (int j = 0; j < static_cast<int>(sim->mulLatency()) && j < 10; ++j)
+		if (sim->pipe().m[j].active) addresses.insert(sim->pipe().m[j].IR);
+	if (sim->pipe().div.active) addresses.insert(sim->pipe().div.IR);
+
 	QList<QTextEdit::ExtraSelection> selections;
-	auto addSelection = [this, &selections](const WORD32 address, const QColor color) {
+	for (const WORD32 address : addresses)
+	{
+		const QColor color = pipelineColorForAddress(sim, address);
+		if (color == Qt::white) continue;
 		const int line = static_cast<int>(address / 4);
-		if (line < 0 || line >= document()->blockCount()) return;
+		if (line < 0 || line >= document()->blockCount()) continue;
 		QTextCursor cursor(document()->findBlockByNumber(line));
 		cursor.select(QTextCursor::LineUnderCursor);
 		QTextEdit::ExtraSelection selection;
@@ -136,19 +153,7 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		selection.format.setBackground(color);
 		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
 		selections.append(selection);
-	};
-
-	addSelection(sim->cpu().PC, mipsColor(MIPS_YELLOW));
-	if (sim->pipe().if_id.active) addSelection(sim->pipe().if_id.IR, mipsColor(MIPS_CYAN));
-	if (sim->pipe().integer.active) addSelection(sim->pipe().integer.IR, mipsColor(MIPS_RED));
-	if (sim->pipe().ex_mem.active) addSelection(sim->pipe().ex_mem.IR, mipsColor(MIPS_GREEN));
-	if (sim->pipe().mem_wb.active) addSelection(sim->pipe().mem_wb.IR, mipsColor(MIPS_MAGENTA));
-	for (int j = 0; j < static_cast<int>(sim->addLatency()) && j < 10; ++j)
-		if (sim->pipe().a[j].active) addSelection(sim->pipe().a[j].IR, mipsColor(MIPS_DGREEN));
-	for (int j = 0; j < static_cast<int>(sim->mulLatency()) && j < 10; ++j)
-		if (sim->pipe().m[j].active) addSelection(sim->pipe().m[j].IR, mipsColor(MIPS_DCYAN));
-	if (sim->pipe().div.active) addSelection(sim->pipe().div.IR, mipsColor(MIPS_DYELLOW));
-
+	}
 	setExtraSelections(selections);
 }
 

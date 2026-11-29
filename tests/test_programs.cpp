@@ -262,6 +262,28 @@ void testKeyboardInput()
 	std::filesystem::remove(path);
 }
 
+void testLoadText()
+{
+	Simulator sim;
+	std::string error;
+	const std::string text = R"(
+.text
+    daddi r1, r0, 7
+    halt
+)";
+	check(sim.loadText(text, {}, &error) == LoadResult::Success,
+	      "loadText debe ensamblar texto en memoria: " + error);
+	check(sim.cpu().rreg[1].val == 0, "antes de ejecutar r1 debe valer 0");
+	runToHalt(sim);
+	check(sim.halted(), "el programa cargado desde texto debe terminar");
+	check(sim.cpu().rreg[1].val == 7, "r1 debe valer 7 tras ejecutar");
+
+	Simulator bad;
+	check(bad.loadText("instruccion_inexistente r1, r2, r3\n", {}, &error) == LoadResult::FirstPassError,
+	      "loadText debe reportar error de sintaxis");
+	check(!error.empty(), "loadText debe informar el error");
+}
+
 void testErrors()
 {
 	Simulator sim;

@@ -66,4 +66,29 @@ inline QString mnemonicAt(const Simulator* sim, const WORD32 address)
 	return QString();
 }
 
+
+inline QColor pipelineColorForAddress(const Simulator* sim, const WORD32 address)
+{
+	if (!sim) return Qt::white;
+	QColor background = Qt::white;
+	if (address == sim->cpu().PC) background = mipsColor(MIPS_YELLOW);
+	if (sim->pipe().if_id.active && address == sim->pipe().if_id.IR)
+		background = mipsColor(MIPS_CYAN);
+	if (sim->pipe().integer.active && address == sim->pipe().integer.IR)
+		background = mipsColor(MIPS_RED);
+	if (sim->pipe().ex_mem.active && address == sim->pipe().ex_mem.IR)
+		background = mipsColor(MIPS_GREEN);
+	if (sim->pipe().mem_wb.active && address == sim->pipe().mem_wb.IR)
+		background = mipsColor(MIPS_MAGENTA);
+	for (int j = 0; j < static_cast<int>(sim->addLatency()) && j < 10; ++j)
+		if (sim->pipe().a[j].active && address == sim->pipe().a[j].IR)
+			background = mipsColor(MIPS_DGREEN);
+	for (int j = 0; j < static_cast<int>(sim->mulLatency()) && j < 10; ++j)
+		if (sim->pipe().m[j].active && address == sim->pipe().m[j].IR)
+			background = mipsColor(MIPS_DCYAN);
+	if (sim->pipe().div.active && address == sim->pipe().div.IR)
+		background = mipsColor(MIPS_DYELLOW);
+	return background;
+}
+
 } // namespace qtmips64

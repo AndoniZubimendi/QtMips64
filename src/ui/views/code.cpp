@@ -83,25 +83,7 @@ protected:
 		for (int line = first; line <= last; ++line)
 		{
 			WORD32 address = static_cast<WORD32>(line * 4);
-			QColor background = Qt::white;
-
-			if (address == sim_->cpu().PC) background = mipsColor(MIPS_YELLOW);
-			if (sim_->pipe().if_id.active && address == sim_->pipe().if_id.IR)
-				background = mipsColor(MIPS_CYAN);
-			if (sim_->pipe().integer.active && address == sim_->pipe().integer.IR)
-				background = mipsColor(MIPS_RED);
-			if (sim_->pipe().ex_mem.active && address == sim_->pipe().ex_mem.IR)
-				background = mipsColor(MIPS_GREEN);
-			if (sim_->pipe().mem_wb.active && address == sim_->pipe().mem_wb.IR)
-				background = mipsColor(MIPS_MAGENTA);
-			for (int j = 0; j < static_cast<int>(sim_->addLatency()) && j < 10; ++j)
-				if (sim_->pipe().a[j].active && address == sim_->pipe().a[j].IR)
-					background = mipsColor(MIPS_DGREEN);
-			for (int j = 0; j < static_cast<int>(sim_->mulLatency()) && j < 10; ++j)
-				if (sim_->pipe().m[j].active && address == sim_->pipe().m[j].IR)
-					background = mipsColor(MIPS_DCYAN);
-			if (sim_->pipe().div.active && address == sim_->pipe().div.IR)
-				background = mipsColor(MIPS_DYELLOW);
+			const QColor background = pipelineColorForAddress(sim_, address);
 
 			const int top = line * lh;
 			p.fillRect(0, top, width(), lh, background);
