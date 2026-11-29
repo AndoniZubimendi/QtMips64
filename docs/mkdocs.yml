@@ -1,0 +1,91 @@
+site_name: QtMips64
+site_description: Simulador educativo de MIPS64 con interfaz Qt6
+site_url: https://AndoniZubimendi.github.io/QtMips64/
+repo_url: https://github.com/AndoniZubimendi/QtMips64
+repo_name: AndoniZubimendi/QtMips64
+edit_uri: edit/main/docs/
+docs_dir: .
+site_dir: ../site
+use_directory_urls: true
+exclude_docs: |
+  mkdocs.yml
+  requirements-docs.txt
+  IDEAS.md
+  ANALISIS_IDEAS.md
+  PLAN_*.md
+  ROADMAP_INTERNO.md
+
+theme:
+  name: material
+  language: es
+  features:
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-night
+        name: Cambiar a modo oscuro
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle:
+        icon: material/weather-sunny
+        name: Cambiar a modo claro
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight
+  - pymdownx.inlinehilite
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Inicio: index.md
+  - Manual de usuario:
+      - manual/index.md
+      - Instalación y ejecución: manual/instalacion.md
+      - Interfaz: manual/interfaz.md
+      - Paneles y perspectivas: manual/paneles-y-perspectivas.md
+      - Editor: manual/editor.md
+      - Ejecución: manual/ejecucion.md
+      - Depuración: manual/depuracion.md
+      - Máquina del tiempo: manual/maquina-del-tiempo.md
+      - Eventos: manual/eventos.md
+      - Terminal y gráficos: manual/terminal.md
+      - Problemas frecuentes: manual/problemas.md
+  - Arquitectura:
+      - arquitectura/index.md
+      - CPU y registros: arquitectura/cpu.md
+      - Memoria: arquitectura/memoria.md
+      - Pipeline: arquitectura/pipeline.md
+      - Lenguaje ensamblador: arquitectura/ensamblador.md
+      - Directivas: arquitectura/directivas.md
+      - Instrucciones: arquitectura/instrucciones.md
+  - Entrada/Salida:
+      - io/index.md
+      - Terminal: io/terminal.md
+      - Teclado: io/teclado.md
+      - Gráficos: io/graficos.md
+  - Referencia:
+      - referencia/index.md
+      - Instrucciones: referencia/instrucciones.md
+      - Directivas: referencia/directivas.md
+      - Mensajes de error: referencia/errores.md
+      - Diferencias con WinMIPS64: referencia/diferencias-winmips64.md
+      - Documentación heredada: referencia/upstream.md
+      - Changelog: referencia/changelog.md
+  - Desarrollo:
+      - Proceso de release: RELEASING.md
+      - Guía de estilo: STYLE.md

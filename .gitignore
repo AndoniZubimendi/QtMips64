@@ -11,3 +11,6 @@ CMakeUserPresets.json
 *.suo
 *.user
 *.autosave
+
+# Documentation build
+/site/
