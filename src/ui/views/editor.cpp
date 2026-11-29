@@ -97,6 +97,7 @@ EditorView::EditorView(QWidget* parent)
 	setTabStopDistance(40);
 	setLineWrapMode(QPlainTextEdit::NoWrap);
 	new MipsHighlighter(document());
+	connect(this, &QPlainTextEdit::textChanged, this, [this]() { clearErrorLine(); });
 }
 
 void EditorView::loadFromFile(const QString& path)
@@ -157,6 +158,16 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		QTextEdit::ExtraSelection selection;
 		selection.cursor = cursor;
 		selection.format.setBackground(color);
+		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+		selections.append(selection);
+	}
+	if (errorLine_ > 0 && errorLine_ <= document()->blockCount())
+	{
+		QTextCursor cursor(document()->findBlockByNumber(errorLine_ - 1));
+		cursor.select(QTextCursor::LineUnderCursor);
+		QTextEdit::ExtraSelection selection;
+		selection.cursor = cursor;
+		selection.format.setBackground(QColor(255, 180, 180));
 		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
 		selections.append(selection);
 	}

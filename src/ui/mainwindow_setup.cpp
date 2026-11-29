@@ -15,6 +15,7 @@
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QFileDialog>
+#include <QRegularExpression>
 #include <filesystem>
 #include <QFileInfo>
 #include <QMenu>
@@ -99,7 +100,18 @@ void MainWindow::createActions()
 			path.isEmpty() ? std::filesystem::path{} : std::filesystem::path(path.toStdString()),
 			&error);
 		if (result != LoadResult::Success)
-			showError(QString::fromStdString(error.empty() ? sim_.errorText() : error));
+		{
+			const QString message = QString::fromStdString(error.empty() ? sim_.errorText() : error);
+			showError(message);
+			static const QRegularExpression re(QStringLiteral("línea (\\d+)"));
+			const auto match = re.match(message);
+			if (match.hasMatch())
+				editorView_->setErrorLine(match.captured(1).toInt());
+		}
+		else
+		{
+			editorView_->clearErrorLine();
+		}
 		refreshAll(true);
 		codeWindow_->show();
 		mdi_->setActiveSubWindow(codeWindow_);

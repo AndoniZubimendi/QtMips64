@@ -31,6 +31,8 @@ public:
 	QString filePath() const { return filePath_; }
 	void setFilePath(const QString& path) { filePath_ = path; }
 	void highlightPipeline(const Simulator* sim);
+	void setErrorLine(int line) { errorLine_ = line; update(); }
+	void clearErrorLine() { errorLine_ = 0; }
 	bool isModified() const { return document()->isModified(); }
 
 signals:
@@ -38,6 +40,7 @@ signals:
 
 private:
 	QString filePath_;
+	int errorLine_ = 0;
 };
 
 class CodeView : public QScrollArea
