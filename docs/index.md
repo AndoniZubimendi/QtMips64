@@ -26,6 +26,8 @@ registros, memoria, pipeline, ciclos, atascos y terminal.
   directivas, memoria y terminal.
 - [Referencia](referencia/index.md): conjunto de instrucciones, directivas y
   mensajes de error.
+- [Manual completo en PDF](https://AndoniZubimendi.github.io/QtMips64/QtMips64-manual.pdf): versión imprimible de esta
+  documentación.
 
 ## Características principales
 
