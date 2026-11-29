@@ -9,8 +9,8 @@
 
 class QAction;
 class QLabel;
-class QMdiArea;
-class QMdiSubWindow;
+class QDockWidget;
+class QTabWidget;
 class QTimer;
 
 namespace qtmips64 {
@@ -43,7 +43,7 @@ protected:
 private:
 	Simulator sim_;
 
-	QMdiArea* mdi_ = nullptr;
+	QTabWidget* centralTabs_ = nullptr;
 	CodeView* codeView_ = nullptr;
 	EditorView* editorView_ = nullptr;
 	RegistersView* registersView_ = nullptr;
@@ -54,15 +54,13 @@ private:
 	InstructionsView* instructionsView_ = nullptr;
 	IOView* ioView_ = nullptr;
 
-	QMdiSubWindow* codeWindow_ = nullptr;
-	QMdiSubWindow* editorWindow_ = nullptr;
-	QMdiSubWindow* registersWindow_ = nullptr;
-	QMdiSubWindow* dataWindow_ = nullptr;
-	QMdiSubWindow* statsWindow_ = nullptr;
-	QMdiSubWindow* pipelineWindow_ = nullptr;
-	QMdiSubWindow* cyclesWindow_ = nullptr;
-	QMdiSubWindow* instructionsWindow_ = nullptr;
-	QMdiSubWindow* ioWindow_ = nullptr;
+	QDockWidget* registersDock_ = nullptr;
+	QDockWidget* dataDock_ = nullptr;
+	QDockWidget* statsDock_ = nullptr;
+	QDockWidget* pipelineDock_ = nullptr;
+	QDockWidget* cyclesDock_ = nullptr;
+	QDockWidget* instructionsDock_ = nullptr;
+	QDockWidget* ioDock_ = nullptr;
 
 	QTimer* runTimer_ = nullptr;
 	QLabel* cycleLabel_ = nullptr;
@@ -94,7 +92,6 @@ private:
 	void createActions();
 	void createMenus();
 	void createViews();
-	void arrangeDefault() const;
 	void createStatusBar();
 	void loadSettings();
 	void saveSettings() const;
@@ -125,10 +122,20 @@ private:
 	void syncActions() const;
 	void updateTitle();
 	void showError(const QString& text);
-	void showView(const QWidget* view, QMdiSubWindow* window) const;
+	void applyDefaultLayout();
+	void applyPerspective(int perspective);
 
-	QMdiSubWindow* addView(const QString& title, QWidget* view,
-	                       int width, int height, bool visible) const;
+	enum class Perspective
+	{
+		Edition,
+		Simulation,
+		Pipeline,
+		Io,
+		Full
+	};
+
+	QDockWidget* addDock(const QString& title, QWidget* view,
+	                     const QString& objectName);
 };
 
 } // namespace qtmips64

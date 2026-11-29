@@ -12,8 +12,8 @@
 #include <QDir>
 #include <QKeySequence>
 #include <QLabel>
-#include <QMdiArea>
-#include <QMdiSubWindow>
+#include <QDockWidget>
+#include <QTabWidget>
 #include <QFileDialog>
 #include <QRegularExpression>
 #include <filesystem>
@@ -121,8 +121,8 @@ void MainWindow::createActions()
 			editorView_->clearErrorLine();
 		}
 		refreshAll(true);
-		codeWindow_->show();
-		mdi_->setActiveSubWindow(codeWindow_);
+		centralTabs_->setCurrentWidget(codeView_);
+		codeView_->setFocus();
 	});
 
 	resetAction_ = makeAction("&Resetear MIPS64");
@@ -235,27 +235,45 @@ void MainWindow::createMenus()
 	configMenu->addAction(delaySlotAction_);
 	configMenu->addAction(registerNumbersAction_);
 
-	QMenu* windowMenu = menuBar()->addMenu("&Ventana");
-	const auto cascadeAction = windowMenu->addAction("&Cascada");
-	connect(cascadeAction, &QAction::triggered, this, [this]() { mdi_->cascadeSubWindows(); });
-	const auto tileAction = windowMenu->addAction("&Mosaico");
-	connect(tileAction, &QAction::triggered, this, [this]() { mdi_->tileSubWindows(); });
-	const QAction* arrangeAction = windowMenu->addAction("&Acomodar ventanas");
-	connect(arrangeAction, &QAction::triggered, this, [this]() { mdi_->tileSubWindows(); });
-	windowMenu->addSeparator();
-	auto addViewAction = [this, windowMenu](const QString& text, QWidget* view, QMdiSubWindow* window) {
-		const QAction* action = windowMenu->addAction(text);
-		connect(action, &QAction::triggered, this, [this, view, window]() { showView(view, window); });
+	QMenu* viewMenu = menuBar()->addMenu("&Ver");
+
+	QMenu* layoutMenu = viewMenu->addMenu("&Diseño");
+	auto addPerspective = [this, layoutMenu](const QString& text, const Perspective perspective) {
+		QAction* action = layoutMenu->addAction(text);
+		connect(action, &QAction::triggered, this, [this, perspective]() {
+			applyPerspective(static_cast<int>(perspective));
+		});
 	};
-	addViewAction("&Código", codeView_, codeWindow_);
-	addViewAction("&Editor", editorView_, editorWindow_);
-	addViewAction("&Registros", registersView_, registersWindow_);
-	addViewAction("&Memoria de Datos", dataView_, dataWindow_);
-	addViewAction("Estad&ísticas", statsView_, statsWindow_);
-	addViewAction("&Pipeline", pipelineView_, pipelineWindow_);
-	addViewAction("&Ciclos", cyclesView_, cyclesWindow_);
-	addViewAction("&Instrucciones", instructionsView_, instructionsWindow_);
-	addViewAction("&Terminal", ioView_, ioWindow_);
+	addPerspective("&Edición", Perspective::Edition);
+	addPerspective("&Simulación", Perspective::Simulation);
+	addPerspective("&Pipeline", Perspective::Pipeline);
+	addPerspective("E&ntrada/Salida", Perspective::Io);
+	addPerspective("&Completa", Perspective::Full);
+
+	QAction* restoreLayout = viewMenu->addAction("&Restaurar vista por defecto");
+	connect(restoreLayout, &QAction::triggered, this, [this]() { applyDefaultLayout(); });
+
+	viewMenu->addSeparator();
+	QAction* centralCode = viewMenu->addAction("&Código");
+	connect(centralCode, &QAction::triggered, this, [this]() {
+		if (!centralTabs_) return;
+		centralTabs_->setCurrentWidget(codeView_);
+		codeView_->setFocus();
+	});
+	QAction* centralEditor = viewMenu->addAction("&Editor");
+	connect(centralEditor, &QAction::triggered, this, [this]() {
+		if (!centralTabs_) return;
+		centralTabs_->setCurrentWidget(editorView_);
+		editorView_->setFocus();
+	});
+	viewMenu->addSeparator();
+	viewMenu->addAction(registersDock_->toggleViewAction());
+	viewMenu->addAction(dataDock_->toggleViewAction());
+	viewMenu->addAction(statsDock_->toggleViewAction());
+	viewMenu->addAction(pipelineDock_->toggleViewAction());
+	viewMenu->addAction(cyclesDock_->toggleViewAction());
+	viewMenu->addAction(instructionsDock_->toggleViewAction());
+	viewMenu->addAction(ioDock_->toggleViewAction());
 
 	QMenu* helpMenu = menuBar()->addMenu("A&yuda");
 	helpMenu->addAction(aboutAction_);
@@ -275,31 +293,32 @@ void MainWindow::createMenus()
 	toolBar->addSeparator();
 	toolBar->addAction(resetAction_);
 }
-QMdiSubWindow* MainWindow::addView(const QString& title, QWidget* view,
-                                   const int width, const int height, const bool visible) const {
-	auto* window = new QMdiSubWindow;
-	window->setWidget(view);
-	window->setWindowTitle(title);
-	window->setWindowIcon(windowIcon());
-	window->setAttribute(Qt::WA_DeleteOnClose, false);
-	window->setMinimumSize(200, 130);
-	window->resize(width, height);
-	mdi_->addSubWindow(window);
-	if (visible)
-		window->show();
-	else
-		window->hide();
-	return window;
+
+QDockWidget* MainWindow::addDock(const QString& title, QWidget* view,
+                                 const QString& objectName)
+{
+	auto* dock = new QDockWidget(title, this);
+	dock->setObjectName(objectName);
+	dock->setWidget(view);
+	dock->setWindowIcon(windowIcon());
+	dock->setFeatures(QDockWidget::DockWidgetClosable |
+	                  QDockWidget::DockWidgetMovable |
+	                  QDockWidget::DockWidgetFloatable);
+	dock->setAllowedAreas(Qt::AllDockWidgetAreas);
+	return dock;
 }
+
 void MainWindow::createViews()
 {
-	mdi_ = new QMdiArea(this);
-	mdi_->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-	mdi_->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
-	setCentralWidget(mdi_);
+	centralTabs_ = new QTabWidget(this);
+	centralTabs_->setDocumentMode(true);
 
 	codeView_ = new CodeView(&sim_);
 	editorView_ = new EditorView(&sim_, this);
+	centralTabs_->addTab(codeView_, "Código");
+	centralTabs_->addTab(editorView_, "Editor");
+	setCentralWidget(centralTabs_);
+
 	registersView_ = new RegistersView(&sim_);
 	dataView_ = new DataView(&sim_);
 	statsView_ = new StatsView(&sim_);
@@ -308,15 +327,21 @@ void MainWindow::createViews()
 	instructionsView_ = new InstructionsView(&sim_);
 	ioView_ = new IOView(&sim_);
 
-	statsWindow_ = addView("Estadísticas", statsView_, 360, 360, true);
-	dataWindow_ = addView("Memoria de Datos", dataView_, 760, 420, true);
-	registersWindow_ = addView("Registros", registersView_, 720, 560, true);
-	pipelineWindow_ = addView("Pipeline", pipelineView_, 700, 560, true);
-	cyclesWindow_ = addView("Ciclos", cyclesView_, 800, 320, true);
-	codeWindow_ = addView("Código", codeView_, 780, 480, true);
-	editorWindow_ = addView("Editor", editorView_, 780, 480, true);
-	ioWindow_ = addView("Terminal", ioView_, 720, 520, true);
-	instructionsWindow_ = addView("Instrucciones", instructionsView_, 700, 360, false);
+	registersDock_ = addDock("Registros", registersView_, "dockRegisters");
+	dataDock_ = addDock("Memoria de Datos", dataView_, "dockData");
+	statsDock_ = addDock("Estadísticas", statsView_, "dockStats");
+	pipelineDock_ = addDock("Pipeline", pipelineView_, "dockPipeline");
+	cyclesDock_ = addDock("Ciclos", cyclesView_, "dockCycles");
+	instructionsDock_ = addDock("Instrucciones", instructionsView_, "dockInstructions");
+	ioDock_ = addDock("Terminal", ioView_, "dockIo");
+
+	addDockWidget(Qt::LeftDockWidgetArea, registersDock_);
+	addDockWidget(Qt::LeftDockWidgetArea, statsDock_);
+	addDockWidget(Qt::RightDockWidgetArea, dataDock_);
+	addDockWidget(Qt::RightDockWidgetArea, ioDock_);
+	addDockWidget(Qt::RightDockWidgetArea, instructionsDock_);
+	addDockWidget(Qt::BottomDockWidgetArea, cyclesDock_);
+	addDockWidget(Qt::BottomDockWidgetArea, pipelineDock_);
 
 	connect(codeView_, &CodeView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(editorView_, &EditorView::stateChanged, this, [this]() { refreshAll(true); });
@@ -335,53 +360,103 @@ void MainWindow::createViews()
 		syncActions();
 	});
 }
-void MainWindow::arrangeDefault() const {
-	const QRect area = mdi_->viewport()->rect();
-	if (area.width() < 100 || area.height() < 100) return;
 
-	const int gap = 4;
-	const int leftWidth = static_cast<int>(area.width() * 0.27);
-	const int centerWidth = static_cast<int>(area.width() * 0.40);
-	const int rightWidth = area.width() - leftWidth - centerWidth - 2 * gap;
-	const int leftHeight = (area.height() - gap) / 2;
-	const int centerTop = static_cast<int>(area.height() * 0.64);
-	const int rightTop = static_cast<int>(area.height() * 0.36);
-	const int rightMiddle = static_cast<int>(area.height() * 0.30);
+void MainWindow::applyDefaultLayout()
+{
+	if (!centralTabs_) return;
 
-	auto place = [](QMdiSubWindow* w, const int x, const int y, const int width, const int height) {
-		if (w) w->setGeometry(x, y, qMax(160, width), qMax(120, height));
-	};
+	addDockWidget(Qt::LeftDockWidgetArea, registersDock_);
+	addDockWidget(Qt::LeftDockWidgetArea, statsDock_);
+	splitDockWidget(registersDock_, statsDock_, Qt::Vertical);
 
-	place(ioWindow_, area.left(), area.top(), leftWidth, leftHeight);
-	place(statsWindow_, area.left(), area.top() + leftHeight + gap,
-	      leftWidth, area.height() - leftHeight - gap);
+	addDockWidget(Qt::RightDockWidgetArea, dataDock_);
+	addDockWidget(Qt::RightDockWidgetArea, ioDock_);
+	splitDockWidget(dataDock_, ioDock_, Qt::Vertical);
+	tabifyDockWidget(ioDock_, instructionsDock_);
+	ioDock_->raise();
 
-	place(codeWindow_, area.left() + leftWidth + gap, area.top(),
-	      centerWidth, centerTop);
-	place(registersWindow_, area.left() + leftWidth + gap,
-	      area.top() + centerTop + gap, centerWidth, area.height() - centerTop - gap);
+	addDockWidget(Qt::BottomDockWidgetArea, cyclesDock_);
+	addDockWidget(Qt::BottomDockWidgetArea, pipelineDock_);
+	tabifyDockWidget(cyclesDock_, pipelineDock_);
+	cyclesDock_->raise();
 
-	const int rightX = area.left() + leftWidth + centerWidth + 2 * gap;
-	place(dataWindow_, rightX, area.top(), rightWidth, rightTop);
-	place(cyclesWindow_, rightX, area.top() + rightTop + gap,
-	      rightWidth, rightMiddle);
-	place(pipelineWindow_, rightX, area.top() + rightTop + rightMiddle + 2 * gap,
-	      rightWidth, area.height() - rightTop - rightMiddle - 2 * gap);
+	registersDock_->show();
+	statsDock_->show();
+	dataDock_->show();
+	ioDock_->show();
+	instructionsDock_->show();
+	cyclesDock_->show();
+	pipelineDock_->show();
+
+	resizeDocks({registersDock_, dataDock_}, {280, 380}, Qt::Horizontal);
+	resizeDocks({cyclesDock_}, {250}, Qt::Vertical);
+	centralTabs_->setCurrentWidget(codeView_);
 }
+
+void MainWindow::applyPerspective(const int perspective)
+{
+	applyDefaultLayout();
+
+	switch (static_cast<Perspective>(perspective))
+	{
+	case Perspective::Edition:
+		statsDock_->hide();
+		dataDock_->hide();
+		registersDock_->hide();
+		cyclesDock_->hide();
+		pipelineDock_->hide();
+		instructionsDock_->hide();
+		addDockWidget(Qt::BottomDockWidgetArea, ioDock_);
+		ioDock_->show();
+		ioDock_->raise();
+		centralTabs_->setCurrentWidget(editorView_);
+		break;
+	case Perspective::Simulation:
+		statsDock_->hide();
+		ioDock_->hide();
+		instructionsDock_->hide();
+		registersDock_->show();
+		dataDock_->show();
+		cyclesDock_->show();
+		pipelineDock_->show();
+		cyclesDock_->raise();
+		centralTabs_->setCurrentWidget(codeView_);
+		break;
+	case Perspective::Pipeline:
+		registersDock_->hide();
+		dataDock_->hide();
+		ioDock_->hide();
+		instructionsDock_->hide();
+		statsDock_->show();
+		cyclesDock_->show();
+		pipelineDock_->show();
+		cyclesDock_->raise();
+		centralTabs_->setCurrentWidget(codeView_);
+		break;
+	case Perspective::Io:
+		statsDock_->hide();
+		cyclesDock_->hide();
+		pipelineDock_->hide();
+		instructionsDock_->hide();
+		registersDock_->show();
+		dataDock_->show();
+		tabifyDockWidget(dataDock_, ioDock_);
+		ioDock_->show();
+		ioDock_->raise();
+		centralTabs_->setCurrentWidget(codeView_);
+		break;
+	case Perspective::Full:
+		break;
+	}
+}
+
 void MainWindow::createStatusBar()
 {
 	statusBar()->showMessage("Listo");
 	cycleLabel_ = new QLabel(this);
 	statusBar()->addPermanentWidget(cycleLabel_);
 }
-void MainWindow::showView(const QWidget* view, QMdiSubWindow* window) const {
-	Q_UNUSED(view);
-	if (!window) return;
-	window->show();
-	window->raise();
-	mdi_->setActiveSubWindow(window);
-	window->widget()->setFocus();
-}
+
 void MainWindow::saveSettings() const {
 	QSettings settings;
 	settings.setValue("arch/codeBits", bits(static_cast<int>(sim_.codeSize())));
@@ -397,7 +472,7 @@ void MainWindow::saveSettings() const {
 	settings.setValue("files/lastDir", lastDir_);
 	settings.setValue("startup/lastFile", fromPath(sim_.lastFile()));
 	settings.setValue("window/geometry", saveGeometry());
-	settings.setValue("window/state", saveState());
+	settings.setValue("window/dockState", saveState());
 	settings.sync();
 }
 

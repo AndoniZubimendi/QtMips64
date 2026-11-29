@@ -16,8 +16,7 @@
 #include <QFileInfo>
 #include <QInputDialog>
 #include <QLabel>
-#include <QMdiArea>
-#include <QMdiSubWindow>
+#include <QTabWidget>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QSettings>
@@ -52,16 +51,18 @@ MainWindow::MainWindow(const QString& initialFile, QWidget* parent)
 	const QSettings settings;
 	if (settings.contains("window/geometry"))
 		restoreGeometry(settings.value("window/geometry").toByteArray());
-	if (settings.contains("window/state"))
-		restoreState(settings.value("window/state").toByteArray());
+	bool layoutRestored = false;
+	if (settings.contains("window/dockState"))
+		layoutRestored = restoreState(settings.value("window/dockState").toByteArray());
 
 	QString startupFile = initialFile;
 	if (startupFile.isEmpty())
 		startupFile = settings.value("startup/lastFile").toString();
 
-	QTimer::singleShot(0, this, [this, startupFile]() {
-		arrangeDefault();
-		mdi_->setActiveSubWindow(codeWindow_);
+	QTimer::singleShot(0, this, [this, startupFile, layoutRestored]() {
+		if (!layoutRestored)
+			applyDefaultLayout();
+		centralTabs_->setCurrentWidget(codeView_);
 		const QFileInfo startupInfo(startupFile);
 		if (!startupFile.isEmpty() && startupInfo.exists() && startupInfo.isFile())
 			loadFileInternal(startupFile);
@@ -112,8 +113,7 @@ void MainWindow::loadFileInternal(const QString& path)
 	refreshAll(true);
 	if (editorView_)
 		editorView_->loadFromFile(absolutePath);
-	codeWindow_->show();
-	mdi_->setActiveSubWindow(codeWindow_);
+	centralTabs_->setCurrentWidget(codeView_);
 	codeView_->setFocus();
 }
 

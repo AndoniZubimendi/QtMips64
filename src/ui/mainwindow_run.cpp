@@ -5,7 +5,7 @@
 
 #include "views/views.h"
 
-#include <QMdiSubWindow>
+#include <QDockWidget>
 #include <QTimer>
 
 namespace qtmips64 {
@@ -118,7 +118,7 @@ void MainWindow::stepOnce()
 	if (outcome.state == StepState::WaitingForInput)
 	{
 		autoResume_ = false;
-		ioWindow_->show();
+		ioDock_->show();
 		ioView_->focusInput();
 	}
 	refreshAll(true);
@@ -133,7 +133,7 @@ void MainWindow::stepMulti()
 	if (outcome.state == StepState::WaitingForInput)
 	{
 		autoResume_ = false;
-		ioWindow_->show();
+		ioDock_->show();
 		ioView_->focusInput();
 	}
 	refreshAll(true);
@@ -191,8 +191,8 @@ void MainWindow::runTick()
 		autoResume_ = true;
 		finishRun(QString("Simulación detenida luego de %1 ciclos - Esperando Entrada")
 			.arg(sim_.stats().cycles));
-		ioWindow_->show();
-		ioWindow_->raise();
+		ioDock_->show();
+		ioDock_->raise();
 		ioView_->focusInput();
 	}
 	else if (outcome.state == StepState::Halted || sim_.halted())
