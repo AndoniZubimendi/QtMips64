@@ -31,7 +31,12 @@ la UI usa únicamente Qt Widgets.
 
 ## Características
 
-- Editor/visor de código ensamblador con breakpoints y seguimiento del PC.
+- Editor/visor de código ensamblador con breakpoints, validación en vivo y
+  seguimiento del PC.
+- Interfaz con paneles acoplables y perspectivas de trabajo.
+- Bitácora de eventos de atascos, saltos y errores.
+- Máquina del tiempo para retroceder y avanzar ciclos.
+- Vistas vinculadas entre código, registros, ciclos, eventos y memoria.
 - Ventanas de registros enteros y de punto flotante.
 - Memoria de datos editable en hexadecimal o como `double`.
 - Diagrama del pipeline y gráfico de ciclos por instrucción.
@@ -161,7 +166,7 @@ Las convenciones de formato, llaves, indentación y nombres están en
 │   │   └── simulator.*   ensamblador, carga de archivos, estado y ejecución
 │   └── ui/               interfaz Qt Widgets
 │       ├── main.cpp
-│       ├── mainwindow.*  MDI, archivos, configuración y estado
+│       ├── mainwindow.*  docks, archivos, configuración y estado
 │       ├── mainwindow_setup.*  acciones, menús, vistas y ajustes
 │       ├── mainwindow_run.*    ejecución paso a paso y temporizador
 │       ├── ui_utils.h    fuentes, colores y conversión de rutas
@@ -173,10 +178,12 @@ Las convenciones de formato, llaves, indentación y nombres están en
 └── docs/                 referencia, release y guías de estilo
 ```
 
-La UI mantiene la organización MDI del original: una ventana principal con
-subventanas para código, registros, memoria de datos, pipeline, ciclos,
-estadísticas, instrucciones y terminal. Los atajos siguen el esquema de
-WinMIPS64: F4, F7, F8, F10, F5, Ctrl+R, Ctrl+F, Ctrl+A y Ctrl+T.
+La UI usa paneles acoplables (`QDockWidget`) con perspectivas de trabajo:
+Edición, Simulación, Pipeline, Entrada/Salida y Completa. Código y Editor
+comparten el área central; registros, memoria, terminal, pipeline, ciclos y
+eventos se organizan alrededor. Los atajos principales siguen el esquema de
+WinMIPS64: F4, F7, F8, F10, F5, Ctrl+R, Ctrl+F, Ctrl+A y Ctrl+T. Para la
+máquina del tiempo se agregan Shift+F7 y Shift+F8.
 
 ## Relación con WinMIPS64
 
@@ -251,17 +258,17 @@ valores numéricos contra el pipeline oficial y no las etiquetas gráficas. Ver
 
 ## Diferencias conocidas
 
-- El port mantiene un único programa/documento cargado a la vez. Las
-  subventanas son vistas de ese mismo estado; no se implementó el manejo de
-  múltiples documentos simultáneos del MDI original.
+- El port mantiene un único programa/documento cargado a la vez. Los paneles
+  son vistas de ese mismo estado; no se implementó el manejo de múltiples
+  documentos simultáneos.
 - La barra de herramientas, la impresión, OLE y las asociaciones de archivos
   de Windows no se portaron. La barra de herramientas ya estaba deshabilitada
   en el original.
-- La disposición inicial de las subventanas es un mosaico propio; el menú
-  **Ventana → Mosaico** usa el mosaico estándar de `QMdiArea`.
+- El layout de los paneles se guarda con `QSettings`. La opción
+  **Ver → Restaurar vista por defecto** recupera la distribución inicial.
 - La ventana de ciclos muestra el histograma de etapas con una columna fija de
   instrucciones y encabezado de ciclos; el desplazamiento horizontal mueve
-  solo los ciclos. La ventana de instrucciones es una vista adicional.
+  solo los ciclos. La vista de Instrucciones no se monta por defecto.
 - `docs/` conserva documentación de referencia heredada de WinMIPS64. No es
   documentación específica de la interfaz Qt.
 

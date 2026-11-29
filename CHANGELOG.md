@@ -5,6 +5,60 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 <https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
+## 1.3.0
+
+### Interfaz
+
+- Reemplazo del MDI por paneles acoplables (`QDockWidget`), con layout
+  persistente y menú Ver para mostrar u ocultar cada panel.
+- Perspectivas de trabajo: Edición, Simulación, Pipeline, Entrada/Salida y
+  Completa, con opción de restaurar la vista por defecto.
+- Código y Editor comparten el área central en pestañas.
+- Terminal y Pipeline comparten pestañas; Ciclos queda en el panel inferior.
+- La vista de Instrucciones se retiró del layout.
+- Barra de herramientas con `objectName` para guardar correctamente el layout.
+
+### Depuración
+
+- Bitácora de eventos con filtros por atascos, saltos, estructurales y errores.
+- Cada evento guarda ciclo, instrucción, unidad y registro involucrado.
+- Doble clic en un evento centra la instrucción y resalta el ciclo.
+- Máquina del tiempo: snapshots por ciclo, retroceso/avance con Shift+F7 y
+  Shift+F8, indicador de historial y slider para navegar ciclos.
+- El historial se limita a 1.000 snapshots y descarta el futuro al ejecutar un
+  paso nuevo después de retroceder.
+- Vistas vinculadas: seleccionar una instrucción resalta registros fuente y
+  destino, y su acceso a memoria si corresponde.
+- Doble clic en un registro navega a la instrucción que lo produjo; Ctrl+doble
+  clic conserva la edición del valor.
+- Clic en una columna de Ciclos viaja al snapshot correspondiente.
+- Unificación de la numeración de ciclos entre Ciclos, Código, Editor,
+  Pipeline y la bitácora.
+- El gráfico de Ciclos muestra la instrucción completa, comienza en 1 y no
+  incluye columnas futuras vacías.
+
+### Terminal y ejemplos
+
+- La grilla gráfica de 50×50 se adapta al tamaño del panel sin deformarse ni
+  requerir scroll.
+- Los colores de la terminal se interpretan con el formato `COLORREF` de
+  WinMIPS64 (`0x00BBGGRR`).
+- Se agregó `examples/tux.s`, con el dibujo de Tux, normalizado a UTF-8.
+
+### Correcciones
+
+- El botón Detener ahora se habilita mientras la simulación espera entrada.
+- El resaltado de sintaxis reconoce directivas con números como `.word32`.
+- Corregido el recorte del EventLog al retroceder y ejecutar un paso nuevo.
+- Corregidos los desfases entre ciclos mostrados, eventos y etapas del pipeline.
+
+### Pruebas y empaquetado
+
+- Nuevos tests de máquina del tiempo, mapeo de ciclos, visibilidad de filas del
+  historial, EventLog con retroceso y productor de registros.
+- Empaquetado inicial para Arch Linux en `packaging/arch/` (`PKGBUILD`,
+  `.SRCINFO` y entrada de escritorio).
+
 ## 1.2.0
 
 - Editor de código integrado en el MDI, con carga y guardado de archivos,

@@ -23,8 +23,8 @@ privados.
 ## Crear la release
 
 ```sh
-git tag -a v1.2.0 -m "QtMips64 1.2.0"
-git push origin v1.2.0
+git tag -a v1.3.0 -m "QtMips64 1.3.0"
+git push origin v1.3.0
 ```
 
 El workflow `.github/workflows/release-windows.yml` se dispara con tags `v*` y:
@@ -45,7 +45,7 @@ publica un release.
 El ZIP contiene:
 
 ```text
-QtMips64-1.2.0-win64/
+QtMips64-1.3.0-win64/
   qtmips64.exe
   Qt6*.dll
   msvcp140.dll / vcruntime140.dll
@@ -77,7 +77,7 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64 ^
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1 ^
-      -Version 1.2.0
+      -Version 1.3.0
 ```
 
 ## Notas

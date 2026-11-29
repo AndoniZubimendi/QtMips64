@@ -1,0 +1,48 @@
+# Maintainer: Andoni Zubimendi <andoni.zubimendi@gmail.com>
+
+pkgname=qtmips64
+pkgver=1.3.0
+pkgrel=1
+pkgdesc="Simulador educativo MIPS64 (port Qt6 de WinMIPS64)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/AndoniZubimendi/QtMips64"
+license=('Apache')
+depends=('qt6-base')
+makedepends=('cmake' 'ninja')
+source=("$pkgname-$pkgver.tar.gz::https://github.com/AndoniZubimendi/QtMips64/archive/refs/tags/v$pkgver.tar.gz"
+        "qtmips64.desktop")
+sha256sums=('SKIP'
+            'bdc362b2c4c5e99400c0f250e86fac7c07e76e7e1aa3d8703324ed2a7a59f3ff')
+
+build() {
+  cmake -S "QtMips64-$pkgver" -B build -G Ninja \
+    -DCMAKE_BUILD_TYPE=Release \
+    -DCMAKE_INSTALL_PREFIX=/usr
+  cmake --build build
+}
+
+check() {
+  ctest --test-dir build --output-on-failure
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+
+  install -Dm644 "$srcdir/qtmips64.desktop" \
+    "$pkgdir/usr/share/applications/qtmips64.desktop"
+  install -Dm644 "QtMips64-$pkgver/resources/qtmips64.png" \
+    "$pkgdir/usr/share/icons/hicolor/512x512/apps/qtmips64.png"
+
+  install -Dm644 "QtMips64-$pkgver/README.md" \
+    "$pkgdir/usr/share/doc/$pkgname/README.md"
+  install -Dm644 "QtMips64-$pkgver/CHANGELOG.md" \
+    "$pkgdir/usr/share/doc/$pkgname/CHANGELOG.md"
+  install -Dm644 "QtMips64-$pkgver/LICENSE" \
+    "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 "QtMips64-$pkgver/NOTICE" \
+    "$pkgdir/usr/share/licenses/$pkgname/NOTICE"
+
+  install -d "$pkgdir/usr/share/$pkgname"
+  cp -r "QtMips64-$pkgver/examples" "$pkgdir/usr/share/$pkgname/"
+  cp -r "QtMips64-$pkgver/docs" "$pkgdir/usr/share/$pkgname/"
+}

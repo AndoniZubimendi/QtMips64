@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=QtMips64
+GenericName=MIPS64 Simulator
+Comment=Simulador educativo de procesador MIPS64
+Exec=qtmips64 %f
+Icon=qtmips64
+Terminal=false
+Categories=Education;ComputerScience;
+Keywords=MIPS;MIPS64;simulator;assembler;education;
+StartupWMClass=qtmips64
