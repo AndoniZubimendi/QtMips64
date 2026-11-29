@@ -1,6 +1,7 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #pragma once
 
+#include "event_log.h"
 #include "history.h"
 #include "pipeline_engine.h"
 #include "simulation_stats.h"
@@ -32,6 +33,9 @@ public:
 	History& history() { return history_; }
 	const History& history() const { return history_; }
 
+	EventLog& eventLog() { return eventLog_; }
+	const EventLog& eventLog() const { return eventLog_; }
+
 	bool simulationRunning() const { return simulationRunning_; }
 	void setSimulationRunning(bool value) { simulationRunning_ = value; }
 
@@ -51,6 +55,7 @@ private:
 
 	SimulationStats stats_;
 	History history_;
+	EventLog eventLog_;
 	bool simulationRunning_ = false;
 };
 

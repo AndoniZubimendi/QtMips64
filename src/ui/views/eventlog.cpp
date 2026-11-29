@@ -1,0 +1,263 @@
+// QtMips64 - port portable a Qt6 de WinMIPS64.
+#include "views.h"
+
+#include "event_log.h"
+#include "simulator.h"
+
+#include <QAbstractTableModel>
+#include <QCheckBox>
+#include <QColor>
+#include <QHBoxLayout>
+#include <QHeaderView>
+#include <QPushButton>
+#include <QScrollBar>
+#include <QTableView>
+#include <QVBoxLayout>
+
+#include <vector>
+
+namespace qtmips64 {
+
+namespace {
+
+QString unitName(const PipelineUnit unit)
+{
+	switch (unit)
+	{
+	case PipelineUnit::Id: return "ID";
+	case PipelineUnit::Ex: return "EX";
+	case PipelineUnit::Add: return "ADD";
+	case PipelineUnit::Mul: return "MUL";
+	case PipelineUnit::Div: return "DIV";
+	case PipelineUnit::Mem: return "MEM";
+	}
+	return QString();
+}
+
+QString hazardName(const PipelineStatus status)
+{
+	switch (status)
+	{
+	case PipelineStatus::Raw: return "RAW";
+	case PipelineStatus::Waw: return "WAW";
+	case PipelineStatus::War: return "WAR";
+	default: return "Atasco";
+	}
+}
+
+QString registerName(const int reg)
+{
+	if (reg < 0) return QString();
+	return reg < 32 ? QString("R%1").arg(reg) : QString("F%1").arg(reg - 32);
+}
+
+QString eventType(const SimulationEvent& event)
+{
+	switch (event.kind)
+	{
+	case SimulationEventKind::DataHazard: return hazardName(event.status);
+	case SimulationEventKind::BranchTakenStall: return "BTS";
+	case SimulationEventKind::BranchMispredictionStall: return "BMS";
+	case SimulationEventKind::StructuralStall: return "Estructural";
+	case SimulationEventKind::NoSuchCodeMemory: return "Error";
+	case SimulationEventKind::IntegerOverflow: return "Error";
+	case SimulationEventKind::DivideByZero: return "Error";
+	case SimulationEventKind::UninitializedMemory: return "Error";
+	case SimulationEventKind::NoSuchDataMemory: return "Error";
+	case SimulationEventKind::MisalignedMemory: return "Error";
+	}
+	return "Evento";
+}
+
+QString eventDetail(const SimulationEvent& event)
+{
+	switch (event.kind)
+	{
+	case SimulationEventKind::DataHazard: return "Conflicto de datos";
+	case SimulationEventKind::BranchTakenStall: return "Salto tomado";
+	case SimulationEventKind::BranchMispredictionStall: return "Predicción fallida";
+	case SimulationEventKind::StructuralStall: return "Recurso ocupado";
+	case SimulationEventKind::NoSuchCodeMemory: return "No existe esa dirección de código";
+	case SimulationEventKind::IntegerOverflow: return "Desbordamiento de entero";
+	case SimulationEventKind::DivideByZero: return "División por cero";
+	case SimulationEventKind::UninitializedMemory: return "Memoria no inicializada";
+	case SimulationEventKind::NoSuchDataMemory: return "No existe esa dirección de datos";
+	case SimulationEventKind::MisalignedMemory: return "Acceso de memoria mal alineado";
+	}
+	return QString();
+}
+
+QColor eventColor(const SimulationEventKind kind)
+{
+	switch (kind)
+	{
+	case SimulationEventKind::DataHazard: return QColor(255, 225, 225);
+	case SimulationEventKind::BranchTakenStall:
+	case SimulationEventKind::BranchMispredictionStall: return QColor(225, 238, 255);
+	case SimulationEventKind::StructuralStall: return QColor(255, 240, 210);
+	default: return QColor(255, 210, 210);
+	}
+}
+
+} // namespace
+
+class EventLogModel : public QAbstractTableModel
+{
+public:
+	struct Row
+	{
+		unsigned cycle = 0;
+		QString type;
+		QString unit;
+		QString reg;
+		QString detail;
+		QColor color;
+	};
+
+	explicit EventLogModel(QObject* parent = nullptr)
+		: QAbstractTableModel(parent)
+	{
+	}
+
+	void setRows(std::vector<Row> rows)
+	{
+		beginResetModel();
+		rows_ = std::move(rows);
+		endResetModel();
+	}
+
+	int rowCount(const QModelIndex& parent = QModelIndex()) const override
+	{
+		return parent.isValid() ? 0 : static_cast<int>(rows_.size());
+	}
+
+	int columnCount(const QModelIndex& parent = QModelIndex()) const override
+	{
+		return parent.isValid() ? 0 : 5;
+	}
+
+	QVariant data(const QModelIndex& index, const int role) const override
+	{
+		if (!index.isValid() || index.row() < 0 ||
+		    index.row() >= static_cast<int>(rows_.size()))
+			return {};
+		const Row& row = rows_[static_cast<std::size_t>(index.row())];
+		if (role == Qt::DisplayRole)
+		{
+			switch (index.column())
+			{
+			case 0: return row.cycle;
+			case 1: return row.type;
+			case 2: return row.unit;
+			case 3: return row.reg;
+			case 4: return row.detail;
+			}
+		}
+		if (role == Qt::BackgroundRole)
+			return row.color;
+		return {};
+	}
+
+	QVariant headerData(const int section, const Qt::Orientation orientation,
+	                    const int role) const override
+	{
+		if (role != Qt::DisplayRole || orientation != Qt::Horizontal)
+			return {};
+		switch (section)
+		{
+		case 0: return "Ciclo";
+		case 1: return "Tipo";
+		case 2: return "Unidad";
+		case 3: return "Registro";
+		case 4: return "Detalle";
+		}
+		return {};
+	}
+
+private:
+	std::vector<Row> rows_;
+};
+
+EventLogView::EventLogView(Simulator* sim, QWidget* parent)
+	: QWidget(parent), sim_(sim), model_(new EventLogModel(this))
+{
+	table_ = new QTableView(this);
+	table_->setModel(model_);
+	table_->setSelectionBehavior(QAbstractItemView::SelectRows);
+	table_->setSelectionMode(QAbstractItemView::SingleSelection);
+	table_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+	table_->setAlternatingRowColors(true);
+	table_->verticalHeader()->setVisible(false);
+	table_->horizontalHeader()->setStretchLastSection(true);
+	table_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+
+	hazardsFilter_ = new QCheckBox("Atascos", this);
+	hazardsFilter_->setChecked(true);
+	branchesFilter_ = new QCheckBox("Saltos", this);
+	branchesFilter_->setChecked(true);
+	structuralFilter_ = new QCheckBox("Estructurales", this);
+	structuralFilter_->setChecked(true);
+	errorsFilter_ = new QCheckBox("Errores", this);
+	errorsFilter_->setChecked(true);
+	clearButton_ = new QPushButton("Limpiar", this);
+
+	auto* filters = new QHBoxLayout;
+	filters->addWidget(hazardsFilter_);
+	filters->addWidget(branchesFilter_);
+	filters->addWidget(structuralFilter_);
+	filters->addWidget(errorsFilter_);
+	filters->addStretch();
+	filters->addWidget(clearButton_);
+
+	auto* layout = new QVBoxLayout(this);
+	layout->setContentsMargins(4, 4, 4, 4);
+	layout->addLayout(filters);
+	layout->addWidget(table_);
+
+	const auto refresh = [this]() { this->refresh(); };
+	connect(hazardsFilter_, &QCheckBox::toggled, this, refresh);
+	connect(branchesFilter_, &QCheckBox::toggled, this, refresh);
+	connect(structuralFilter_, &QCheckBox::toggled, this, refresh);
+	connect(errorsFilter_, &QCheckBox::toggled, this, refresh);
+	connect(clearButton_, &QPushButton::clicked, this, [this]() {
+		sim_->eventLog().reset();
+		this->refresh();
+	});
+}
+
+bool EventLogView::filtersEnabled(const SimulationEventKind kind) const
+{
+	switch (kind)
+	{
+	case SimulationEventKind::DataHazard:
+		return hazardsFilter_->isChecked();
+	case SimulationEventKind::BranchTakenStall:
+	case SimulationEventKind::BranchMispredictionStall:
+		return branchesFilter_->isChecked();
+	case SimulationEventKind::StructuralStall:
+		return structuralFilter_->isChecked();
+	default:
+		return errorsFilter_->isChecked();
+	}
+}
+
+void EventLogView::refresh()
+{
+	std::vector<EventLogModel::Row> rows;
+	for (const LoggedEvent& entry : sim_->eventLog().entries())
+	{
+		if (!filtersEnabled(entry.event.kind)) continue;
+		EventLogModel::Row row;
+		row.cycle = entry.cycle;
+		row.type = eventType(entry.event);
+		row.unit = unitName(entry.event.unit);
+		row.reg = registerName(entry.event.reg);
+		row.detail = eventDetail(entry.event);
+		row.color = eventColor(entry.event.kind);
+		rows.push_back(std::move(row));
+	}
+	model_->setRows(std::move(rows));
+	table_->scrollToBottom();
+}
+
+} // namespace qtmips64

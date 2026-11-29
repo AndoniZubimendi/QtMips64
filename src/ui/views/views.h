@@ -2,6 +2,7 @@
 #pragma once
 
 #include "types.h"
+#include "step_outcome.h"
 #include "syntax.h"
 
 #include <QScrollArea>
@@ -11,6 +12,9 @@
 #include <QWidget>
 
 class QLabel;
+class QCheckBox;
+class QPushButton;
+class QTableView;
 class QTimer;
 
 namespace qtmips64 {
@@ -22,6 +26,7 @@ class DataCanvas;
 class CyclesModel;
 class InstructionsCanvas;
 class IOCanvas;
+class EventLogModel;
 
 class EditorView : public QPlainTextEdit
 {
@@ -180,6 +185,25 @@ private:
 	Simulator* sim_;
 	IOCanvas* canvas_;
 	WORD32 lastNLines_;
+};
+
+class EventLogView : public QWidget
+{
+	Q_OBJECT
+public:
+	explicit EventLogView(Simulator* sim, QWidget* parent = nullptr);
+	void refresh();
+
+private:
+	Simulator* sim_;
+	QTableView* table_;
+	EventLogModel* model_;
+	QCheckBox* hazardsFilter_;
+	QCheckBox* branchesFilter_;
+	QCheckBox* structuralFilter_;
+	QCheckBox* errorsFilter_;
+	QPushButton* clearButton_;
+	bool filtersEnabled(SimulationEventKind kind) const;
 };
 
 } // namespace qtmips64

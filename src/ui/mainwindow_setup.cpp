@@ -273,6 +273,7 @@ void MainWindow::createMenus()
 	viewMenu->addAction(pipelineDock_->toggleViewAction());
 	viewMenu->addAction(cyclesDock_->toggleViewAction());
 	viewMenu->addAction(ioDock_->toggleViewAction());
+	viewMenu->addAction(eventLogDock_->toggleViewAction());
 
 	QMenu* helpMenu = menuBar()->addMenu("A&yuda");
 	helpMenu->addAction(aboutAction_);
@@ -324,6 +325,7 @@ void MainWindow::createViews()
 	pipelineView_ = new PipelineView(&sim_);
 	cyclesView_ = new CyclesView(&sim_);
 	ioView_ = new IOView(&sim_);
+	eventLogView_ = new EventLogView(&sim_, this);
 
 	registersDock_ = addDock("Registros", registersView_, "dockRegisters");
 	dataDock_ = addDock("Memoria de Datos", dataView_, "dockData");
@@ -331,11 +333,13 @@ void MainWindow::createViews()
 	pipelineDock_ = addDock("Pipeline", pipelineView_, "dockPipeline");
 	cyclesDock_ = addDock("Ciclos", cyclesView_, "dockCycles");
 	ioDock_ = addDock("Terminal", ioView_, "dockIo");
+	eventLogDock_ = addDock("Eventos", eventLogView_, "dockEventLog");
 
 	addDockWidget(Qt::LeftDockWidgetArea, registersDock_);
 	addDockWidget(Qt::LeftDockWidgetArea, statsDock_);
 	addDockWidget(Qt::RightDockWidgetArea, dataDock_);
 	addDockWidget(Qt::RightDockWidgetArea, ioDock_);
+	addDockWidget(Qt::RightDockWidgetArea, eventLogDock_);
 	addDockWidget(Qt::BottomDockWidgetArea, cyclesDock_);
 	addDockWidget(Qt::BottomDockWidgetArea, pipelineDock_);
 
@@ -367,8 +371,10 @@ void MainWindow::applyDefaultLayout()
 
 	addDockWidget(Qt::RightDockWidgetArea, dataDock_);
 	addDockWidget(Qt::RightDockWidgetArea, ioDock_);
+	addDockWidget(Qt::RightDockWidgetArea, eventLogDock_);
 	splitDockWidget(dataDock_, ioDock_, Qt::Vertical);
 	tabifyDockWidget(ioDock_, pipelineDock_);
+	tabifyDockWidget(pipelineDock_, eventLogDock_);
 	pipelineDock_->raise();
 
 	addDockWidget(Qt::BottomDockWidgetArea, cyclesDock_);
@@ -378,6 +384,7 @@ void MainWindow::applyDefaultLayout()
 	statsDock_->show();
 	dataDock_->show();
 	ioDock_->show();
+	eventLogDock_->show();
 	cyclesDock_->show();
 	pipelineDock_->show();
 
@@ -398,6 +405,7 @@ void MainWindow::applyPerspective(const int perspective)
 		registersDock_->hide();
 		cyclesDock_->hide();
 		pipelineDock_->hide();
+		eventLogDock_->hide();
 		addDockWidget(Qt::BottomDockWidgetArea, ioDock_);
 		ioDock_->show();
 		ioDock_->raise();
@@ -410,6 +418,7 @@ void MainWindow::applyPerspective(const int perspective)
 		cyclesDock_->show();
 		ioDock_->show();
 		pipelineDock_->show();
+		eventLogDock_->show();
 		pipelineDock_->raise();
 		centralTabs_->setCurrentWidget(codeView_);
 		break;
@@ -420,6 +429,7 @@ void MainWindow::applyPerspective(const int perspective)
 		cyclesDock_->show();
 		ioDock_->show();
 		pipelineDock_->show();
+		eventLogDock_->show();
 		pipelineDock_->raise();
 		centralTabs_->setCurrentWidget(codeView_);
 		break;
@@ -430,6 +440,7 @@ void MainWindow::applyPerspective(const int perspective)
 		dataDock_->show();
 		ioDock_->show();
 		pipelineDock_->show();
+		eventLogDock_->show();
 		ioDock_->raise();
 		centralTabs_->setCurrentWidget(codeView_);
 		break;

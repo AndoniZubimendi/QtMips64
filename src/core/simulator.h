@@ -78,6 +78,9 @@ public:
 	History& history() { return runner_.history(); }
 	const History& history() const { return runner_.history(); }
 
+	EventLog& eventLog() { return runner_.eventLog(); }
+	const EventLog& eventLog() const { return runner_.eventLog(); }
+
 	Terminal& terminal() { return machine_.terminal(); }
 	const Terminal& terminal() const { return machine_.terminal(); }
 

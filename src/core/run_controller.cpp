@@ -23,6 +23,7 @@ void RunController::resetSession()
 {
 	stats_.reset();
 	history_.reset();
+	eventLog_.reset();
 }
 
 StepOutcome RunController::step()
@@ -62,6 +63,8 @@ StepOutcome RunController::oneCycle()
 
 	stats_.cycles++;
 	processResult(result, outcome);
+	for (const SimulationEvent& event : outcome.events)
+		eventLog_.add(stats_.cycles, event);
 	history_.update(pipe_, cpu_, result, stats_.cycles);
 	if (terminal_.update())
 	{

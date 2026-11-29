@@ -61,6 +61,8 @@ add_library(qtmips64_core STATIC
     src/core/simulation_stats.h
     src/core/simulation_stats.cpp
     src/core/step_outcome.h
+    src/core/event_log.h
+    src/core/event_log.cpp
     src/core/memory.h
     src/core/memory.cpp
     src/core/assembler.h
@@ -99,6 +101,7 @@ qt_add_executable(qtmips64
     src/ui/views/cycles.cpp
     src/ui/views/instructions.cpp
     src/ui/views/io.cpp
+    src/ui/views/eventlog.cpp
     src/ui/dialogs.h
     src/ui/dialogs.cpp
     resources/qtmips64.qrc

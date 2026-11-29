@@ -1,5 +1,6 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "assembler.h"
+#include "event_log.h"
 #include "history.h"
 #include "lexer.h"
 #include "machine.h"
@@ -581,6 +582,30 @@ main:
 	      ".global debe aceptar un símbolo");
 }
 
+void testEventLog()
+{
+	EventLog log;
+	check(log.empty(), "EventLog debe empezar vacío");
+	log.add(3, SimulationEvent{SimulationEventKind::DataHazard,
+	                           PipelineUnit::Id, PipelineStatus::Raw, 4});
+	log.add(5, SimulationEvent{SimulationEventKind::BranchTakenStall});
+	check(log.size() == 2, "EventLog debe acumular eventos");
+	check(log.entries()[0].cycle == 3 && log.entries()[0].event.reg == 4,
+	      "EventLog debe conservar ciclo y datos del evento");
+	log.truncateAfter(3);
+	check(log.size() == 1 && log.entries()[0].cycle == 3,
+	      "truncateAfter debe descartar eventos posteriores");
+	log.reset();
+	check(log.empty(), "reset debe vaciar el EventLog");
+
+	for (int i = 0; i < 5005; ++i)
+		log.add(static_cast<unsigned>(i), SimulationEvent{});
+	check(log.size() == EventLog::MaxEntries,
+	      "EventLog debe respetar el límite de entradas");
+	check(log.entries().front().cycle == 5,
+	      "EventLog debe descartar los eventos más viejos");
+}
+
 }
 
 int main()
@@ -590,6 +615,7 @@ int main()
 	testMachine();
 	testPackingAndParser();
 	testLexer();
+	testEventLog();
 	testSyntax();
 	testAssembler();
 	testTerminal();

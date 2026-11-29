@@ -67,5 +67,6 @@ void testCycleCellLabels();
 void testMemoryModelConsistency();
 void testParserCharacterization();
 void testLocalLabels();
+void testEventLogIntegration();
 
 } // namespace qtmips64::tests

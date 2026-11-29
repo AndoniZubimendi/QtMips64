@@ -419,6 +419,23 @@ func2:
 	      ".global debe verificar que el símbolo exista");
 }
 
+void testEventLogIntegration()
+{
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(R"(
+.text
+    ld r1, 0(r0)
+    dadd r2, r1, r1
+    halt
+)", {}, &error) == LoadResult::Success, "programa para EventLog: " + error);
+	runToHalt(sim);
+	check(!sim.eventLog().empty(),
+	      "la ejecución debe registrar eventos de hazard en el EventLog");
+	check(sim.eventLog().entries().back().cycle <= sim.stats().cycles,
+	      "los eventos no pueden pertenecer a ciclos futuros");
+}
+
 void testErrors()
 {
 	Simulator sim;
