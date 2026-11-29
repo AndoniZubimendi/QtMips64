@@ -93,6 +93,12 @@ std::vector<Operand> parse_operands(const std::vector<Token>& tokens,
 			operand.text = token.text;
 			++index;
 			break;
+		case TokenKind::Floating:
+			operand.kind = OperandKind::Floating;
+			operand.floating = token.floating;
+			operand.text = token.text;
+			++index;
+			break;
 		case TokenKind::Number:
 			if (index + 1 < end && tokens[index + 1].kind == TokenKind::LParen)
 			{
@@ -299,6 +305,20 @@ void validateDirective(const ParsedDirective& directive,
 			diagnostics.push_back(
 				{directive.location, DiagnosticSeverity::Error,
 				 directive.name + " espera al menos un valor"});
+		}
+		else if (directive.name == ".double")
+		{
+			for (const Operand& operand : directive.operands)
+			{
+				if (operand.kind != OperandKind::Immediate &&
+				    operand.kind != OperandKind::Floating &&
+				    operand.kind != OperandKind::Symbol)
+				{
+					diagnostics.push_back(
+						{operand.location, DiagnosticSeverity::Error,
+						 ".double espera un valor numérico"});
+				}
+			}
 		}
 	}
 }

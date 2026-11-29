@@ -2,6 +2,7 @@
 #pragma once
 
 #include "types.h"
+#include "syntax.h"
 
 #include <QScrollArea>
 #include <QPlainTextEdit>
@@ -10,6 +11,7 @@
 #include <QWidget>
 
 class QLabel;
+class QTimer;
 
 namespace qtmips64 {
 
@@ -41,6 +43,7 @@ public:
 signals:
 	void fileChanged(const QString& path);
 	void stateChanged();
+	void validationChanged(const QString& message);
 
 protected:
 	void mouseDoubleClickEvent(QMouseEvent* event) override;
@@ -51,6 +54,9 @@ private:
 	class LineNumberArea* lineNumberArea_ = nullptr;
 	Simulator* sim_ = nullptr;
 	int errorLine_ = 0;
+	QTimer* validationTimer_ = nullptr;
+	std::vector<Diagnostic> diagnostics_;
+	void runValidation();
 };
 
 class CodeView : public QScrollArea

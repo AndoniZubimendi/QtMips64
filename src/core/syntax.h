@@ -29,6 +29,7 @@ enum class OperandKind
 	Register,
 	FloatRegister,
 	Immediate,
+	Floating,
 	Symbol,
 	String,
 	Memory
@@ -40,6 +41,7 @@ struct Operand
 	std::string text;
 	int reg = -1;
 	WORD64 value = 0;
+	double floating = 0;
 	SourceLocation location;
 };
 

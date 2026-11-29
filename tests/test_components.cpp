@@ -436,6 +436,12 @@ void testLexer()
 	      "f31 debe ser registro flotante 31");
 	check(registers[12].kind == TokenKind::Register && registers[12].reg == 1,
 	      "r1 debe ser registro entero 1");
+
+	const auto floating = tokenize(".double 1.5, -2.25\n");
+	check(floating[1].kind == TokenKind::Floating && floating[1].floating == 1.5,
+	      "el lexer debe reconocer 1.5 como flotante");
+	check(floating[3].kind == TokenKind::Floating && floating[3].floating == -2.25,
+	      "el lexer debe reconocer -2.25 como flotante");
 }
 
 void testSyntax()
@@ -531,6 +537,8 @@ main:
 	      "validateSource debe combinar parseo y validación");
 	check(validateSource("daddi $a0, $0, -7\n").empty(),
 	      "validateSource debe aceptar un programa válido");
+	check(validateSource(".double 1.5, -2.25\n").empty(),
+	      "validateSource debe aceptar valores .double");
 }
 
 }

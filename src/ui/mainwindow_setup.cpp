@@ -303,6 +303,13 @@ void MainWindow::createViews()
 
 	connect(codeView_, &CodeView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(editorView_, &EditorView::stateChanged, this, [this]() { refreshAll(true); });
+	connect(editorView_, &EditorView::validationChanged, this, [this](const QString& message) {
+		if (running_ || sim_.waitingForInput()) return;
+		if (message.isEmpty())
+			refreshStatus();
+		else
+			statusBar()->showMessage(message);
+	});
 	connect(registersView_, &RegistersView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(dataView_, &DataView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(ioView_, &IOView::inputReady, this, &MainWindow::handleInputReady);

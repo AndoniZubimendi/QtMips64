@@ -23,6 +23,7 @@ enum class TokenKind
 	Register,
 	FloatRegister,
 	Number,
+	Floating,
 	String,
 	Directive,
 	Comma,
@@ -40,6 +41,7 @@ struct Token
 	SourceLocation location;
 	int reg = -1;
 	WORD64 value = 0;
+	double floating = 0;
 };
 
 // Tokenize an assembly source.  Comments are returned as tokens so that the

@@ -24,8 +24,25 @@ bool is_identifier_char(const char c)
 bool is_number_start(const char* ptr)
 {
 	if (std::isdigit(static_cast<unsigned char>(*ptr))) return true;
+	if (*ptr == '.' && std::isdigit(static_cast<unsigned char>(ptr[1])))
+		return true;
 	if ((*ptr == '-' || *ptr == '+') &&
-	    std::isdigit(static_cast<unsigned char>(ptr[1])))
+	    (std::isdigit(static_cast<unsigned char>(ptr[1])) ||
+	     (ptr[1] == '.' && std::isdigit(static_cast<unsigned char>(ptr[2])))))
+		return true;
+	return false;
+}
+
+bool is_floating_number(const char* ptr)
+{
+	if (*ptr == '-' || *ptr == '+') ++ptr;
+	if (*ptr == '.') return std::isdigit(static_cast<unsigned char>(ptr[1])) != 0;
+	while (std::isdigit(static_cast<unsigned char>(*ptr))) ++ptr;
+	if (*ptr == '.') return true;
+	if ((*ptr == 'e' || *ptr == 'E') &&
+	    (std::isdigit(static_cast<unsigned char>(ptr[1])) ||
+	     ((ptr[1] == '-' || ptr[1] == '+') &&
+	      std::isdigit(static_cast<unsigned char>(ptr[2])))))
 		return true;
 	return false;
 }
@@ -181,10 +198,18 @@ std::vector<Token> tokenize(std::string_view source)
 		if (is_number_start(base + index))
 		{
 			Token token;
-			token.kind = TokenKind::Number;
 			token.location = {line, column};
 			const char* end = nullptr;
-			token.value = strtoint64(base + index, &end, 0);
+			if (is_floating_number(base + index))
+			{
+				token.kind = TokenKind::Floating;
+				token.floating = std::strtod(base + index, const_cast<char**>(&end));
+			}
+			else
+			{
+				token.kind = TokenKind::Number;
+				token.value = strtoint64(base + index, &end, 0);
+			}
 			const std::size_t length = static_cast<std::size_t>(end - (base + index));
 			token.text.assign(base + index, length);
 			index += length;

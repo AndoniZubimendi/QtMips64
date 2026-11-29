@@ -10,6 +10,7 @@
 #include <QSyntaxHighlighter>
 #include <QTextCursor>
 #include <QTextStream>
+#include <QTimer>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QScrollBar>
@@ -173,7 +174,16 @@ EditorView::EditorView(Simulator* sim, QWidget* parent)
 	});
 	setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
 	new MipsHighlighter(document());
-	connect(this, &QPlainTextEdit::textChanged, this, [this]() { clearErrorLine(); });
+	validationTimer_ = new QTimer(this);
+	validationTimer_->setSingleShot(true);
+	validationTimer_->setInterval(400);
+	connect(validationTimer_, &QTimer::timeout, this, &EditorView::runValidation);
+	connect(this, &QPlainTextEdit::textChanged, this, [this]() {
+		clearErrorLine();
+		diagnostics_.clear();
+		highlightPipeline(sim_);
+		if (validationTimer_) validationTimer_->start();
+	});
 }
 
 int EditorView::lineNumberAreaWidth() const
@@ -278,6 +288,22 @@ bool EditorView::saveToFile(const QString& path)
 	return true;
 }
 
+void EditorView::runValidation()
+{
+	diagnostics_ = validateSource(toPlainText().toStdString());
+	QString message;
+	if (!diagnostics_.empty())
+	{
+		const Diagnostic& diagnostic = diagnostics_.front();
+		message = QString("Línea %1, columna %2: %3")
+			.arg(diagnostic.location.line)
+			.arg(diagnostic.location.column)
+			.arg(QString::fromStdString(diagnostic.message));
+	}
+	emit validationChanged(message);
+	highlightPipeline(sim_);
+}
+
 void EditorView::highlightPipeline(const Simulator* sim)
 {
 	if (!sim) return;
@@ -299,6 +325,19 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		QTextEdit::ExtraSelection selection;
 		selection.cursor = cursor;
 		selection.format.setForeground(QColor(0, 0, 180));
+		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+		selections.append(selection);
+	}
+
+	for (const Diagnostic& diagnostic : diagnostics_)
+	{
+		const int line = diagnostic.location.line - 1;
+		if (line < 0 || line >= document()->blockCount()) continue;
+		QTextCursor cursor(document()->findBlockByNumber(line));
+		cursor.select(QTextCursor::LineUnderCursor);
+		QTextEdit::ExtraSelection selection;
+		selection.cursor = cursor;
+		selection.format.setBackground(QColor(255, 210, 210));
 		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
 		selections.append(selection);
 	}
