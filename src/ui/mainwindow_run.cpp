@@ -177,9 +177,10 @@ void MainWindow::startRun()
 
 void MainWindow::stopRun()
 {
-	if (!running_) return;
+	if (!running_ && !sim_.waitingForInput()) return;
 	stopRequested_ = true;
 	autoResume_ = false;
+	sim_.setRestart(false);
 	runTimer_->stop();
 	finishRun("Simulación detenida por el usuario");
 }

@@ -377,7 +377,7 @@ void MainWindow::syncActions() const {
 	forwardAction_->setEnabled(!busy && sim_.canStepForward());
 	multiAction_->setEnabled(!busy && !halted);
 	runAction_->setEnabled(!busy && !halted);
-	stopAction_->setEnabled(running_);
+	stopAction_->setEnabled(running_ || (sim_.waitingForInput() && autoResume_));
 
 	{
 		QSignalBlocker blocker(forwardingAction_);
