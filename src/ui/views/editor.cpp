@@ -35,6 +35,7 @@ public:
 		mnemonicFormat.setForeground(Qt::blue);
 		mnemonicFormat.setFontWeight(QFont::Bold);
 		labelFormat.setForeground(Qt::darkMagenta);
+		identifierFormat.setForeground(Qt::darkCyan);
 	}
 
 protected:
@@ -47,6 +48,15 @@ protected:
 		{
 			const auto m = lit.next();
 			setFormat(m.capturedStart(), m.capturedLength(), labelFormat);
+		}
+
+		// Identificadores (etiquetas de salto, símbolos)
+		static const QRegularExpression idRe(QStringLiteral("\\b[A-Za-z_][A-Za-z0-9_]*\\b"));
+		auto iit = idRe.globalMatch(text);
+		while (iit.hasNext())
+		{
+			const auto m = iit.next();
+			setFormat(m.capturedStart(), m.capturedLength(), identifierFormat);
 		}
 
 		// Mnemónicos
@@ -84,7 +94,7 @@ protected:
 		}
 
 		// Registros
-		static const QRegularExpression regRe(QStringLiteral("\\b[RF][0-9]+\\b"));
+		static const QRegularExpression regRe(QStringLiteral("\\b[RrFf][0-9]+\\b"));
 		auto rit = regRe.globalMatch(text);
 		while (rit.hasNext())
 		{
@@ -93,7 +103,7 @@ protected:
 		}
 
 		// Números hexadecimales y decimales
-		static const QRegularExpression numRe(QStringLiteral("\\b(?:0[xX][0-9A-Fa-f]+|[0-9]+)\\b"));
+		static const QRegularExpression numRe(QStringLiteral("(?<![A-Za-z0-9_])-?(?:0[xX][0-9A-Fa-f]+|[0-9]+)"));
 		auto nit = numRe.globalMatch(text);
 		while (nit.hasNext())
 		{
@@ -119,6 +129,7 @@ private:
 	QTextCharFormat stringFormat;
 	QTextCharFormat mnemonicFormat;
 	QTextCharFormat labelFormat;
+	QTextCharFormat identifierFormat;
 };
 
 } // namespace
