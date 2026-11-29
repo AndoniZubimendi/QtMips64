@@ -77,7 +77,7 @@ protected:
 		}
 
 		// Directivas
-		static const QRegularExpression dirRe(QStringLiteral("\\.[A-Za-z]+"));
+		static const QRegularExpression dirRe(QStringLiteral("\\.[A-Za-z][A-Za-z0-9_.]*"));
 		auto dit = dirRe.globalMatch(text);
 		while (dit.hasNext())
 		{
