@@ -1,6 +1,7 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "assembler.h"
 #include "history.h"
+#include "lexer.h"
 #include "machine.h"
 #include "memory.h"
 #include "packing.h"
@@ -384,7 +385,59 @@ void testPipelineEngine()
 	check(engine.tick(result) == PipelineStatus::Ok, "el primer tick sobre memoria en cero debe ser válido");
 }
 
-} // namespace
+void testLexer()
+{
+	const auto tokens = tokenize(".text\n"
+	                             "loop:\n"
+	                             "    daddi $a0, $0, -7   # comentario\n"
+	                             "    j loop\n");
+	check(!tokens.empty(), "el lexer debe producir tokens");
+	check(tokens[0].kind == TokenKind::Directive && tokens[0].text == ".text",
+	      "el lexer debe reconocer .text");
+	check(tokens[0].location.line == 1 && tokens[0].location.column == 1,
+	      "la directiva debe estar en línea 1, columna 1");
+	check(tokens[1].kind == TokenKind::EndOfLine, "debe haber fin de línea");
+
+	check(tokens[2].kind == TokenKind::Identifier && tokens[2].text == "loop",
+	      "el lexer debe reconocer la etiqueta");
+	check(tokens[3].kind == TokenKind::Colon, "la etiqueta debe ir seguida de ':'");
+
+	check(tokens[5].kind == TokenKind::Identifier && tokens[5].text == "daddi",
+	      "el lexer debe reconocer el mnemónico");
+	check(tokens[6].kind == TokenKind::Register && tokens[6].reg == 4,
+	      "el lexer debe reconocer $a0 como registro 4");
+	check(tokens[8].kind == TokenKind::Register && tokens[8].reg == 0,
+	      "el lexer debe reconocer $0 como registro 0");
+	check(tokens[10].kind == TokenKind::Number && tokens[10].value == static_cast<WORD64>(-7),
+	      "el lexer debe reconocer el inmediato negativo");
+	check(tokens[11].kind == TokenKind::Comment && tokens[11].text.find("comentario") != std::string::npos,
+	      "el lexer debe reconocer el comentario");
+	check(tokens[12].kind == TokenKind::EndOfLine, "debe cerrar la línea del comentario");
+	check(tokens[13].kind == TokenKind::Identifier && tokens[13].text == "j",
+	      "el lexer debe reconocer el salto");
+	check(tokens[14].kind == TokenKind::Identifier && tokens[14].text == "loop",
+	      "el lexer debe reconocer la etiqueta destino");
+	check(tokens.back().kind == TokenKind::EndOfFile, "el lexer debe terminar con EOF");
+
+	const auto registers = tokenize("$zero $at $v1 $t9 $s7 $k1 $gp $sp $fp $ra f0 f31 r1");
+	check(registers[0].kind == TokenKind::Register && registers[0].reg == 0,
+	      "$zero debe ser registro 0");
+	check(registers[1].reg == 1 && registers[2].reg == 3 && registers[3].reg == 25,
+	      "deben reconocerse registros con nombre");
+	check(registers[4].reg == 23 && registers[5].reg == 27,
+	      "deben reconocerse s7 y k1");
+	check(registers[6].reg == 28 && registers[7].reg == 29 &&
+	      registers[8].reg == 30 && registers[9].reg == 31,
+	      "deben reconocerse gp, sp, fp y ra");
+	check(registers[10].kind == TokenKind::FloatRegister && registers[10].reg == 0,
+	      "f0 debe ser registro flotante 0");
+	check(registers[11].kind == TokenKind::FloatRegister && registers[11].reg == 31,
+	      "f31 debe ser registro flotante 31");
+	check(registers[12].kind == TokenKind::Register && registers[12].reg == 1,
+	      "r1 debe ser registro entero 1");
+}
+
+}
 
 int main()
 {
@@ -392,6 +445,7 @@ int main()
 	testMachineLifecycle();
 	testMachine();
 	testPackingAndParser();
+	testLexer();
 	testAssembler();
 	testTerminal();
 	testSimulationStats();

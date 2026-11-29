@@ -38,6 +38,8 @@ add_library(qtmips64_core STATIC
     src/core/packing.cpp
     src/core/parser.h
     src/core/parser.cpp
+    src/core/lexer.h
+    src/core/lexer.cpp
     src/core/formatting.h
     src/core/formatting.cpp
     src/core/register_names.h
