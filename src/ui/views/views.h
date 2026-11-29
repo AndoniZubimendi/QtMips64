@@ -33,6 +33,9 @@ public:
 	void highlightPipeline(const Simulator* sim);
 	void setErrorLine(int line) { errorLine_ = line; update(); }
 	void clearErrorLine() { errorLine_ = 0; }
+	int lineNumberAreaWidth() const;
+	void updateLineNumberArea(const QRect& rect, int dy);
+	void lineNumberAreaPaintEvent(QPaintEvent* event);
 	bool isModified() const { return document()->isModified(); }
 
 signals:
@@ -41,9 +44,11 @@ signals:
 
 protected:
 	void mouseDoubleClickEvent(QMouseEvent* event) override;
+	void resizeEvent(QResizeEvent* event) override;
 
 private:
 	QString filePath_;
+	class LineNumberArea* lineNumberArea_ = nullptr;
 	Simulator* sim_ = nullptr;
 	int errorLine_ = 0;
 };

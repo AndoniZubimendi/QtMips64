@@ -11,6 +11,8 @@
 #include <QTextCursor>
 #include <QTextStream>
 #include <QMouseEvent>
+#include <QPainter>
+#include <QScrollBar>
 #include <set>
 #include <vector>
 
@@ -91,14 +93,102 @@ private:
 
 } // namespace
 
+class LineNumberArea : public QWidget
+{
+public:
+	explicit LineNumberArea(EditorView* editor)
+		: QWidget(editor), editor_(editor) {}
+
+	QSize sizeHint() const override
+	{
+		return QSize(editor_->lineNumberAreaWidth(), 0);
+	}
+
+protected:
+	void paintEvent(QPaintEvent* event) override
+	{
+		editor_->lineNumberAreaPaintEvent(event);
+	}
+
+private:
+	EditorView* editor_;
+};
+
 EditorView::EditorView(Simulator* sim, QWidget* parent)
 	: QPlainTextEdit(parent), sim_(sim)
 {
 	setFont(monospaceFont(10));
 	setTabStopDistance(40);
 	setLineWrapMode(QPlainTextEdit::NoWrap);
+	lineNumberArea_ = new LineNumberArea(this);
+	connect(document(), &QTextDocument::blockCountChanged, this, [this](int) {
+		setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
+	});
+	connect(verticalScrollBar(), &QScrollBar::valueChanged, this, [this](int) {
+		lineNumberArea_->update();
+	});
+	connect(this, &QPlainTextEdit::updateRequest, this, [this](const QRect& rect, int dy) {
+		updateLineNumberArea(rect, dy);
+	});
+	setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
 	new MipsHighlighter(document());
 	connect(this, &QPlainTextEdit::textChanged, this, [this]() { clearErrorLine(); });
+}
+
+int EditorView::lineNumberAreaWidth() const
+{
+	int digits = 1;
+	int max = qMax(1, document()->blockCount());
+	while (max >= 10)
+	{
+		max /= 10;
+		++digits;
+	}
+	return 12 + fontMetrics().horizontalAdvance(QLatin1Char('9')) * digits;
+}
+
+void EditorView::updateLineNumberArea(const QRect& rect, int dy)
+{
+	if (dy)
+		lineNumberArea_->scroll(0, dy);
+	else
+		lineNumberArea_->update(0, rect.y(), lineNumberArea_->width(), rect.height());
+
+	if (rect.contains(viewport()->rect()))
+		setViewportMargins(lineNumberAreaWidth(), 0, 0, 0);
+}
+
+void EditorView::lineNumberAreaPaintEvent(QPaintEvent* event)
+{
+	QPainter painter(lineNumberArea_);
+	painter.fillRect(event->rect(), QColor(240, 240, 240));
+
+	QTextBlock block = firstVisibleBlock();
+	int blockNumber = block.blockNumber();
+	int top = static_cast<int>(blockBoundingGeometry(block).translated(contentOffset()).top());
+	int bottom = top + static_cast<int>(blockBoundingRect(block).height());
+
+	while (block.isValid() && top <= event->rect().bottom())
+	{
+		if (block.isVisible() && bottom >= event->rect().top())
+		{
+			const QString number = QString::number(blockNumber + 1);
+			painter.setPen(Qt::darkGray);
+			painter.drawText(0, top, lineNumberArea_->width() - 4,
+			                 fontMetrics().height(), Qt::AlignRight, number);
+		}
+		block = block.next();
+		top = bottom;
+		bottom = top + static_cast<int>(blockBoundingRect(block).height());
+		++blockNumber;
+	}
+}
+
+void EditorView::resizeEvent(QResizeEvent* event)
+{
+	QPlainTextEdit::resizeEvent(event);
+	const QRect cr = contentsRect();
+	lineNumberArea_->setGeometry(QRect(cr.left(), cr.top(), lineNumberAreaWidth(), cr.height()));
 }
 
 void EditorView::mouseDoubleClickEvent(QMouseEvent* event)
