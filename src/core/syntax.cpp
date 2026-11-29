@@ -232,6 +232,9 @@ std::vector<OperandExpect> expectedOperands(const InstructionType subtype)
 		        OperandExpect::ImmediateOrSymbol};
 	case InstructionType::JRegN:
 		return {OperandExpect::IntegerRegister, OperandExpect::ImmediateOrSymbol};
+	case InstructionType::Reg3X:
+		return {OperandExpect::IntegerRegister, OperandExpect::IntegerRegister,
+		        OperandExpect::IntegerRegister};
 	}
 	return {};
 }
