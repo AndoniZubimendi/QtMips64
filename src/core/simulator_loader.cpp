@@ -37,6 +37,7 @@ LoadResult Simulator::loadFile(const std::filesystem::path& path, std::string* e
 	}
 
 	statusText_ = "Archivo cargado - " + pathUtf8(loader_.lastFile());
+	clearTimeTravel();
 	if (error) error->clear();
 	return LoadResult::Success;
 }
@@ -72,6 +73,7 @@ LoadResult Simulator::loadText(const std::string& text, const std::filesystem::p
 	statusText_ = logicalPath.empty()
 		? "Texto cargado"
 		: "Archivo cargado - " + pathUtf8(loader_.lastFile());
+	clearTimeTravel();
 	if (error) error->clear();
 	return LoadResult::Success;
 }

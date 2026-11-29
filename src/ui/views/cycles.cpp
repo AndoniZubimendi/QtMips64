@@ -96,7 +96,7 @@ public:
 	int columnCount(const QModelIndex&) const override
 	{
 		const unsigned width = sim_->stats().cycles >= veryStart_
-			? sim_->stats().cycles - veryStart_ + 2 : 2;
+			? sim_->stats().cycles - veryStart_ : 1;
 		return static_cast<int>(width);
 	}
 
@@ -131,7 +131,7 @@ public:
 		if (role == HighlightRole)
 			return highlighted_ &&
 			       history.IR == highlightAddress_ &&
-			       veryStart_ + static_cast<unsigned>(index.column()) == highlightCycle_;
+			       veryStart_ + static_cast<unsigned>(index.column()) + 1 == highlightCycle_;
 		return QVariant();
 	}
 
@@ -140,7 +140,7 @@ public:
 		if (orientation == Qt::Horizontal)
 		{
 			if (role == Qt::DisplayRole)
-				return QString::number(veryStart_ + static_cast<unsigned>(section));
+				return QString::number(veryStart_ + static_cast<unsigned>(section) + 1);
 			if (role == Qt::TextAlignmentRole)
 				return static_cast<int>(Qt::AlignCenter);
 			if (role == Qt::FontRole)

@@ -21,6 +21,7 @@
 #include <QMimeData>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QSlider>
 #include <QStatusBar>
 #include <QTimer>
 #include <QUrl>
@@ -276,6 +277,17 @@ void MainWindow::refreshStatus()
 			.arg(sim_.stats().cycles)
 			.arg(sim_.cpu().PC, 0, 16));
 	}
+	if (historySlider_ && historyLabel_)
+	{
+		const int last = static_cast<int>(sim_.timeTravelSize()) - 1;
+		QSignalBlocker blocker(historySlider_);
+		historySlider_->setRange(0, qMax(0, last));
+		historySlider_->setValue(static_cast<int>(sim_.timeTravelPosition()));
+		historySlider_->setEnabled(!running_ && !sim_.waitingForInput() && last > 0);
+		historyLabel_->setText(QString("Historial: %1/%2")
+			.arg(sim_.stats().cycles)
+			.arg(sim_.timeTravelLastCycle()));
+	}
 }
 
 void MainWindow::syncActions() const {
@@ -291,7 +303,9 @@ void MainWindow::syncActions() const {
 	reloadAction_->setEnabled(!busy);
 	architectureAction_->setEnabled(!busy);
 	multiStepAction_->setEnabled(!busy);
+	backAction_->setEnabled(!busy && sim_.canStepBack());
 	stepAction_->setEnabled(!busy && !halted);
+	forwardAction_->setEnabled(!busy && sim_.canStepForward());
 	multiAction_->setEnabled(!busy && !halted);
 	runAction_->setEnabled(!busy && !halted);
 	stopAction_->setEnabled(running_);

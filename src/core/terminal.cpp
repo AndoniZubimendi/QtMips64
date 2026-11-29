@@ -161,6 +161,30 @@ Terminal::InputResult Terminal::inputChar(const unsigned int nChar, const bool r
 	return {false, false};
 }
 
+Terminal::Snapshot Terminal::snapshot() const
+{
+	Snapshot result;
+	result.text = text_;
+	result.inputLine = inputLine_;
+	result.mm = mm_;
+	result.keyboard = keyboard_;
+	result.nlines = nlines_;
+	result.ncols = ncols_;
+	result.drawit = drawit_;
+	return result;
+}
+
+void Terminal::restore(const Snapshot& snapshot)
+{
+	text_ = snapshot.text;
+	inputLine_ = snapshot.inputLine;
+	mm_ = snapshot.mm;
+	keyboard_ = snapshot.keyboard;
+	nlines_ = snapshot.nlines;
+	ncols_ = snapshot.ncols;
+	drawit_ = snapshot.drawit;
+}
+
 void Terminal::reset()
 {
 	text_.clear();

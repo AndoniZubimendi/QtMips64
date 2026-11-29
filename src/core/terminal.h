@@ -24,12 +24,26 @@ public:
 		bool resume = false;
 	};
 
+	struct Snapshot
+	{
+		std::string text;
+		std::string inputLine;
+		std::array<BYTE, MmioSize> mm{};
+		WORD32 keyboard = 0;
+		WORD32 nlines = 0;
+		WORD32 ncols = 0;
+		bool drawit = false;
+	};
+
 	explicit Terminal(Memory& memory);
 
 	int update();
 	void refreshMetrics();
 	InputResult inputChar(unsigned int nChar, bool restart);
 	void reset();
+
+	Snapshot snapshot() const;
+	void restore(const Snapshot& snapshot);
 
 	bool waitingForInput() const { return keyboard_ != 0; }
 

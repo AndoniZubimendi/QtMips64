@@ -9,6 +9,7 @@
 
 class QAction;
 class QLabel;
+class QSlider;
 class QDockWidget;
 class QTabWidget;
 class QTimer;
@@ -64,6 +65,8 @@ private:
 
 	QTimer* runTimer_ = nullptr;
 	QLabel* cycleLabel_ = nullptr;
+	QLabel* historyLabel_ = nullptr;
+	QSlider* historySlider_ = nullptr;
 
 	QAction* openAction_ = nullptr;
 	QAction* saveAction_ = nullptr;
@@ -72,7 +75,9 @@ private:
 	QAction* fullResetAction_ = nullptr;
 	QAction* reloadAction_ = nullptr;
 	QAction* exitAction_ = nullptr;
+	QAction* backAction_ = nullptr;
 	QAction* stepAction_ = nullptr;
+	QAction* forwardAction_ = nullptr;
 	QAction* multiAction_ = nullptr;
 	QAction* runAction_ = nullptr;
 	QAction* stopAction_ = nullptr;
@@ -104,7 +109,9 @@ private:
 	void configureArchitecture();
 	void configureMultiStep();
 
+	void stepBack();
 	void stepOnce();
+	void stepForward();
 	void stepMulti();
 	void startRun();
 	void stopRun();

@@ -18,6 +18,7 @@ Simulator::Simulator()
 {
 	clear();
 	statusText_ = "Listo";
+	clearTimeTravel();
 }
 
 Simulator::~Simulator() = default;
@@ -35,6 +36,7 @@ void Simulator::resetState()
 	clear();
 	statusText_ = "Listo";
 	loader_.clearError();
+	clearTimeTravel();
 }
 
 void Simulator::reset()
@@ -59,6 +61,7 @@ void Simulator::setArchitecture(const unsigned codeBits, const unsigned dataBits
 	loader_.resetAssembler();
 	clear();
 	statusText_ = "Arquitectura actualizada";
+	clearTimeTravel();
 }
 
 void Simulator::toggleBreakpoint(const WORD32 address)
@@ -79,20 +82,135 @@ void Simulator::toggleBreakpoint(const WORD32 address)
 
 StepOutcome Simulator::step()
 {
+	if (snapshots_.empty())
+		recordSnapshot();
+
+	if (snapshotCursor_ + 1 < snapshots_.size())
+	{
+		snapshots_.erase(snapshots_.begin() +
+		                 static_cast<std::ptrdiff_t>(snapshotCursor_ + 1),
+		                 snapshots_.end());
+		const unsigned currentCycle = runner_.stats().cycles > 0
+			? runner_.stats().cycles - 1 : 0;
+		runner_.eventLog().truncateAfter(currentCycle);
+	}
+
 	runner_.configure({machine_.forwarding(), machine_.delaySlot(),
 	                   machine_.branchTargetBuffer()},
 	                  static_cast<int>(machine_.addLatency()),
 	                  static_cast<int>(machine_.mulLatency()));
-	return runner_.step();
+	StepOutcome outcome = runner_.step();
+	recordSnapshot();
+	return outcome;
 }
 
 StepOutcome Simulator::stepMulti(const int count)
 {
-	runner_.configure({machine_.forwarding(), machine_.delaySlot(),
-	                   machine_.branchTargetBuffer()},
-	                  static_cast<int>(machine_.addLatency()),
-	                  static_cast<int>(machine_.mulLatency()));
-	return runner_.stepMulti(count);
+	StepOutcome outcome;
+	runner_.setSimulationRunning(true);
+	for (int i = 0; i < count; ++i)
+	{
+		outcome = step();
+		if (outcome.state != StepState::Running) break;
+	}
+	runner_.setSimulationRunning(false);
+	return outcome;
+}
+
+bool Simulator::canStepBack() const
+{
+	return !snapshots_.empty() && snapshotCursor_ > 0;
+}
+
+bool Simulator::canStepForward() const
+{
+	return !snapshots_.empty() && snapshotCursor_ + 1 < snapshots_.size();
+}
+
+void Simulator::stepBack()
+{
+	if (!canStepBack()) return;
+	--snapshotCursor_;
+	restoreSnapshot(snapshots_[snapshotCursor_]);
+	statusText_ = "Retrocedido al ciclo " + std::to_string(runner_.stats().cycles);
+}
+
+void Simulator::stepForward()
+{
+	if (!canStepForward()) return;
+	++snapshotCursor_;
+	restoreSnapshot(snapshots_[snapshotCursor_]);
+	statusText_ = "Avanzado al ciclo " + std::to_string(runner_.stats().cycles);
+}
+
+void Simulator::goToSnapshot(const std::size_t index)
+{
+	if (index >= snapshots_.size() || index == snapshotCursor_) return;
+	snapshotCursor_ = index;
+	restoreSnapshot(snapshots_[snapshotCursor_]);
+	statusText_ = "Ciclo " + std::to_string(runner_.stats().cycles) +
+		" (histórico)";
+}
+
+void Simulator::clearTimeTravel()
+{
+	snapshots_.clear();
+	snapshotCursor_ = 0;
+	recordSnapshot();
+}
+
+SimulatorSnapshot Simulator::captureSnapshot()
+{
+	SimulatorSnapshot snapshot;
+	snapshot.cpu = machine_.cpu();
+	snapshot.pipe = machine_.pipe();
+	Memory& memory = machine_.memory();
+	snapshot.code.assign(memory.code().begin(), memory.code().end());
+	snapshot.codeStats.assign(memory.codeStats().begin(), memory.codeStats().end());
+	snapshot.data.assign(memory.data().begin(), memory.data().end());
+	snapshot.dataStats.assign(memory.dataStats().begin(), memory.dataStats().end());
+	snapshot.screen.assign(memory.screen().begin(), memory.screen().end());
+	snapshot.terminal = machine_.terminal().snapshot();
+	snapshot.stats = runner_.stats();
+	snapshot.historyEntries = runner_.history().entries();
+	snapshot.statusText = statusText_;
+	snapshot.restart = restart_;
+	return snapshot;
+}
+
+void Simulator::restoreSnapshot(const SimulatorSnapshot& snapshot)
+{
+	Memory& memory = machine_.memory();
+	if (snapshot.code.size() == memory.code().size())
+		std::copy(snapshot.code.begin(), snapshot.code.end(), memory.code().begin());
+	if (snapshot.codeStats.size() == memory.codeStats().size())
+		std::copy(snapshot.codeStats.begin(), snapshot.codeStats.end(),
+		          memory.codeStats().begin());
+	if (snapshot.data.size() == memory.data().size())
+		std::copy(snapshot.data.begin(), snapshot.data.end(), memory.data().begin());
+	if (snapshot.dataStats.size() == memory.dataStats().size())
+		std::copy(snapshot.dataStats.begin(), snapshot.dataStats.end(),
+		          memory.dataStats().begin());
+	if (snapshot.screen.size() == memory.screen().size())
+		std::copy(snapshot.screen.begin(), snapshot.screen.end(), memory.screen().begin());
+
+	machine_.cpu() = snapshot.cpu;
+	memory.bind(machine_.cpu());
+	machine_.pipe() = snapshot.pipe;
+	machine_.terminal().restore(snapshot.terminal);
+	runner_.stats() = snapshot.stats;
+	runner_.history().setEntries(snapshot.historyEntries);
+	statusText_ = snapshot.statusText;
+	restart_ = snapshot.restart;
+	runner_.setSimulationRunning(false);
+}
+
+void Simulator::recordSnapshot()
+{
+	snapshots_.push_back(captureSnapshot());
+	if (snapshots_.size() > MaxSnapshots)
+		snapshots_.pop_front();
+	snapshotCursor_ = snapshots_.size() - 1;
 }
 
 void Simulator::setRegisterValue(const std::size_t index, const WORD64 value)

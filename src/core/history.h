@@ -27,6 +27,7 @@ public:
 	            unsigned cycles);
 
 	unsigned entries() const { return entries_; }
+	void setEntries(unsigned entries) { entries_ = entries < 1 ? 1 : entries; }
 
 	const record& operator[](const unsigned index) const { return history_[index]; }
 	record& operator[](const unsigned index) { return history_[index]; }
