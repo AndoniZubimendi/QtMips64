@@ -36,6 +36,7 @@ public:
 	const std::vector<std::string>& datalines() const { return assembler_.datalines(); }
 	const std::vector<std::string>& assembly() const { return assembler_.assembly(); }
 	const std::vector<std::string>& mnemonic() const { return assembler_.mnemonic(); }
+	const std::vector<int>& codeLineNumbers() const { return assembler_.codeLineNumbers(); }
 	unsigned assembledCodeSize() const { return assembler_.assembledCodeSize(); }
 
 private:

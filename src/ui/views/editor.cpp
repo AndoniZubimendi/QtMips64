@@ -11,6 +11,7 @@
 #include <QTextCursor>
 #include <QTextStream>
 #include <set>
+#include <vector>
 
 namespace qtmips64 {
 
@@ -144,7 +145,12 @@ void EditorView::highlightPipeline(const Simulator* sim)
 	{
 		const QColor color = pipelineColorForAddress(sim, address);
 		if (color == Qt::white) continue;
-		const int line = static_cast<int>(address / 4);
+		int sourceLine = 0;
+		const std::vector<int>& lineNumbers = sim->codeLineNumbers();
+		const int slot = static_cast<int>(address / 4);
+		if (slot >= 0 && slot < static_cast<int>(lineNumbers.size()))
+			sourceLine = lineNumbers[slot];
+		const int line = sourceLine > 0 ? sourceLine - 1 : slot;
 		if (line < 0 || line >= document()->blockCount()) continue;
 		QTextCursor cursor(document()->findBlockByNumber(line));
 		cursor.select(QTextCursor::LineUnderCursor);

@@ -131,6 +131,7 @@ void Assembler::resize(const unsigned codeSize, const unsigned dataSize)
 	codelines_.assign(codeSize_ / 4, std::string());
 	assembly_.assign(codeSize_ / 4, std::string());
 	mnemonic_.assign(codeSize_ / 4, std::string());
+	codeLineNumbers_.assign(codeSize_ / 4, 0);
 	datalines_.assign(dataSize_ / STEP, std::string());
 }
 
@@ -142,6 +143,7 @@ void Assembler::reset()
 	for (auto& line : codelines_) line.clear();
 	for (auto& line : assembly_) line.clear();
 	for (auto& line : mnemonic_) line.clear();
+	for (auto& n : codeLineNumbers_) n = 0;
 	for (auto& line : datalines_) line.clear();
 	std::ranges::fill(codeTable_, symbol_table{});
 	std::ranges::fill(dataTable_, symbol_table{});
@@ -310,10 +312,13 @@ void Assembler::setDataLine(const unsigned index, const char* line)
 		datalines_[index] = line ? std::string(line) : std::string();
 }
 
-void Assembler::setCodeLine(const unsigned index, const char* line)
+void Assembler::setCodeLine(const unsigned index, const char* line, const int lineNumber)
 {
 	if (index < codelines_.size())
+	{
 		codelines_[index] = line ? std::string(line) : std::string();
+		codeLineNumbers_[index] = lineNumber;
+	}
 }
 
 
@@ -1051,7 +1056,7 @@ int Assembler::second_pass(const char* line, int lineptr)
 			mnemonic_[codeptr_ / 4] = str1;
 	}
 
-	setCodeLine(codeptr_ / 4, line);
+	setCodeLine(codeptr_ / 4, line, lineptr);
 	unpack32(code_word, b);
 	for (i = 0; i < 4; i++)
 	{

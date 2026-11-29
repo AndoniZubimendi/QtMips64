@@ -36,6 +36,7 @@ public:
 	const std::vector<std::string>& datalines() const { return datalines_; }
 	const std::vector<std::string>& assembly() const { return assembly_; }
 	const std::vector<std::string>& mnemonic() const { return mnemonic_; }
+	const std::vector<int>& codeLineNumbers() const { return codeLineNumbers_; }
 
 	const std::string& parseError() const { return parseError_; }
 	void clearParseError() { parseError_.clear(); }
@@ -56,7 +57,7 @@ private:
 
 	void setParseError(int line, const std::string& detail = std::string());
 	void setDataLine(unsigned index, const char* line);
-	void setCodeLine(unsigned index, const char* line);
+	void setCodeLine(unsigned index, const char* line, int lineNumber = 0);
 
 	Memory& memory_;
 	unsigned codeSize_;
@@ -66,6 +67,7 @@ private:
 	std::vector<std::string> datalines_;
 	std::vector<std::string> assembly_;
 	std::vector<std::string> mnemonic_;
+	std::vector<int> codeLineNumbers_;
 
 	std::array<symbol_table, SYMTABSIZE> codeTable_{};
 	std::array<symbol_table, SYMTABSIZE> dataTable_{};

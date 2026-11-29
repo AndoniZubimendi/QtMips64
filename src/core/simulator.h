@@ -69,6 +69,7 @@ public:
 	const std::vector<std::string>& datalines() const { return loader_.datalines(); }
 	const std::vector<std::string>& assembly() const { return loader_.assembly(); }
 	const std::vector<std::string>& mnemonic() const { return loader_.mnemonic(); }
+	const std::vector<int>& codeLineNumbers() const { return loader_.codeLineNumbers(); }
 	unsigned assembledCodeSize() const { return loader_.assembledCodeSize(); }
 
 	SimulationStats& stats() { return runner_.stats(); }
