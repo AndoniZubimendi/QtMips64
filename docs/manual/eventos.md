@@ -1,5 +1,9 @@
 # Eventos
 
+![Bitácora de eventos](../images/eventos.png)
+
+*Bitácora de eventos y gráfico de ciclos.*
+
 La bitácora de eventos explica qué ocurrió en cada ciclo.
 
 ## Columnas

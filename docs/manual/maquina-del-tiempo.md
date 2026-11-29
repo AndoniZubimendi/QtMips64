@@ -1,5 +1,9 @@
 # Máquina del tiempo
 
+![Máquina del tiempo](../images/maquina-del-tiempo.png)
+
+*Retroceso de ciclos con el historial visible.*
+
 QtMips64 guarda snapshots del estado del simulador para poder retroceder y
 avanzar entre ciclos.
 

@@ -1,5 +1,9 @@
 # Paneles y perspectivas
 
+![Layout por defecto](../images/interfaz-principal.png)
+
+*Distribución inicial de paneles.*
+
 ## Paneles
 
 QtMips64 organiza las vistas en paneles acoplables:

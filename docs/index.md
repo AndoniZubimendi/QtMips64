@@ -8,6 +8,10 @@ El objetivo es que un estudiante pueda escribir un programa en ensamblador,
 ensamblarlo, ejecutarlo ciclo a ciclo y observar qué ocurre en el procesador:
 registros, memoria, pipeline, ciclos, atascos y terminal.
 
+![Interfaz principal de QtMips64](images/interfaz-principal.png)
+
+*QtMips64 con un programa cargado y las vistas de depuración.*
+
 !!! note "Documentación en progreso"
     Esta documentación se está construyendo por etapas. Si encontrás algo
     confuso, incompleto o desactualizado, abrí un issue en el repositorio.

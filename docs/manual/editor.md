@@ -1,5 +1,9 @@
 # Editor
 
+![Editor integrado](../images/editor.png)
+
+*Editor con resaltado de sintaxis y números de línea.*
+
 El editor permite escribir y modificar programas `.s` sin salir del simulador.
 
 ## Abrir y guardar

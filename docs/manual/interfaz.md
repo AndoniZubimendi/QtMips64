@@ -1,5 +1,9 @@
 # Interfaz
 
+![Ventana principal de QtMips64](../images/interfaz-principal.png)
+
+*Ventana principal con un programa cargado.*
+
 QtMips64 usa una ventana principal con un área central y paneles acoplables.
 
 ## Área central

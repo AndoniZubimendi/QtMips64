@@ -1,5 +1,9 @@
 # Terminal y gráficos
 
+![Terminal gráfica con Tux](../images/tux.png)
+
+*Dibujo de Tux en la pantalla gráfica de 50×50.*
+
 La Terminal implementa la E/S mapeada en memoria de WinMIPS64.
 
 ## Texto
