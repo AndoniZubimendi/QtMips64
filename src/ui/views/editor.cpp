@@ -32,11 +32,39 @@ public:
 		numberFormat.setForeground(Qt::darkMagenta);
 		registerFormat.setForeground(Qt::darkRed);
 		stringFormat.setForeground(Qt::darkCyan);
+		mnemonicFormat.setForeground(Qt::blue);
+		mnemonicFormat.setFontWeight(QFont::Bold);
+		labelFormat.setForeground(Qt::darkMagenta);
 	}
 
 protected:
 	void highlightBlock(const QString& text) override
 	{
+		// Etiquetas
+		static const QRegularExpression labelRe(QStringLiteral("\\b[A-Za-z_][A-Za-z0-9_]*:"));
+		auto lit = labelRe.globalMatch(text);
+		while (lit.hasNext())
+		{
+			const auto m = lit.next();
+			setFormat(m.capturedStart(), m.capturedLength(), labelFormat);
+		}
+
+		// Mnemónicos
+		static const QRegularExpression mnemonicRe(QStringLiteral(
+			"\\b(?:lb|lbu|sb|lh|lhu|sh|lw|lwu|sw|ld|sd|l\\.d|s\\.d|halt|"
+			"daddi|daddui|andi|ori|xori|lui|slti|sltiu|beq|bne|beqz|bnez|j|jr|jal|jalr|"
+			"dsll|dsrl|dsra|dsllv|dsrlv|dsrav|movz|movn|nop|and|or|xor|slt|sltu|"
+			"dadd|daddu|dsub|dsubu|dmul|dmulu|ddiv|ddivu|add\\.d|sub\\.d|mul\\.d|div\\.d|"
+			"mov\\.d|cvt\\.d\\.l|cvt\\.l\\.d|c\\.lt\\.d|c\\.le\\.d|c\\.eq\\.d|"
+			"bc1f|bc1t|mtc1|mfc1)\\b"),
+			QRegularExpression::CaseInsensitiveOption);
+		auto mit = mnemonicRe.globalMatch(text);
+		while (mit.hasNext())
+		{
+			const auto m = mit.next();
+			setFormat(m.capturedStart(), m.capturedLength(), mnemonicFormat);
+		}
+
 		// Comentarios
 		static const QRegularExpression commentRe(QStringLiteral("[#;].*$"));
 		auto cit = commentRe.globalMatch(text);
@@ -89,6 +117,8 @@ private:
 	QTextCharFormat numberFormat;
 	QTextCharFormat registerFormat;
 	QTextCharFormat stringFormat;
+	QTextCharFormat mnemonicFormat;
+	QTextCharFormat labelFormat;
 };
 
 } // namespace
