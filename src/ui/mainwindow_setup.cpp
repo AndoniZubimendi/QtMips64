@@ -366,13 +366,12 @@ void MainWindow::applyDefaultLayout()
 	splitDockWidget(registersDock_, statsDock_, Qt::Vertical);
 
 	addDockWidget(Qt::RightDockWidgetArea, dataDock_);
-	addDockWidget(Qt::RightDockWidgetArea, pipelineDock_);
-	splitDockWidget(dataDock_, pipelineDock_, Qt::Vertical);
+	addDockWidget(Qt::RightDockWidgetArea, ioDock_);
+	splitDockWidget(dataDock_, ioDock_, Qt::Vertical);
+	tabifyDockWidget(ioDock_, pipelineDock_);
 	pipelineDock_->raise();
 
 	addDockWidget(Qt::BottomDockWidgetArea, cyclesDock_);
-	addDockWidget(Qt::BottomDockWidgetArea, ioDock_);
-	tabifyDockWidget(cyclesDock_, ioDock_);
 	cyclesDock_->raise();
 
 	registersDock_->show();
@@ -406,32 +405,31 @@ void MainWindow::applyPerspective(const int perspective)
 		break;
 	case Perspective::Simulation:
 		statsDock_->hide();
-		ioDock_->hide();
 		registersDock_->show();
 		dataDock_->show();
 		cyclesDock_->show();
+		ioDock_->show();
 		pipelineDock_->show();
-		cyclesDock_->raise();
+		pipelineDock_->raise();
 		centralTabs_->setCurrentWidget(codeView_);
 		break;
 	case Perspective::Pipeline:
 		registersDock_->hide();
 		dataDock_->hide();
-		ioDock_->hide();
 		statsDock_->show();
 		cyclesDock_->show();
+		ioDock_->show();
 		pipelineDock_->show();
-		cyclesDock_->raise();
+		pipelineDock_->raise();
 		centralTabs_->setCurrentWidget(codeView_);
 		break;
 	case Perspective::Io:
 		statsDock_->hide();
 		cyclesDock_->hide();
-		pipelineDock_->hide();
 		registersDock_->show();
 		dataDock_->show();
-		addDockWidget(Qt::BottomDockWidgetArea, ioDock_);
 		ioDock_->show();
+		pipelineDock_->show();
 		ioDock_->raise();
 		centralTabs_->setCurrentWidget(codeView_);
 		break;
