@@ -3,6 +3,8 @@
 
 #include "instruction_set.h"
 
+#include <iterator>
+
 namespace qtmips64 {
 
 namespace {
@@ -389,6 +391,18 @@ std::vector<Diagnostic> validateProgram(const Program& program)
 		if (line.directive.has_value())
 			validateDirective(*line.directive, diagnostics);
 	}
+	return diagnostics;
+}
+
+
+std::vector<Diagnostic> validateSource(const std::string_view source)
+{
+	ParseResult parsed = parseProgram(source);
+	std::vector<Diagnostic> diagnostics = std::move(parsed.diagnostics);
+	std::vector<Diagnostic> semantic = validateProgram(parsed.program);
+	diagnostics.insert(diagnostics.end(),
+	                   std::make_move_iterator(semantic.begin()),
+	                   std::make_move_iterator(semantic.end()));
 	return diagnostics;
 }
 

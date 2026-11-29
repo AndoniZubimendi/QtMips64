@@ -84,4 +84,8 @@ ParseResult parseProgram(std::string_view source);
 // Validate operand kinds and directive names without resolving symbols.
 std::vector<Diagnostic> validateProgram(const Program& program);
 
+// Parse and validate a source buffer.  This is the entry point intended for
+// live editor feedback; it has no side effects.
+std::vector<Diagnostic> validateSource(std::string_view source);
+
 } // namespace qtmips64

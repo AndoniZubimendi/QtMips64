@@ -524,6 +524,13 @@ main:
 	check(directiveDiagnostics.size() == 1 &&
 	      directiveDiagnostics[0].message.find("cadena") != std::string::npos,
 	      ".asciiz debe exigir una cadena");
+
+	const auto sourceDiagnostics = validateSource("daddi $a0, $0, $0\n");
+	check(sourceDiagnostics.size() == 1 &&
+	      sourceDiagnostics[0].location.line == 1,
+	      "validateSource debe combinar parseo y validación");
+	check(validateSource("daddi $a0, $0, -7\n").empty(),
+	      "validateSource debe aceptar un programa válido");
 }
 
 }
