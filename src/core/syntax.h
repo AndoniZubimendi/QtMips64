@@ -81,4 +81,7 @@ struct ParseResult
 // stages.
 ParseResult parseProgram(std::string_view source);
 
+// Validate operand kinds and directive names without resolving symbols.
+std::vector<Diagnostic> validateProgram(const Program& program);
+
 } // namespace qtmips64

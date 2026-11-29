@@ -498,6 +498,32 @@ main:
 	const auto invalid = parseProgram("@\n");
 	check(!invalid.diagnostics.empty(),
 	      "un token inválido debe generar un diagnóstico");
+
+	const auto valid = parseProgram("daddi $a0, $0, -7\nj etiqueta\n");
+	check(validateProgram(valid.program).empty(),
+	      "el validador no debe rechazar un programa válido");
+
+	const auto badOperand = parseProgram("daddi $a0, $0, $0\n");
+	const auto badOperandDiagnostics = validateProgram(badOperand.program);
+	check(badOperandDiagnostics.size() == 1,
+	      "daddi con registro como tercer operando debe generar un diagnóstico");
+	check(badOperandDiagnostics[0].location.line == 1 &&
+	      badOperandDiagnostics[0].location.column == 16,
+	      "el diagnóstico debe apuntar al tercer operando");
+	check(badOperandDiagnostics[0].message.find("inmediato") != std::string::npos,
+	      "el mensaje debe indicar que se esperaba un inmediato");
+
+	const auto unknown = parseProgram("instruccion_inexistente r1, r2, r3\n");
+	const auto unknownDiagnostics = validateProgram(unknown.program);
+	check(unknownDiagnostics.size() == 1 &&
+	      unknownDiagnostics[0].message.find("desconocida") != std::string::npos,
+	      "el validador debe rechazar instrucciones desconocidas");
+
+	const auto badDirective = parseProgram(".asciiz 7\n");
+	const auto directiveDiagnostics = validateProgram(badDirective.program);
+	check(directiveDiagnostics.size() == 1 &&
+	      directiveDiagnostics[0].message.find("cadena") != std::string::npos,
+	      ".asciiz debe exigir una cadena");
 }
 
 }

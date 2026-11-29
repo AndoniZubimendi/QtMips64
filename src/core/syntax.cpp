@@ -1,6 +1,8 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "syntax.h"
 
+#include "instruction_set.h"
+
 namespace qtmips64 {
 
 namespace {
@@ -131,7 +133,175 @@ std::vector<Operand> parse_operands(const std::vector<Token>& tokens,
 	return operands;
 }
 
-} // namespace
+
+enum class OperandExpect
+{
+	IntegerRegister,
+	FloatRegister,
+	ImmediateOrSymbol,
+	Memory,
+	String
+};
+
+bool matches(const Operand& operand, const OperandExpect expected)
+{
+	switch (expected)
+	{
+	case OperandExpect::IntegerRegister:
+		return operand.kind == OperandKind::Register;
+	case OperandExpect::FloatRegister:
+		return operand.kind == OperandKind::FloatRegister;
+	case OperandExpect::ImmediateOrSymbol:
+		return operand.kind == OperandKind::Immediate ||
+		       operand.kind == OperandKind::Symbol;
+	case OperandExpect::Memory:
+		return operand.kind == OperandKind::Memory;
+	case OperandExpect::String:
+		return operand.kind == OperandKind::String;
+	}
+	return false;
+}
+
+const char* expectedName(const OperandExpect expected)
+{
+	switch (expected)
+	{
+	case OperandExpect::IntegerRegister: return "un registro entero";
+	case OperandExpect::FloatRegister: return "un registro flotante";
+	case OperandExpect::ImmediateOrSymbol: return "un inmediato o símbolo";
+	case OperandExpect::Memory: return "un operando de memoria";
+	case OperandExpect::String: return "una cadena";
+	}
+	return "un operando";
+}
+
+std::vector<OperandExpect> expectedOperands(const InstructionType subtype)
+{
+	switch (subtype)
+	{
+	case InstructionType::Nop:
+	case InstructionType::Halt:
+		return {};
+	case InstructionType::Store:
+	case InstructionType::Load:
+		return {OperandExpect::IntegerRegister, OperandExpect::Memory};
+	case InstructionType::FStore:
+	case InstructionType::FLoad:
+		return {OperandExpect::FloatRegister, OperandExpect::Memory};
+	case InstructionType::Reg2I:
+		return {OperandExpect::IntegerRegister, OperandExpect::IntegerRegister,
+		        OperandExpect::ImmediateOrSymbol};
+	case InstructionType::Reg1I:
+		return {OperandExpect::IntegerRegister, OperandExpect::ImmediateOrSymbol};
+	case InstructionType::JReg:
+		return {OperandExpect::IntegerRegister};
+	case InstructionType::Reg3:
+		return {OperandExpect::IntegerRegister, OperandExpect::IntegerRegister,
+		        OperandExpect::IntegerRegister};
+	case InstructionType::Reg3F:
+		return {OperandExpect::FloatRegister, OperandExpect::FloatRegister,
+		        OperandExpect::FloatRegister};
+	case InstructionType::Reg2F:
+	case InstructionType::Reg2C:
+		return {OperandExpect::FloatRegister, OperandExpect::FloatRegister};
+	case InstructionType::RegId:
+	case InstructionType::RegDI:
+		return {OperandExpect::IntegerRegister, OperandExpect::FloatRegister};
+	case InstructionType::Reg2S:
+		return {OperandExpect::IntegerRegister, OperandExpect::IntegerRegister,
+		        OperandExpect::ImmediateOrSymbol};
+	case InstructionType::Jump:
+	case InstructionType::Bc:
+		return {OperandExpect::ImmediateOrSymbol};
+	case InstructionType::Branch:
+		return {OperandExpect::IntegerRegister, OperandExpect::IntegerRegister,
+		        OperandExpect::ImmediateOrSymbol};
+	case InstructionType::JRegN:
+		return {OperandExpect::IntegerRegister, OperandExpect::ImmediateOrSymbol};
+	}
+	return {};
+}
+
+void validateInstruction(const ParsedInstruction& instruction,
+                         std::vector<Diagnostic>& diagnostics)
+{
+	const op_code_info* info = findInstruction(instruction.mnemonic);
+	if (info == nullptr)
+	{
+		diagnostics.push_back({instruction.location, DiagnosticSeverity::Error,
+		                       "instrucción desconocida: " + instruction.mnemonic});
+		return;
+	}
+
+	const std::vector<OperandExpect> expected = expectedOperands(info->subtype);
+	if (instruction.operands.size() != expected.size())
+	{
+		diagnostics.push_back(
+			{instruction.location, DiagnosticSeverity::Error,
+			 instruction.mnemonic + " espera " + std::to_string(expected.size()) +
+			 " operandos, se encontraron " +
+			 std::to_string(instruction.operands.size())});
+		return;
+	}
+
+	for (std::size_t i = 0; i < expected.size(); ++i)
+	{
+		if (!matches(instruction.operands[i], expected[i]))
+		{
+			diagnostics.push_back(
+				{instruction.operands[i].location, DiagnosticSeverity::Error,
+				 "se esperaba " + std::string(expectedName(expected[i])) +
+				 " en el operando " + std::to_string(i + 1) + " de " +
+				 instruction.mnemonic});
+		}
+	}
+}
+
+void validateDirective(const ParsedDirective& directive,
+                       std::vector<Diagnostic>& diagnostics)
+{
+	if (!isDirective(directive.name))
+	{
+		diagnostics.push_back({directive.location, DiagnosticSeverity::Error,
+		                       "directiva desconocida: " + directive.name});
+		return;
+	}
+
+	if (directive.name == ".ascii" || directive.name == ".asciiz")
+	{
+		if (directive.operands.empty() ||
+		    directive.operands[0].kind != OperandKind::String)
+		{
+			diagnostics.push_back(
+				{directive.location, DiagnosticSeverity::Error,
+				 directive.name + " espera una cadena"});
+		}
+	}
+	else if (directive.name == ".space" || directive.name == ".align" ||
+	         directive.name == ".org")
+	{
+		if (directive.operands.empty() ||
+		    directive.operands[0].kind != OperandKind::Immediate)
+		{
+			diagnostics.push_back(
+				{directive.location, DiagnosticSeverity::Error,
+				 directive.name + " espera un inmediato"});
+		}
+	}
+	else if (directive.name == ".word" || directive.name == ".word32" ||
+	         directive.name == ".word16" || directive.name == ".byte" ||
+	         directive.name == ".double")
+	{
+		if (directive.operands.empty())
+		{
+			diagnostics.push_back(
+				{directive.location, DiagnosticSeverity::Error,
+				 directive.name + " espera al menos un valor"});
+		}
+	}
+}
+
+}
 
 ParseResult parseProgram(const std::string_view source)
 {
@@ -208,5 +378,19 @@ ParseResult parseProgram(const std::string_view source)
 
 	return result;
 }
+
+std::vector<Diagnostic> validateProgram(const Program& program)
+{
+	std::vector<Diagnostic> diagnostics;
+	for (const ParsedLine& line : program.lines)
+	{
+		if (line.instruction.has_value())
+			validateInstruction(*line.instruction, diagnostics);
+		if (line.directive.has_value())
+			validateDirective(*line.directive, diagnostics);
+	}
+	return diagnostics;
+}
+
 
 } // namespace qtmips64
