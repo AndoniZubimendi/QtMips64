@@ -394,29 +394,16 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		selections.append(selection);
 	}
 
-	std::set<WORD32> addresses;
-	addresses.insert(sim->cpu().PC);
-	if (sim->pipe().if_id.active) addresses.insert(sim->pipe().if_id.IR);
-	if (sim->pipe().integer.active) addresses.insert(sim->pipe().integer.IR);
-	if (sim->pipe().ex_mem.active) addresses.insert(sim->pipe().ex_mem.IR);
-	if (sim->pipe().mem_wb.active) addresses.insert(sim->pipe().mem_wb.IR);
-	for (int j = 0; j < static_cast<int>(sim->addLatency()) && j < 10; ++j)
-		if (sim->pipe().a[j].active) addresses.insert(sim->pipe().a[j].IR);
-	for (int j = 0; j < static_cast<int>(sim->mulLatency()) && j < 10; ++j)
-		if (sim->pipe().m[j].active) addresses.insert(sim->pipe().m[j].IR);
-	if (sim->pipe().div.active) addresses.insert(sim->pipe().div.IR);
-
-	for (const WORD32 address : addresses)
-	{
-		const QColor color = pipelineColorForAddress(sim, address);
-		if (color == Qt::white) continue;
+	auto addAddressSelection = [this, &selections, sim](const WORD32 address,
+	                                                    const QColor color) {
+		if (color == Qt::white) return;
 		int sourceLine = 0;
 		const std::vector<int>& lineNumbers = sim->codeLineNumbers();
 		const int slot = static_cast<int>(address / 4);
 		if (slot >= 0 && slot < static_cast<int>(lineNumbers.size()))
 			sourceLine = lineNumbers[slot];
 		const int line = sourceLine > 0 ? sourceLine - 1 : slot;
-		if (line < 0 || line >= document()->blockCount()) continue;
+		if (line < 0 || line >= document()->blockCount()) return;
 		QTextCursor cursor(document()->findBlockByNumber(line));
 		cursor.select(QTextCursor::LineUnderCursor);
 		QTextEdit::ExtraSelection selection;
@@ -424,7 +411,26 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		selection.format.setBackground(color);
 		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
 		selections.append(selection);
+	};
+
+	const unsigned cycle = sim->stats().cycles;
+	if (cycle == 0)
+	{
+		if (!sim->halted() && sim->cpu().PC < sim->codeSize())
+			addAddressSelection(sim->cpu().PC, mipsColor(MIPS_YELLOW));
 	}
+	else
+	{
+		const History& history = sim->history();
+		for (unsigned i = 0; i < history.entries(); ++i)
+		{
+			const record& row = history[i];
+			const int index = historyIndexForDisplayCycle(row, cycle);
+			if (index < 0 || row.status[index].stage == Stage::None) continue;
+			addAddressSelection(row.IR, codeStageColor(row.status[index].stage));
+		}
+	}
+
 	if (eventLine_ > 0 && eventLine_ <= document()->blockCount())
 	{
 		QTextCursor cursor(document()->findBlockByNumber(eventLine_ - 1));

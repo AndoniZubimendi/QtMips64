@@ -111,11 +111,12 @@ public:
 		if (sim_->stats().cycles < history.start_cycle)
 			return QVariant();
 
-		const int offset = static_cast<int>(history.start_cycle) -
-		                   static_cast<int>(veryStart_) - 1;
-		const int j = index.column() - offset;
-		const int maxJ = static_cast<int>(sim_->stats().cycles - history.start_cycle);
-		if (j < 0 || j > maxJ || j >= 500)
+		const unsigned displayCycle = veryStart_ +
+			static_cast<unsigned>(index.column()) + 1;
+		if (displayCycle > sim_->stats().cycles)
+			return QVariant();
+		const int j = historyIndexForDisplayCycle(history, displayCycle);
+		if (j < 0)
 			return QVariant();
 
 		const entry& cell = history.status[j];

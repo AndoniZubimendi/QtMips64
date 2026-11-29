@@ -496,6 +496,43 @@ void testTimeMachine()
 	      "goToSnapshot debe restaurar el último estado disponible");
 }
 
+void testCycleDisplayMapping()
+{
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(R"(
+.text
+    daddi r1, r1, 3
+    halt
+)", {}, &error) == LoadResult::Success,
+	      "programa para mapeo de ciclos: " + error);
+	while (!sim.halted())
+		sim.step();
+
+	const History& history = sim.history();
+	check(history.entries() >= 2, "deben existir ambas instrucciones en el historial");
+
+	const record& first = history[0];
+	check(historyIndexForDisplayCycle(first, 1) == 0,
+	      "el ciclo 1 debe mapear a la primera celda de la primera instrucción");
+	check(cycleCellLabel(first, 0) == "IF",
+	      "el primer ciclo mostrado de la primera instrucción debe ser IF");
+
+	bool foundHalt = false;
+	for (unsigned i = 0; i < history.entries(); ++i)
+	{
+		const record& row = history[i];
+		if (row.IR != 4) continue;
+		foundHalt = true;
+		const int index = historyIndexForDisplayCycle(row, sim.stats().cycles);
+		check(index >= 0, "el último ciclo debe existir para la instrucción halt");
+		check(!cycleCellLabel(row, index).empty(),
+		      "el último ciclo mostrado no debe quedar vacío");
+		break;
+	}
+	check(foundHalt, "debe encontrarse la instrucción halt en el historial");
+}
+
 void testErrors()
 {
 	Simulator sim;
