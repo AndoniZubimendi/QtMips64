@@ -14,6 +14,11 @@ $a0
 $zero
 ```
 
+Las formas numéricas `r1`/`R1`, `f1`/`F1` y `$1` no distinguen
+mayúsculas. Los pseudo-nombres (`$zero`, `$t0`, `$s7`, etc.) se escriben en
+minúsculas. Un nombre de registro que no coincida exactamente con una forma
+válida produce un error de ensamblado; no se interpreta como `$0`.
+
 Los nombres convencionales son útiles para seguir las convenciones de MIPS:
 
 | Número | Nombre | Uso |

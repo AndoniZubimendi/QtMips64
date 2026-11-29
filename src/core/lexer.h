@@ -22,6 +22,7 @@ enum class TokenKind
 	Identifier,
 	Register,
 	FloatRegister,
+	InvalidRegister,
 	Number,
 	Floating,
 	String,

@@ -7,6 +7,49 @@
 
 namespace qtmips64 {
 
+namespace {
+
+struct NamedRegister
+{
+	const char* name;
+	int reg;
+};
+
+constexpr NamedRegister NamedRegisters[] = {
+	{"zero", 0}, {"at", 1}, {"v0", 2}, {"v1", 3},
+	{"a0", 4}, {"a1", 5}, {"a2", 6}, {"a3", 7},
+	{"t0", 8}, {"t1", 9}, {"t2", 10}, {"t3", 11},
+	{"t4", 12}, {"t5", 13}, {"t6", 14}, {"t7", 15},
+	{"s0", 16}, {"s1", 17}, {"s2", 18}, {"s3", 19},
+	{"s4", 20}, {"s5", 21}, {"s6", 22}, {"s7", 23},
+	{"t8", 24}, {"t9", 25}, {"k0", 26}, {"k1", 27},
+	{"gp", 28}, {"sp", 29}, {"fp", 30}, {"ra", 31},
+};
+
+bool isRegisterDelimiter(const char c)
+{
+	return c == '\0' || c == ' ' || c == '\t' || c == ',' ||
+	       c == '(' || c == ')' || c == '#' || c == ';' ||
+	       c == '\r' || c == '\n';
+}
+
+bool parseRegisterNumber(const char*& cursor, int* reg)
+{
+	if (!std::isdigit(static_cast<unsigned char>(*cursor))) return false;
+
+	int value = 0;
+	while (std::isdigit(static_cast<unsigned char>(*cursor)))
+	{
+		value = value * 10 + (*cursor - '0');
+		if (value > 31) return false;
+		++cursor;
+	}
+	*reg = value;
+	return true;
+}
+
+} // namespace
+
 const char* eatwhite(const char* ptr)
 {
 	if (ptr == nullptr) return nullptr;
@@ -18,62 +61,42 @@ const char* eatwhite(const char* ptr)
 
 int getreg(const char*& ptr)
 {
-	int n, ch, type;
 	ptr = eatwhite(ptr);
 	if (ptr == nullptr) return -1;
-	ch = tolower(*ptr);
-	if (ch != 'r' && ch != '$') return -1;
 
-	ptr++;
-	if (ch == 'r' && !isdigit(*ptr)) return -1;
+	const char* cursor = ptr;
+	const char prefix =
+		static_cast<char>(std::tolower(static_cast<unsigned char>(*cursor)));
+	if (prefix != 'r' && prefix != '$') return -1;
+	++cursor;
 
-	if (strncmp(ptr, "zero", 4) == 0) { n = 0; ptr += 4; return n; }
-	if (strncmp(ptr, "at", 2) == 0) { n = 1; ptr += 2; return n; }
-	if (strncmp(ptr, "gp", 2) == 0) { n = 28; ptr += 2; return n; }
-	if (strncmp(ptr, "sp", 2) == 0) { n = 29; ptr += 2; return n; }
-	if (strncmp(ptr, "fp", 2) == 0) { n = 30; ptr += 2; return n; }
-	if (strncmp(ptr, "ra", 2) == 0) { n = 31; ptr += 2; return n; }
-	type = 0;
-	if (strncmp(ptr, "v", 1) == 0) { type = 1; ptr++; }
-	if (strncmp(ptr, "a", 1) == 0) { type = 2; ptr++; }
-	if (strncmp(ptr, "t", 1) == 0) { type = 3; ptr++; }
-	if (strncmp(ptr, "s", 1) == 0) { type = 4; ptr++; }
-	if (strncmp(ptr, "k", 1) == 0) { type = 5; ptr++; }
-
-	n = static_cast<int>(atoi(ptr));
-	ptr++;
-	while (isdigit(*ptr)) ptr++;
-
-	switch (type)
+	int reg = -1;
+	if (prefix == 'r')
 	{
-	case 1:
-		if (n < 0 || n > 1) return -1;
-		n += 2;
-		break;
-	case 2:
-		if (n < 0 || n > 3) return -1;
-		n += 4;
-		break;
-	case 3:
-		if (n < 0 || n > 9) return -1;
-		if (n < 8) n += 8;
-		else n += 16;
-		break;
-	case 4:
-		if (n < 0 || n > 7) return -1;
-		n += 16;
-		break;
-	case 5:
-		if (n < 0 || n > 1) return -1;
-		n += 26;
-		break;
-	default:
-		break;
+		if (!parseRegisterNumber(cursor, &reg)) return -1;
+	}
+	else if (std::isdigit(static_cast<unsigned char>(*cursor)))
+	{
+		if (!parseRegisterNumber(cursor, &reg)) return -1;
+	}
+	else
+	{
+		for (const NamedRegister& named : NamedRegisters)
+		{
+			const std::size_t length = std::strlen(named.name);
+			if (std::strncmp(cursor, named.name, length) == 0)
+			{
+				cursor += length;
+				reg = named.reg;
+				break;
+			}
+		}
+		if (reg < 0) return -1;
 	}
 
-	while (n < 0 || n > 31) return -1;
-
-	return n;
+	if (!isRegisterDelimiter(*cursor)) return -1;
+	ptr = cursor;
+	return reg;
 }
 
 int fgetreg(const char*& ptr)

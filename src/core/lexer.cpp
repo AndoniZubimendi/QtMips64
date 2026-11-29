@@ -287,6 +287,21 @@ std::vector<Token> tokenize(std::string_view source)
 				tokens.push_back(std::move(token));
 				continue;
 			}
+
+			Token token;
+			token.kind = TokenKind::InvalidRegister;
+			token.location = {line, column};
+			const std::size_t start = index;
+			++index;
+			++column;
+			while (index < buffer.size() && is_identifier_char(base[index]))
+			{
+				++index;
+				++column;
+			}
+			token.text.assign(buffer, start, index - start);
+			tokens.push_back(std::move(token));
+			continue;
 		}
 
 		Token token;

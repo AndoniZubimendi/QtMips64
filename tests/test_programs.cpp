@@ -631,6 +631,12 @@ void testErrors()
 	      "una instrucción inválida debe fallar en la primera pasada");
 	check(!error.empty(), "debe informarse el error de sintaxis");
 	std::filesystem::remove(path);
+
+	check(sim.loadText("daddi $j0, $0, 10\nhalt\n", {}, &error) ==
+	      LoadResult::FirstPassError,
+	      "un registro inválido debe fallar en la primera pasada");
+	check(error.find("registro inválido") != std::string::npos,
+	      "el error debe indicar el registro inválido: " + error);
 }
 
 } // namespace qtmips64::tests

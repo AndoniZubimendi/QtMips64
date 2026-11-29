@@ -41,8 +41,16 @@ bool parse_memory_operand(const std::vector<Token>& tokens, std::size_t& index,
 
 	if (index >= end || tokens[index].kind != TokenKind::Register)
 	{
-		diagnostics.push_back({first.location, DiagnosticSeverity::Error,
-		                       "se esperaba un registro base entre paréntesis"});
+		if (index < end && tokens[index].kind == TokenKind::InvalidRegister)
+		{
+			diagnostics.push_back({tokens[index].location, DiagnosticSeverity::Error,
+			                       "registro inválido: " + tokens[index].text});
+		}
+		else
+		{
+			diagnostics.push_back({first.location, DiagnosticSeverity::Error,
+			                       "se esperaba un registro base entre paréntesis"});
+		}
 		return false;
 	}
 	operand.reg = tokens[index].reg;
@@ -89,6 +97,11 @@ std::vector<Operand> parse_operands(const std::vector<Token>& tokens,
 			operand.text = token.text;
 			++index;
 			break;
+		case TokenKind::InvalidRegister:
+			diagnostics.push_back({token.location, DiagnosticSeverity::Error,
+			                       "registro inválido: " + token.text});
+			++index;
+			continue;
 		case TokenKind::String:
 			operand.kind = OperandKind::String;
 			operand.text = token.text;

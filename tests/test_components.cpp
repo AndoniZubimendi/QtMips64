@@ -460,6 +460,63 @@ void testLexer()
 	      "el lexer debe reconocer -2.25 como flotante");
 }
 
+void testRegisterValidation()
+{
+	auto parseRegister = [](const char* text) {
+		const char* ptr = text;
+		return getreg(ptr);
+	};
+
+	check(parseRegister("$0") == 0 && parseRegister("$31") == 31,
+	      "los registros numéricos con $ deben ser válidos");
+	check(parseRegister("r0") == 0 && parseRegister("R31") == 31,
+	      "r0 y R31 deben ser válidos");
+	check(parseRegister("$zero") == 0 && parseRegister("$at") == 1 &&
+	      parseRegister("$v1") == 3 && parseRegister("$a3") == 7 &&
+	      parseRegister("$t9") == 25 && parseRegister("$s7") == 23 &&
+	      parseRegister("$k1") == 27 && parseRegister("$gp") == 28 &&
+	      parseRegister("$sp") == 29 && parseRegister("$fp") == 30 &&
+	      parseRegister("$ra") == 31,
+	      "los pseudo-nombres válidos deben resolverse al registro correcto");
+
+	check(parseRegister("$j0") == -1, "$j0 no es un registro válido");
+	check(parseRegister("$j5") == -1, "$j5 no es un registro válido");
+	check(parseRegister("$S0") == -1,
+	      "los pseudo-nombres en mayúsculas deben rechazarse");
+	check(parseRegister("$") == -1, "un $ solo debe rechazarse");
+	check(parseRegister("$s") == -1, "$s sin número debe rechazarse");
+	check(parseRegister("$s8") == -1, "$s8 está fuera de rango");
+	check(parseRegister("$r1") == -1, "$r1 no es una forma válida");
+	check(parseRegister("$32") == -1, "$32 está fuera de rango");
+	check(parseRegister("$zero0") == -1,
+	      "un nombre con caracteres extra debe rechazarse");
+	check(parseRegister("r32") == -1, "r32 está fuera de rango");
+
+	const auto tokens = tokenize("$j0 $S0 $ $s8");
+	check(tokens[0].kind == TokenKind::InvalidRegister &&
+	      tokens[0].text == "$j0",
+	      "el lexer debe marcar $j0 como registro inválido");
+	check(tokens[1].kind == TokenKind::InvalidRegister &&
+	      tokens[1].text == "$S0",
+	      "el lexer debe marcar $S0 como registro inválido");
+	check(tokens[2].kind == TokenKind::InvalidRegister &&
+	      tokens[2].text == "$",
+	      "el lexer debe marcar $ solo como registro inválido");
+	check(tokens[3].kind == TokenKind::InvalidRegister &&
+	      tokens[3].text == "$s8",
+	      "el lexer debe marcar $s8 como registro inválido");
+
+	const auto registerDiagnostics = validateSource("daddi $j0, $0, 10\n");
+	check(!registerDiagnostics.empty() &&
+	      registerDiagnostics[0].message.find("registro inválido") != std::string::npos,
+	      "el parser debe reportar el registro inválido");
+
+	const auto memoryDiagnostics = validateSource("ld r1, 0($S0)\n");
+	check(!memoryDiagnostics.empty() &&
+	      memoryDiagnostics[0].message.find("registro inválido") != std::string::npos,
+	      "el parser debe reportar un registro inválido como base de memoria");
+}
+
 void testSyntax()
 {
 	const auto parsed = parseProgram(R"(
@@ -615,6 +672,7 @@ int main()
 	testMachine();
 	testPackingAndParser();
 	testLexer();
+	testRegisterValidation();
 	testEventLog();
 	testSyntax();
 	testAssembler();
