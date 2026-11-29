@@ -18,12 +18,14 @@
 #include <QRegularExpression>
 #include <filesystem>
 #include <QFileInfo>
+#include <QIcon>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QStyle>
 #include <QToolBar>
 #include <QWidget>
 
@@ -65,12 +67,17 @@ void MainWindow::createActions()
 	auto makeAction = [this](const QString& text) {
 		return new QAction(text, this);
 	};
+	auto themeIcon = [this](const char* name, const QStyle::StandardPixmap fallback) {
+		return QIcon::fromTheme(QString::fromLatin1(name), style()->standardIcon(fallback));
+	};
 
 	openAction_ = makeAction("&Abrir...");
+	openAction_->setIcon(themeIcon("document-open", QStyle::SP_DialogOpenButton));
 	openAction_->setShortcut(QKeySequence("Ctrl+O"));
 	connect(openAction_, &QAction::triggered, this, &MainWindow::openFileDialog);
 
 	saveAction_ = makeAction("&Guardar");
+	saveAction_->setIcon(themeIcon("document-save", QStyle::SP_DialogSaveButton));
 	saveAction_->setShortcut(QKeySequence("Ctrl+S"));
 	connect(saveAction_, &QAction::triggered, this, [this]() {
 		if (!editorView_) return;
@@ -90,6 +97,7 @@ void MainWindow::createActions()
 	});
 
 	assembleAction_ = makeAction("&Ensamblar");
+	assembleAction_->setIcon(themeIcon("run-build", QStyle::SP_FileDialogDetailedView));
 	assembleAction_->setShortcut(QKeySequence("Ctrl+E"));
 	connect(assembleAction_, &QAction::triggered, this, [this]() {
 		if (running_ || sim_.waitingForInput() || !editorView_) return;
@@ -118,14 +126,17 @@ void MainWindow::createActions()
 	});
 
 	resetAction_ = makeAction("&Resetear MIPS64");
+	resetAction_->setIcon(themeIcon("view-refresh", QStyle::SP_BrowserReload));
 	resetAction_->setShortcut(QKeySequence("Ctrl+R"));
 	connect(resetAction_, &QAction::triggered, this, &MainWindow::resetMachine);
 
 	fullResetAction_ = makeAction("Reset &Completo");
+	fullResetAction_->setIcon(themeIcon("edit-clear", QStyle::SP_DialogResetButton));
 	fullResetAction_->setShortcut(QKeySequence("Ctrl+F"));
 	connect(fullResetAction_, &QAction::triggered, this, &MainWindow::fullResetMachine);
 
 	reloadAction_ = makeAction("Re&cargar");
+	reloadAction_->setIcon(themeIcon("document-revert", QStyle::SP_BrowserReload));
 	reloadAction_->setShortcut(QKeySequence(Qt::Key_F10));
 	connect(reloadAction_, &QAction::triggered, this, &MainWindow::reloadFile);
 
@@ -134,18 +145,22 @@ void MainWindow::createActions()
 	connect(exitAction_, &QAction::triggered, this, &QWidget::close);
 
 	stepAction_ = makeAction("&Paso a Paso");
+	stepAction_->setIcon(themeIcon("go-next", QStyle::SP_MediaSkipForward));
 	stepAction_->setShortcut(QKeySequence(Qt::Key_F7));
 	connect(stepAction_, &QAction::triggered, this, &MainWindow::stepOnce);
 
 	multiAction_ = makeAction("Multi &Ciclo");
+	multiAction_->setIcon(themeIcon("media-seek-forward", QStyle::SP_MediaSeekForward));
 	multiAction_->setShortcut(QKeySequence(Qt::Key_F8));
 	connect(multiAction_, &QAction::triggered, this, &MainWindow::stepMulti);
 
 	runAction_ = makeAction("Ejecutar &Hasta");
+	runAction_->setIcon(themeIcon("media-playback-start", QStyle::SP_MediaPlay));
 	runAction_->setShortcut(QKeySequence(Qt::Key_F4));
 	connect(runAction_, &QAction::triggered, this, &MainWindow::startRun);
 
 	stopAction_ = makeAction("&Detener");
+	stopAction_->setIcon(themeIcon("media-playback-stop", QStyle::SP_MediaStop));
 	stopAction_->setShortcut(QKeySequence(Qt::Key_F5));
 	connect(stopAction_, &QAction::triggered, this, &MainWindow::stopRun);
 
@@ -247,6 +262,8 @@ void MainWindow::createMenus()
 
 	QToolBar* toolBar = addToolBar("Herramientas");
 	toolBar->setMovable(false);
+	toolBar->setIconSize(QSize(20, 20));
+	toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 	toolBar->addAction(openAction_);
 	toolBar->addAction(saveAction_);
 	toolBar->addAction(assembleAction_);
