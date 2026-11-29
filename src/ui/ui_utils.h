@@ -35,6 +35,15 @@ inline QColor mipsColor(const WORD32 color)
 	                       color & 0xff);
 }
 
+// WinMIPS64 passes Windows COLORREF values to the graphic terminal:
+// 0x00BBGGRR, with the red component in the low byte.
+inline QColor terminalColor(const WORD32 color)
+{
+	return QColor::fromRgb(color & 0xff,
+	                       (color >> 8) & 0xff,
+	                       (color >> 16) & 0xff);
+}
+
 inline std::filesystem::path toPath(const QString& text)
 {
 #ifdef Q_OS_WIN

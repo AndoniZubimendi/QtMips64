@@ -202,6 +202,9 @@ signals:
 	void inputReady();
 	void inputChanged();
 
+protected:
+	void resizeEvent(QResizeEvent* event) override;
+
 private:
 	Simulator* sim_;
 	IOCanvas* canvas_;
