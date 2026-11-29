@@ -112,7 +112,7 @@ public:
 			return QVariant();
 
 		const int offset = static_cast<int>(history.start_cycle) -
-		                   static_cast<int>(veryStart_);
+		                   static_cast<int>(veryStart_) - 1;
 		const int j = index.column() - offset;
 		const int maxJ = static_cast<int>(sim_->stats().cycles - history.start_cycle);
 		if (j < 0 || j > maxJ || j >= 500)

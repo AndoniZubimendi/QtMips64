@@ -71,7 +71,8 @@ inline QColor pipelineColorForAddress(const Simulator* sim, const WORD32 address
 {
 	if (!sim) return Qt::white;
 	QColor background = Qt::white;
-	if (address == sim->cpu().PC) background = mipsColor(MIPS_YELLOW);
+	if (!sim->halted() && address == sim->cpu().PC)
+		background = mipsColor(MIPS_YELLOW);
 	if (sim->pipe().if_id.active && address == sim->pipe().if_id.IR)
 		background = mipsColor(MIPS_CYAN);
 	if (sim->pipe().integer.active && address == sim->pipe().integer.IR)
