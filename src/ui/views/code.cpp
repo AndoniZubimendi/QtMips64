@@ -103,6 +103,18 @@ protected:
 		}
 	}
 
+public:
+	void centerOnAddress(const WORD32 address)
+	{
+		const int line = static_cast<int>(address / 4);
+		const int lh = lineHeight();
+		const int top = line * lh;
+		const int viewHeight = view_->viewport()->height();
+		view_->verticalScrollBar()->setValue(qMax(0, top - viewHeight / 2));
+		update();
+	}
+
+protected:
 	void mouseDoubleClickEvent(QMouseEvent* event) override
 	{
 		if (event->button() != Qt::LeftButton) return;
@@ -140,6 +152,10 @@ void CodeView::resizeEvent(QResizeEvent* event)
 
 void CodeView::refresh(const bool followPc) const {
 	canvas_->refreshCanvas(followPc);
+}
+
+void CodeView::centerOnAddress(const WORD32 address) {
+	canvas_->centerOnAddress(address);
 }
 
 void CodeView::notifyChanged()

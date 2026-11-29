@@ -359,6 +359,11 @@ void MainWindow::createViews()
 		refreshStatus();
 		syncActions();
 	});
+	connect(eventLogView_, &EventLogView::eventActivated, this, [this](const WORD32 address) {
+		centralTabs_->setCurrentWidget(codeView_);
+		codeView_->centerOnAddress(address);
+		codeView_->setFocus();
+	});
 }
 
 void MainWindow::applyDefaultLayout()

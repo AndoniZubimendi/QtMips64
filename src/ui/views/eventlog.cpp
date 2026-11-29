@@ -107,6 +107,7 @@ public:
 	struct Row
 	{
 		unsigned cycle = 0;
+		WORD32 address = 0;
 		QString type;
 		QString unit;
 		QString reg;
@@ -155,6 +156,8 @@ public:
 		}
 		if (role == Qt::BackgroundRole)
 			return row.color;
+		if (role == Qt::UserRole + 1)
+			return row.address;
 		return {};
 	}
 
@@ -223,6 +226,11 @@ EventLogView::EventLogView(Simulator* sim, QWidget* parent)
 		sim_->eventLog().reset();
 		this->refresh();
 	});
+	connect(table_, &QTableView::doubleClicked, this, [this](const QModelIndex& index) {
+		const QVariant address = model_->data(index, Qt::UserRole + 1);
+		if (address.isValid())
+			emit eventActivated(static_cast<WORD32>(address.toUInt()));
+	});
 }
 
 bool EventLogView::filtersEnabled(const SimulationEventKind kind) const
@@ -249,6 +257,7 @@ void EventLogView::refresh()
 		if (!filtersEnabled(entry.event.kind)) continue;
 		EventLogModel::Row row;
 		row.cycle = entry.cycle;
+		row.address = entry.address;
 		row.type = eventType(entry.event);
 		row.unit = unitName(entry.event.unit);
 		row.reg = registerName(entry.event.reg);

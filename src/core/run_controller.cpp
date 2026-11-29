@@ -47,6 +47,20 @@ StepOutcome RunController::stepMulti(const int count)
 	return outcome;
 }
 
+WORD32 RunController::eventAddress(const PipelineUnit unit) const
+{
+	switch (unit)
+	{
+	case PipelineUnit::Id: return pipe_.if_id.IR;
+	case PipelineUnit::Ex: return pipe_.integer.IR;
+	case PipelineUnit::Add: return pipe_.a[0].IR;
+	case PipelineUnit::Mul: return pipe_.m[0].IR;
+	case PipelineUnit::Div: return pipe_.div.IR;
+	case PipelineUnit::Mem: return pipe_.ex_mem.IR;
+	}
+	return 0;
+}
+
 StepOutcome RunController::oneCycle()
 {
 	StepOutcome outcome;
@@ -64,7 +78,7 @@ StepOutcome RunController::oneCycle()
 	stats_.cycles++;
 	processResult(result, outcome);
 	for (const SimulationEvent& event : outcome.events)
-		eventLog_.add(stats_.cycles, event);
+		eventLog_.add(stats_.cycles, event, eventAddress(event.unit));
 	history_.update(pipe_, cpu_, result, stats_.cycles);
 	if (terminal_.update())
 	{

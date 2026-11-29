@@ -41,6 +41,7 @@ public:
 
 private:
 	StepOutcome oneCycle();
+	WORD32 eventAddress(PipelineUnit unit) const;
 	void processResult(const RESULT& result, StepOutcome& outcome);
 	void checkStalls(PipelineStatus status, PipelineUnit unit, int reg, StepOutcome& outcome);
 

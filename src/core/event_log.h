@@ -12,6 +12,7 @@ namespace qtmips64 {
 struct LoggedEvent
 {
 	unsigned cycle = 0;
+	WORD32 address = 0;
 	SimulationEvent event;
 };
 
@@ -23,7 +24,7 @@ public:
 	static constexpr std::size_t MaxEntries = 5000;
 
 	void reset() { entries_.clear(); }
-	void add(unsigned cycle, const SimulationEvent& event);
+	void add(unsigned cycle, const SimulationEvent& event, WORD32 address = 0);
 	void truncateAfter(unsigned cycle);
 
 	bool empty() const { return entries_.empty(); }

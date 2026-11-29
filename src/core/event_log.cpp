@@ -3,9 +3,9 @@
 
 namespace qtmips64 {
 
-void EventLog::add(const unsigned cycle, const SimulationEvent& event)
+void EventLog::add(const unsigned cycle, const SimulationEvent& event, const WORD32 address)
 {
-	entries_.push_back(LoggedEvent{cycle, event});
+	entries_.push_back(LoggedEvent{cycle, address, event});
 	while (entries_.size() > MaxEntries)
 		entries_.pop_front();
 }

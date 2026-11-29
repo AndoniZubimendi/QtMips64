@@ -70,6 +70,7 @@ class CodeView : public QScrollArea
 public:
 	explicit CodeView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh(bool followPc = false) const;
+	void centerOnAddress(WORD32 address);
 	void notifyChanged();
 
 signals:
@@ -193,6 +194,9 @@ class EventLogView : public QWidget
 public:
 	explicit EventLogView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh();
+
+signals:
+	void eventActivated(WORD32 address);
 
 private:
 	Simulator* sim_;
