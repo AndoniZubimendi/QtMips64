@@ -269,6 +269,8 @@ void MainWindow::refreshStatus()
 
 void MainWindow::syncActions() const {
 	const bool busy = running_ || sim_.waitingForInput();
+	if (editorView_)
+		editorView_->setReadOnly(busy);
 	const bool halted = sim_.halted();
 
 	openAction_->setEnabled(!busy);
