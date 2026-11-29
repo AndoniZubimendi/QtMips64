@@ -11,7 +11,7 @@ pkgbase = qtmips64
 	depends = qt6-base
 	source = qtmips64-1.3.0.tar.gz::https://github.com/AndoniZubimendi/QtMips64/archive/refs/tags/v1.3.0.tar.gz
 	source = qtmips64.desktop
-	sha256sums = SKIP
+	sha256sums = 0f213cc0a00af9a9ac3003ae7326664d8d1ef94c2c1f703f86583e82d31224f5
 	sha256sums = bdc362b2c4c5e99400c0f250e86fac7c07e76e7e1aa3d8703324ed2a7a59f3ff
 
 pkgname = qtmips64
