@@ -100,6 +100,14 @@ protected:
 			QString text = addressToHex(address, sim_->codeSize()) + marker +
 				word32ToHex(pack32(&sim_->cpu().code[address])) + " " + source;
 			p.drawText(4, top + fm.ascent() + 1, text);
+
+			if (hasEventHighlight_ && address == eventAddress_)
+			{
+				p.fillRect(0, top, 3, lh, QColor(0, 0, 220));
+				p.setPen(QPen(QColor(0, 0, 220), 2));
+				p.setBrush(Qt::NoBrush);
+				p.drawRect(QRect(0, top, width() - 1, lh - 1));
+			}
 		}
 	}
 
@@ -111,6 +119,19 @@ public:
 		const int top = line * lh;
 		const int viewHeight = view_->viewport()->height();
 		view_->verticalScrollBar()->setValue(qMax(0, top - viewHeight / 2));
+		update();
+	}
+
+	void setEventHighlight(const WORD32 address)
+	{
+		eventAddress_ = address;
+		hasEventHighlight_ = true;
+		update();
+	}
+
+	void clearEventHighlight()
+	{
+		hasEventHighlight_ = false;
 		update();
 	}
 
@@ -129,6 +150,8 @@ protected:
 private:
 	Simulator* sim_;
 	CodeView* view_;
+	bool hasEventHighlight_ = false;
+	WORD32 eventAddress_ = 0;
 };
 
 CodeView::CodeView(Simulator* sim, QWidget* parent)
@@ -156,6 +179,14 @@ void CodeView::refresh(const bool followPc) const {
 
 void CodeView::centerOnAddress(const WORD32 address) {
 	canvas_->centerOnAddress(address);
+}
+
+void CodeView::highlightEvent(const WORD32 address) {
+	canvas_->setEventHighlight(address);
+}
+
+void CodeView::clearEventHighlight() {
+	canvas_->clearEventHighlight();
 }
 
 void CodeView::notifyChanged()

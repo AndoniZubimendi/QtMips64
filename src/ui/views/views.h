@@ -39,6 +39,8 @@ public:
 	void setFilePath(const QString& path) { filePath_ = path; }
 	void highlightPipeline(const Simulator* sim);
 	void centerOnAddress(WORD32 address);
+	void highlightEvent(WORD32 address);
+	void clearEventHighlight();
 	void setErrorLine(int line) { errorLine_ = line; update(); }
 	void clearErrorLine() { errorLine_ = 0; }
 	int lineNumberAreaWidth() const;
@@ -60,6 +62,7 @@ private:
 	class LineNumberArea* lineNumberArea_ = nullptr;
 	Simulator* sim_ = nullptr;
 	int errorLine_ = 0;
+	int eventLine_ = 0;
 	QTimer* validationTimer_ = nullptr;
 	std::vector<Diagnostic> diagnostics_;
 	void runValidation();
@@ -72,6 +75,8 @@ public:
 	explicit CodeView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh(bool followPc = false) const;
 	void centerOnAddress(WORD32 address);
+	void highlightEvent(WORD32 address);
+	void clearEventHighlight();
 	void notifyChanged();
 
 signals:

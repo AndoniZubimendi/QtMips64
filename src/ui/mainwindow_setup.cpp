@@ -363,7 +363,9 @@ void MainWindow::createViews()
 	connect(eventLogView_, &EventLogView::eventActivated, this,
 	        [this](const unsigned cycle, const WORD32 address) {
 		cyclesView_->highlightEvent(cycle, address);
+		codeView_->highlightEvent(address);
 		codeView_->centerOnAddress(address);
+		editorView_->highlightEvent(address);
 		editorView_->centerOnAddress(address);
 	});
 }

@@ -180,6 +180,7 @@ EditorView::EditorView(Simulator* sim, QWidget* parent)
 	connect(validationTimer_, &QTimer::timeout, this, &EditorView::runValidation);
 	connect(this, &QPlainTextEdit::textChanged, this, [this]() {
 		clearErrorLine();
+		eventLine_ = 0;
 		diagnostics_.clear();
 		highlightPipeline(sim_);
 		if (validationTimer_) validationTimer_->start();
@@ -224,7 +225,15 @@ void EditorView::lineNumberAreaPaintEvent(QPaintEvent* event)
 		if (block.isVisible() && bottom >= event->rect().top())
 		{
 			const QString number = QString::number(blockNumber + 1);
-			painter.setPen(Qt::darkGray);
+			if (eventLine_ == blockNumber + 1)
+			{
+				painter.fillRect(0, top, 3, fontMetrics().height(), QColor(0, 0, 220));
+				painter.setPen(QColor(0, 0, 150));
+			}
+			else
+			{
+				painter.setPen(Qt::darkGray);
+			}
 			painter.drawText(0, top, lineNumberArea_->width() - 4,
 			                 fontMetrics().height(), Qt::AlignRight, number);
 		}
@@ -271,6 +280,7 @@ void EditorView::loadFromFile(const QString& path)
 	setPlainText(in.readAll());
 	file.close();
 	filePath_ = path;
+	eventLine_ = 0;
 	document()->setModified(false);
 	emit fileChanged(path);
 }
@@ -315,6 +325,22 @@ void EditorView::centerOnAddress(const WORD32 address)
 	QTextCursor cursor(document()->findBlockByNumber(sourceLine - 1));
 	setTextCursor(cursor);
 	centerCursor();
+}
+
+void EditorView::highlightEvent(const WORD32 address)
+{
+	if (!sim_) return;
+	const int slot = static_cast<int>(address / 4);
+	const std::vector<int>& lineNumbers = sim_->codeLineNumbers();
+	if (slot < 0 || slot >= static_cast<int>(lineNumbers.size())) return;
+	eventLine_ = lineNumbers[slot];
+	highlightPipeline(sim_);
+}
+
+void EditorView::clearEventHighlight()
+{
+	eventLine_ = 0;
+	highlightPipeline(sim_);
 }
 
 void EditorView::highlightPipeline(const Simulator* sim)
@@ -386,6 +412,19 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
 		selections.append(selection);
 	}
+	if (eventLine_ > 0 && eventLine_ <= document()->blockCount())
+	{
+		QTextCursor cursor(document()->findBlockByNumber(eventLine_ - 1));
+		cursor.select(QTextCursor::LineUnderCursor);
+		QTextEdit::ExtraSelection selection;
+		selection.cursor = cursor;
+		selection.format.setBackground(QColor(90, 150, 255, 80));
+		selection.format.setUnderlineStyle(QTextCharFormat::SingleUnderline);
+		selection.format.setUnderlineColor(QColor(0, 0, 220));
+		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+		selections.append(selection);
+	}
+
 	if (errorLine_ > 0 && errorLine_ <= document()->blockCount())
 	{
 		QTextCursor cursor(document()->findBlockByNumber(errorLine_ - 1));
