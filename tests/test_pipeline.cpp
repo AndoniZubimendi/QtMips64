@@ -201,6 +201,39 @@ es_par:
 	std::filesystem::remove(path);
 }
 
+void testDmulLoadWaw()
+{
+	// Regresión: un load que escribe el mismo registro que un dmul todavía
+	// en vuelo debe esperar.  Si no se detecta el WAW, el dmul pisa el valor
+	// cargado desde memoria.
+	const std::string source = R"(
+.data
+val: .word 7
+.text
+    dmul r1, r2, r3
+    ld r1, val(r0)
+    halt
+)";
+
+	for (int forwarding = 0; forwarding <= 1; ++forwarding)
+	{
+		Simulator sim;
+		const auto path = writeProgram("dmul_load_waw", source);
+		std::string error;
+		check(sim.loadFile(path, &error) == LoadResult::Success,
+		      "carga del programa dmul/load: " + error);
+		sim.setForwarding(forwarding != 0);
+		runToHalt(sim);
+		check(sim.halted(), "el programa dmul/load debe terminar");
+		check(sim.stats().waw_stalls > 0,
+		      "dmul seguido de load al mismo registro debe producir un WAW");
+		check(sim.cpu().rreg[1].val == 7,
+		      "el load debe ser el último escritor de r1, obtenido " +
+		      std::to_string(sim.cpu().rreg[1].val));
+		std::filesystem::remove(path);
+	}
+}
+
 
 
 bool historyHasStageCause(const Simulator& sim, WORD32 ir, Stage stage, PipelineStatus cause)

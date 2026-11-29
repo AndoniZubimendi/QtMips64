@@ -307,6 +307,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 		break;
 	case InstructionType::Load:
+		if (waw(&pipe_, type, function, ins.rt)) { rawreg = ins.rt; return PipelineStatus::Waw; }
 		if (!available(&cpu_, rA)) { rawreg = rA; return PipelineStatus::Raw; }
 		unavail(&cpu_, READ, ins.rt);
 		fpA.u = cpu_.rreg[rA].val;

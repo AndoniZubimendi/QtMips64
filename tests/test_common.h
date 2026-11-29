@@ -59,6 +59,7 @@ void testStepOutcomeEvents();
 void testSimulatorAccessors();
 void testPipelineOptions();
 void testStructuralStallAccounting();
+void testDmulLoadWaw();
 void testStallLocations();
 void testFpStructuralStall();
 void testIdWbOverlap();
