@@ -94,7 +94,7 @@ protected:
 		}
 
 		// Registros
-		static const QRegularExpression regRe(QStringLiteral("\\$?[RrFf][0-9]+|\\$[A-Za-z][A-Za-z0-9]*"));
+		static const QRegularExpression regRe(QStringLiteral("\\$?[RrFf][0-9]+|\\$[0-9]+|\\$[A-Za-z][A-Za-z0-9]*"));
 		auto rit = regRe.globalMatch(text);
 		while (rit.hasNext())
 		{
