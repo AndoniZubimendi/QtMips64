@@ -30,6 +30,7 @@ public:
 	bool saveToFile(const QString& path);
 	QString filePath() const { return filePath_; }
 	void setFilePath(const QString& path) { filePath_ = path; }
+	void highlightPipeline(const Simulator* sim);
 	bool isModified() const { return document()->isModified(); }
 
 signals:

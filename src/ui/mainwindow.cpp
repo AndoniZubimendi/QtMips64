@@ -242,6 +242,7 @@ void MainWindow::toggleRegisterNumbers(const bool enabled)
 void MainWindow::refreshAll(const bool followPc)
 {
 	codeView_->refresh(followPc);
+	if (editorView_) editorView_->highlightPipeline(&sim_);
 	registersView_->refresh();
 	dataView_->refresh();
 	statsView_->refresh();
