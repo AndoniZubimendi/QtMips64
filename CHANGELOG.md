@@ -5,6 +5,23 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 <https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
+## 1.2.0
+
+- Editor de código integrado en el MDI, con carga y guardado de archivos,
+  números de línea, resaltado de sintaxis MIPS64 y breakpoints.
+- Resaltado de las líneas del cauce en el editor durante la ejecución y
+  validación de errores mientras se escribe.
+- Barra de herramientas fija con iconos para abrir, guardar, ensamblar,
+  ejecutar, detener y resetear.
+- Nuevo front-end del ensamblador: lexer, parser de líneas y validador con
+  diagnósticos por línea y columna.
+- Ensamblado a partir del AST, con una única ruta de parseo activa.
+- Etiquetas locales con punto (`.loop`) repetibles por ámbito de etiqueta
+  global, y detección de etiquetas globales duplicadas.
+- Corrección de la directiva `.global`, que ya no cambia la sección de datos y
+  verifica que el símbolo exista.
+- Soporte de números flotantes en el lexer para directivas `.double`.
+
 ## 1.1.0
 
 - Primera release portable para Windows x64, distribuida como ZIP sin

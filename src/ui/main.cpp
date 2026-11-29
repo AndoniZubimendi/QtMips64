@@ -26,7 +26,7 @@ int main(int argc, char* argv[])
 	QApplication::setApplicationName("QtMips64");
 	QApplication::setOrganizationName("QtMips64");
 	QApplication::setApplicationDisplayName("QtMips64");
-	QApplication::setApplicationVersion("1.1.0");
+	QApplication::setApplicationVersion("1.2.0");
 
 	const QIcon icon(":/qtmips64.png");
 	if (!icon.isNull())
