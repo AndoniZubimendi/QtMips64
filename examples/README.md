@@ -18,6 +18,7 @@ ejemplos mínimos del port.
 - `daxpy.s`: operación vectorial DAXPY con punto flotante.
 - `terminal.s`: ejemplo completo de E/S de terminal y gráficos; espera
   interacción del usuario.
+- `tux.s`: dibujo de Tux usando la pantalla gráfica de 50×50.
 
 Desde la raíz del repositorio:
 

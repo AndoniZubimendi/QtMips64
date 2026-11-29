@@ -2,7 +2,7 @@
 ;               EMANUEL BORDA 
 ;COMO EJERCICIO EXTRA A LA PRACTICA 6 DEL CURSO 2010
 ;        ARQUITECTURA DE COMPUTADORAS
-;	    Facultad de Inform�tica
+;	    Facultad de Informática
 ;		    UNLP
 ;para simulador WinMIPS64
 ;
@@ -17,7 +17,7 @@ autor:	.asciiz "Emanuel Borda - 2010"
 
 ;------------------------------------------------------------------------------------
 	.text
-	lwu r24, DATA(r0)  	; r24 = direcci�n de DATA
+	lwu r24, DATA(r0)  	; r24 = dirección de DATA
 	lbu r10, coorX(r0) 	; r10 = valor de coordenada X
 	lbu r11, coorY(r0) 	; r11 = valor de coordenada Y
 
@@ -332,7 +332,7 @@ paint2:	dadd r10,r0,r19
 	j fin
 
 ; LINEA VERTICAL: recibe como parametros: r10(x),r11(y),r13(pixels a pintar)
-; el color ya est� cargado 
+; el color ya está cargado 
 ; PINTA DE ARRIBA HACIA ABAJO
 
 lineaVertical:
@@ -340,8 +340,8 @@ lineaVertical:
 	sb r10, 5(r24) 		; DATA+5 recibe el valor de coordenada X     	
 salto:	sb r11, 4(r24) 		; DATA+4 recibe el valor de coordenada Y	
 	daddi r11,r11,-1	
-	lwu r25, CONTROL(r0) 	; r25 = direcci�n de CONTROL
-	daddi r2, r0, 5 	; r2 = 5, funci�n 5 = salida gr�fica
+	lwu r25, CONTROL(r0) 	; r25 = dirección de CONTROL
+	daddi r2, r0, 5 	; r2 = 5, función 5 = salida gráfica
 	daddi r13,r13,-1
 	sd r2, 0(r25) 		; CONTROL recibe 5 y produce el dibujo del punto
 	bne r13,r0,salto
