@@ -70,9 +70,16 @@ nav:
       - CPU y registros: arquitectura/cpu.md
       - Memoria: arquitectura/memoria.md
       - Pipeline: arquitectura/pipeline.md
-      - Lenguaje ensamblador: arquitectura/ensamblador.md
-      - Directivas: arquitectura/directivas.md
-      - Instrucciones: arquitectura/instrucciones.md
+  - Programación:
+      - programacion/index.md
+      - Lenguaje ensamblador: programacion/ensamblador.md
+      - Registros y operandos: programacion/registros-y-operandos.md
+      - Directivas: programacion/directivas.md
+      - Instrucciones: programacion/instrucciones.md
+      - Control de flujo: programacion/control-de-flujo.md
+      - Subrutinas: programacion/subrutinas.md
+      - Punto flotante: programacion/punto-flotante.md
+      - Ejemplos comentados: programacion/ejemplos.md
   - Entrada/Salida:
       - io/index.md
       - Terminal: io/terminal.md

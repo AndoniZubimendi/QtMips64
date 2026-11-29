@@ -1,6 +1,6 @@
 # Directivas
 
-Ver también [Directivas del lenguaje](../arquitectura/directivas.md).
+Ver también [Directivas del lenguaje](../programacion/directivas.md).
 
 | Directiva | Ejemplo | Descripción |
 |---|---|---|

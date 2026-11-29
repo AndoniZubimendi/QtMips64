@@ -20,7 +20,7 @@ registros, memoria, pipeline, ciclos, atascos y terminal.
 
 - [Manual de usuario](manual/index.md): instalación, interfaz, ejecución y
   depuración.
-- [Lenguaje ensamblador](arquitectura/ensamblador.md): registros, instrucciones,
+- [Lenguaje ensamblador](programacion/ensamblador.md): registros, instrucciones,
   directivas, memoria y terminal.
 - [Referencia](referencia/index.md): conjunto de instrucciones, directivas y
   mensajes de error.
