@@ -25,6 +25,7 @@ public:
 	void clearDatalines();
 
 	LoadResult assemble(const std::filesystem::path& path);
+	LoadResult assembleText(const std::string& text, const std::filesystem::path& logicalPath = {});
 
 	const std::filesystem::path& lastFile() const { return lastFile_; }
 	const std::string& errorText() const { return errorText_; }

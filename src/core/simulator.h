@@ -114,6 +114,7 @@ public:
 
 	// Load and assemble a file.
 	LoadResult loadFile(const std::filesystem::path& path, std::string* error = nullptr);
+	LoadResult loadText(const std::string& text, const std::filesystem::path& logicalPath = {}, std::string* error = nullptr);
 
 	// Re-load lastFile.  Returns Success when there is nothing to reload.
 	LoadResult reload(std::string* error = nullptr);

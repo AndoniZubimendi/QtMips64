@@ -274,6 +274,7 @@ void MainWindow::syncActions() const {
 	const bool halted = sim_.halted();
 
 	openAction_->setEnabled(!busy);
+	if (assembleAction_) assembleAction_->setEnabled(!busy);
 	resetAction_->setEnabled(!busy);
 	fullResetAction_->setEnabled(!busy);
 	reloadAction_->setEnabled(!busy);

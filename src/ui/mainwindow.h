@@ -69,6 +69,7 @@ private:
 
 	QAction* openAction_ = nullptr;
 	QAction* saveAction_ = nullptr;
+	QAction* assembleAction_ = nullptr;
 	QAction* resetAction_ = nullptr;
 	QAction* fullResetAction_ = nullptr;
 	QAction* reloadAction_ = nullptr;

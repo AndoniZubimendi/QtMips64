@@ -15,6 +15,7 @@
 #include <QMdiArea>
 #include <QMdiSubWindow>
 #include <QFileDialog>
+#include <filesystem>
 #include <QFileInfo>
 #include <QMenu>
 #include <QMenuBar>
@@ -85,6 +86,23 @@ void MainWindow::createActions()
 			QSettings settings;
 			settings.setValue("files/lastDir", lastDir_);
 		}
+	});
+
+	assembleAction_ = makeAction("&Ensamblar");
+	assembleAction_->setShortcut(QKeySequence("Ctrl+E"));
+	connect(assembleAction_, &QAction::triggered, this, [this]() {
+		if (running_ || sim_.waitingForInput() || !editorView_) return;
+		std::string error;
+		const QString path = editorView_->filePath();
+		const LoadResult result = sim_.loadText(
+			editorView_->toPlainText().toStdString(),
+			path.isEmpty() ? std::filesystem::path{} : std::filesystem::path(path.toStdString()),
+			&error);
+		if (result != LoadResult::Success)
+			showError(QString::fromStdString(error.empty() ? sim_.errorText() : error));
+		refreshAll(true);
+		codeWindow_->show();
+		mdi_->setActiveSubWindow(codeWindow_);
 	});
 
 	resetAction_ = makeAction("&Resetear MIPS64");
@@ -219,6 +237,7 @@ void MainWindow::createMenus()
 	toolBar->setMovable(false);
 	toolBar->addAction(openAction_);
 	toolBar->addAction(saveAction_);
+	toolBar->addAction(assembleAction_);
 	toolBar->addSeparator();
 	toolBar->addAction(stepAction_);
 	toolBar->addAction(multiAction_);

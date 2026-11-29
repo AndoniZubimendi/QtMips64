@@ -7,6 +7,8 @@
 
 #include <array>
 #include <filesystem>
+#include <istream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -27,6 +29,8 @@ public:
 
 	// Assemble a file.
 	LoadResult assemble(const std::filesystem::path& path);
+	// Assemble from an input stream (used by the in-app editor).
+	LoadResult assemble(std::istream& input);
 
 	const std::vector<std::string>& codelines() const { return codelines_; }
 	const std::vector<std::string>& datalines() const { return datalines_; }

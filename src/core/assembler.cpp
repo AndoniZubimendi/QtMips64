@@ -196,6 +196,17 @@ int Assembler::mygets(char* line, const int max, std::istream& fp)
 
 LoadResult Assembler::assemble(const std::filesystem::path& path)
 {
+	std::ifstream asmfile(path, std::ios::binary);
+	if (!asmfile.is_open())
+	{
+		parseError_ = "No se pudo abrir el archivo.";
+		return LoadResult::CannotOpen;
+	}
+	return assemble(asmfile);
+}
+
+LoadResult Assembler::assemble(std::istream& asmfile)
+{
 	constexpr auto MaxLine = 200;
 	int errors = 0;
 	parseError_.clear();
@@ -211,12 +222,8 @@ LoadResult Assembler::assemble(const std::filesystem::path& path)
 	codeSymptr_ = 0;
 	dataSymptr_ = 0;
 
-	std::ifstream asmfile(path, std::ios::binary);
-	if (!asmfile.is_open())
-	{
-		parseError_ = "No se pudo abrir el archivo.";
-		return LoadResult::CannotOpen;
-	}
+	asmfile.clear();
+	asmfile.seekg(0, std::ios::beg);
 
 	for (lineptr = 1;; lineptr++)
 	{
@@ -239,7 +246,6 @@ LoadResult Assembler::assemble(const std::filesystem::path& path)
 		if (errors) break;
 		dataptr_ = alignment(static_cast<int>(dataptr_), STEP);
 	}
-	asmfile.close();
 
 	codeOrData_ = 0;
 	codeptr_ = 0;
@@ -248,12 +254,8 @@ LoadResult Assembler::assemble(const std::filesystem::path& path)
 	if (errors) return LoadResult::FirstPassError; // errors on pass 1
 
 	errors = 0;
-	asmfile.open(path, std::ios::binary);
-	if (!asmfile.is_open())
-	{
-		parseError_ = "No se pudo abrir el archivo.";
-		return LoadResult::CannotOpen;
-	}
+	asmfile.clear();
+	asmfile.seekg(0, std::ios::beg);
 
 	for (lineptr = 1;; lineptr++)
 	{
@@ -286,7 +288,6 @@ LoadResult Assembler::assemble(const std::filesystem::path& path)
 		errors += second_pass(line, lineptr);
 		dataptr_ = alignment(static_cast<int>(dataptr_), STEP);
 	}
-	asmfile.close();
 
 	if (errors)
 	{

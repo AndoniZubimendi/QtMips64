@@ -51,4 +51,29 @@ LoadResult Simulator::reload(std::string* error)
 	return loadFile(loader_.lastFile(), error);
 }
 
+
+LoadResult Simulator::loadText(const std::string& text, const std::filesystem::path& logicalPath, std::string* error)
+{
+	resetState();
+	machine_.memory().resetData();
+	machine_.memory().resetDataStats();
+	machine_.memory().resetCode();
+	machine_.memory().resetCodeStats();
+	machine_.terminal().reset();
+
+	const LoadResult result = loader_.assembleText(text, logicalPath);
+	if (result != LoadResult::Success)
+	{
+		if (error) *error = loader_.errorText();
+		statusText_ = "Error al cargar el texto";
+		return result;
+	}
+
+	statusText_ = logicalPath.empty()
+		? "Texto cargado"
+		: "Archivo cargado - " + pathUtf8(loader_.lastFile());
+	if (error) error->clear();
+	return LoadResult::Success;
+}
+
 } // namespace qtmips64
