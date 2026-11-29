@@ -253,8 +253,7 @@ bool EventLogView::filtersEnabled(const SimulationEventKind kind) const
 void EventLogView::refresh()
 {
 	std::vector<EventLogModel::Row> rows;
-	const unsigned currentCycle = sim_->stats().cycles > 0
-		? sim_->stats().cycles - 1 : 0;
+	const unsigned currentCycle = sim_->stats().cycles;
 	for (const LoggedEvent& entry : sim_->eventLog().entries())
 	{
 		if (entry.cycle > currentCycle) continue;
