@@ -13,6 +13,12 @@ QtMips64 conserva el motor de ensamblado y simulación de WinMIPS64 y reconstruy
 la interfaz sobre Qt Widgets. La solución MFC/Visual Studio del proyecto
 original no forma parte de esta rama.
 
+## Documentación
+
+- Sitio: <https://andonizubimendi.github.io/QtMips64/>
+- PDF: <https://andonizubimendi.github.io/QtMips64/QtMips64-manual.pdf>
+- Fuente: [`docs/`](docs/)
+
 ## Estado
 
 El port compila y funciona en Linux con Qt 6.12. Fue verificado con:
