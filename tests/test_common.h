@@ -70,5 +70,6 @@ void testLocalLabels();
 void testEventLogIntegration();
 void testTimeMachine();
 void testCycleDisplayMapping();
+void testEventLogTimeTravel();
 
 } // namespace qtmips64::tests

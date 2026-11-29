@@ -325,6 +325,15 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 	}
 }
 
+unsigned historyVisibleEntries(const History& history, const unsigned cycles)
+{
+	unsigned count = 0;
+	while (count < history.entries() &&
+	       history[count].start_cycle + 1 <= cycles)
+		++count;
+	return count;
+}
+
 int historyIndexForDisplayCycle(const record& history, const unsigned cycle)
 {
 	if (cycle == 0) return -1;

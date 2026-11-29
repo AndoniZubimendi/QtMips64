@@ -67,12 +67,12 @@ inline QString mnemonicAt(const Simulator* sim, const WORD32 address)
 }
 
 
-inline QColor codeStageColor(const Stage stage)
+inline QColor stageColor(const Stage stage)
 {
 	switch (stage)
 	{
-	case Stage::Fetch: return mipsColor(MIPS_CYAN);
-	case Stage::Decode: return mipsColor(MIPS_RED);
+	case Stage::Fetch: return mipsColor(MIPS_YELLOW);
+	case Stage::Decode: return mipsColor(MIPS_CYAN);
 	case Stage::IntEx: return mipsColor(MIPS_RED);
 	case Stage::AddEx: return mipsColor(MIPS_DGREEN);
 	case Stage::MulEx: return mipsColor(MIPS_DCYAN);
@@ -98,7 +98,7 @@ inline QColor pipelineColorForAddress(const Simulator* sim, const WORD32 address
 		if (row.IR != address) continue;
 		const int index = historyIndexForDisplayCycle(row, cycle);
 		if (index < 0) continue;
-		return codeStageColor(row.status[index].stage);
+		return stageColor(row.status[index].stage);
 	}
 	return Qt::white;
 }

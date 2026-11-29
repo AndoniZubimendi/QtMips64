@@ -223,7 +223,7 @@ void testGraphics()
 	runToHalt(sim);
 	check(sim.terminal().drawit() == true, "el programa gráfico debe activar el modo gráfico");
 	check(sim.terminal().screen()[GSXY * 2 + 1] == 0x00ff0000,
-	      "el píxel (1,2) debe quedar en rojo");
+	      "el píxel (1,2) debe almacenar el color 0x00ff0000");
 	std::filesystem::remove(path);
 }
 
@@ -513,10 +513,30 @@ void testCycleDisplayMapping()
 	check(history.entries() >= 2, "deben existir ambas instrucciones en el historial");
 
 	const record& first = history[0];
+	check(historyIndexForDisplayCycle(first, 0) == -1,
+	      "el ciclo 0 no debe mapear a una celda del gráfico");
 	check(historyIndexForDisplayCycle(first, 1) == 0,
 	      "el ciclo 1 debe mapear a la primera celda de la primera instrucción");
 	check(cycleCellLabel(first, 0) == "IF",
 	      "el primer ciclo mostrado de la primera instrucción debe ser IF");
+	check(historyVisibleEntries(history, sim.stats().cycles) == history.entries(),
+	      "al final todas las filas del historial deben ser visibles");
+
+	Simulator fresh;
+	check(fresh.loadText(R"(
+.text
+    daddi r1, r1, 3
+    halt
+)", {}, &error) == LoadResult::Success,
+	      "programa para filas visibles: " + error);
+	check(historyVisibleEntries(fresh.history(), fresh.stats().cycles) == 0,
+	      "sin ciclos no debe mostrarse ninguna fila");
+	fresh.step();
+	check(historyVisibleEntries(fresh.history(), fresh.stats().cycles) == 1,
+	      "en el ciclo 1 solo debe mostrarse la primera instrucción");
+	fresh.step();
+	check(historyVisibleEntries(fresh.history(), fresh.stats().cycles) == 2,
+	      "en el ciclo 2 deben mostrarse las dos primeras instrucciones");
 
 	bool foundHalt = false;
 	for (unsigned i = 0; i < history.entries(); ++i)
@@ -531,6 +551,36 @@ void testCycleDisplayMapping()
 		break;
 	}
 	check(foundHalt, "debe encontrarse la instrucción halt en el historial");
+}
+
+void testEventLogTimeTravel()
+{
+#ifdef QTMIPS64_EXAMPLES_DIR
+	Simulator sim;
+	std::string error;
+	const auto path = std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / "war.s";
+	check(sim.loadFile(path, &error) == LoadResult::Success,
+	      "carga de war.s para EventLog: " + error);
+	while (!sim.halted())
+		sim.step();
+	check(sim.eventLog().size() == 6,
+	      "war.s debe generar seis eventos en la ejecución completa");
+
+	check(sim.goToCycle(4), "debe poder volver al ciclo 4");
+	sim.step();
+	check(sim.eventLog().size() == 4,
+	      "un paso nuevo desde el ciclo 4 debe conservar los dos eventos previos");
+	const auto& entries = sim.eventLog().entries();
+	check(entries.size() >= 4 &&
+	      entries[0].cycle == 4 && entries[1].cycle == 4 &&
+	      entries[2].cycle == 5 && entries[3].cycle == 5,
+	      "el EventLog debe conservar los ciclos 4 y 5 tras ejecutar un paso");
+
+	while (!sim.halted())
+		sim.step();
+	check(sim.eventLog().size() == 6,
+	      "al continuar hasta el final deben recuperarse los seis eventos");
+#endif
 }
 
 void testErrors()

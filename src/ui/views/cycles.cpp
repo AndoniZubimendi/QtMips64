@@ -35,21 +35,7 @@ namespace {
 constexpr int CycleRowHeight = 14;
 constexpr int CycleColumnWidth = 32;
 
-QColor cycleStageColor(const Stage stage)
-{
-	switch (stage)
-	{
-	case Stage::Fetch: return mipsColor(MIPS_YELLOW);
-	case Stage::Decode: return mipsColor(MIPS_CYAN);
-	case Stage::IntEx: return mipsColor(MIPS_RED);
-	case Stage::MulEx: return mipsColor(MIPS_DCYAN);
-	case Stage::AddEx: return mipsColor(MIPS_DGREEN);
-	case Stage::DivEx: return mipsColor(MIPS_DYELLOW);
-	case Stage::Memory: return mipsColor(MIPS_GREEN);
-	case Stage::WriteBack: return mipsColor(MIPS_MAGENTA);
-	default: return QColor();
-	}
-}
+
 
 } // namespace
 
@@ -90,7 +76,8 @@ public:
 
 	int rowCount(const QModelIndex&) const override
 	{
-		return static_cast<int>(sim_->history().entries());
+		return static_cast<int>(
+			historyVisibleEntries(sim_->history(), sim_->stats().cycles));
 	}
 
 	int columnCount(const QModelIndex&) const override
@@ -128,7 +115,7 @@ public:
 		if (role == LabelRole || role == Qt::DisplayRole)
 			return fromUtf8(cycleCellLabel(history, j));
 		if (role == Qt::BackgroundRole)
-			return cycleStageColor(cell.stage);
+			return stageColor(cell.stage);
 		if (role == HighlightRole)
 			return highlighted_ &&
 			       history.IR == highlightAddress_ &&
@@ -154,6 +141,18 @@ public:
 			if (section < 0 || section >= static_cast<int>(sim_->history().entries()))
 				return QString();
 			const unsigned index = sim_->history()[section].IR / 4;
+			if (index < sim_->codelines().size())
+			{
+				QString text = fromUtf8(sim_->codelines()[index]);
+				const int hash = text.indexOf(QLatin1Char('#'));
+				const int semi = text.indexOf(QLatin1Char(';'));
+				int cut = -1;
+				if (hash >= 0) cut = hash;
+				if (semi >= 0 && (cut < 0 || semi < cut)) cut = semi;
+				if (cut >= 0) text = text.left(cut);
+				text = text.trimmed();
+				if (!text.isEmpty()) return text;
+			}
 			if (index < sim_->assembly().size())
 			{
 				const QString text = fromUtf8(sim_->assembly()[index]);
@@ -200,7 +199,7 @@ public:
 		const auto stage = static_cast<Stage>(index.data(CyclesModel::StageRole).toInt());
 		if (stage == Stage::None) return;
 
-		painter->fillRect(rect, cycleStageColor(stage));
+		painter->fillRect(rect, stageColor(stage));
 		painter->setPen(Qt::black);
 		painter->setBrush(Qt::NoBrush);
 		painter->drawRect(QRectF(rect));
@@ -252,7 +251,7 @@ CyclesView::CyclesView(Simulator* sim, QWidget* parent)
 	verticalHeader()->setDefaultSectionSize(CycleRowHeight);
 	verticalHeader()->setMinimumSectionSize(CycleRowHeight);
 	verticalHeader()->setSectionsClickable(false);
-	verticalHeader()->setFixedWidth(190);
+	verticalHeader()->setFixedWidth(280);
 	verticalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
 	verticalHeader()->setFont(monospaceFont(9));
 

@@ -427,7 +427,7 @@ void EditorView::highlightPipeline(const Simulator* sim)
 			const record& row = history[i];
 			const int index = historyIndexForDisplayCycle(row, cycle);
 			if (index < 0 || row.status[index].stage == Stage::None) continue;
-			addAddressSelection(row.IR, codeStageColor(row.status[index].stage));
+			addAddressSelection(row.IR, stageColor(row.status[index].stage));
 		}
 	}
 

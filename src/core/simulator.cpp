@@ -90,9 +90,7 @@ StepOutcome Simulator::step()
 		snapshots_.erase(snapshots_.begin() +
 		                 static_cast<std::ptrdiff_t>(snapshotCursor_ + 1),
 		                 snapshots_.end());
-		const unsigned currentCycle = runner_.stats().cycles > 0
-			? runner_.stats().cycles - 1 : 0;
-		runner_.eventLog().truncateAfter(currentCycle);
+		runner_.eventLog().truncateAfter(runner_.stats().cycles);
 	}
 
 	runner_.configure({machine_.forwarding(), machine_.delaySlot(),
