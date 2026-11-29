@@ -118,6 +118,7 @@ private:
 	void toggleRegisterNumbers(bool enabled);
 
 	void refreshAll(bool followPc = false);
+	void clearEventHighlight();
 	void refreshStatus();
 	void syncActions() const;
 	void updateTitle();

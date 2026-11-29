@@ -101,6 +101,7 @@ void MainWindow::createActions()
 	assembleAction_->setShortcut(QKeySequence("Ctrl+E"));
 	connect(assembleAction_, &QAction::triggered, this, [this]() {
 		if (running_ || sim_.waitingForInput() || !editorView_) return;
+		clearEventHighlight();
 		std::string error;
 		const QString path = editorView_->filePath();
 		const LoadResult result = sim_.loadText(

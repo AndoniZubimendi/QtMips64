@@ -113,9 +113,7 @@ void MainWindow::loadFileInternal(const QString& path)
 	refreshAll(true);
 	if (editorView_)
 		editorView_->loadFromFile(absolutePath);
-	cyclesView_->clearHighlight();
-	codeView_->clearEventHighlight();
-	editorView_->clearEventHighlight();
+	clearEventHighlight();
 	centralTabs_->setCurrentWidget(codeView_);
 	codeView_->setFocus();
 }
@@ -141,9 +139,7 @@ void MainWindow::resetMachine()
 {
 	if (running_) stopRun();
 	sim_.reset();
-	cyclesView_->clearHighlight();
-	codeView_->clearEventHighlight();
-	editorView_->clearEventHighlight();
+	clearEventHighlight();
 	refreshAll(true);
 }
 
@@ -151,9 +147,7 @@ void MainWindow::fullResetMachine()
 {
 	if (running_) stopRun();
 	sim_.fullReset();
-	cyclesView_->clearHighlight();
-	codeView_->clearEventHighlight();
-	editorView_->clearEventHighlight();
+	clearEventHighlight();
 	refreshAll(true);
 }
 
@@ -263,6 +257,13 @@ void MainWindow::refreshAll(const bool followPc)
 	updateTitle();
 	syncActions();
 	refreshStatus();
+}
+
+void MainWindow::clearEventHighlight()
+{
+	if (cyclesView_) cyclesView_->clearHighlight();
+	if (codeView_) codeView_->clearEventHighlight();
+	if (editorView_) editorView_->clearEventHighlight();
 }
 
 void MainWindow::refreshStatus()

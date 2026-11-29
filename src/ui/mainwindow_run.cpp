@@ -112,6 +112,7 @@ QString formatOutcome(const StepOutcome& outcome)
 void MainWindow::stepOnce()
 {
 	if (running_ || sim_.halted()) return;
+	clearEventHighlight();
 	sim_.setRestart(false);
 	const StepOutcome outcome = sim_.step();
 	sim_.setStatusText(formatOutcome(outcome).toStdString());
@@ -127,6 +128,7 @@ void MainWindow::stepOnce()
 void MainWindow::stepMulti()
 {
 	if (running_ || sim_.halted()) return;
+	clearEventHighlight();
 	sim_.setRestart(false);
 	const StepOutcome outcome = sim_.stepMulti(sim_.multiSteps());
 	sim_.setStatusText(formatOutcome(outcome).toStdString());
@@ -143,6 +145,7 @@ void MainWindow::startRun()
 {
 	if (running_ || sim_.waitingForInput() || sim_.halted()) return;
 
+	clearEventHighlight();
 	running_ = true;
 	stopRequested_ = false;
 	autoResume_ = true;
