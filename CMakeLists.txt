@@ -32,12 +32,17 @@ find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
 
 add_library(qtmips64_core STATIC
     src/core/types.h
+    src/core/instruction_set.h
     src/core/machine.h
     src/core/machine.cpp
     src/core/packing.h
     src/core/packing.cpp
     src/core/parser.h
     src/core/parser.cpp
+    src/core/lexer.h
+    src/core/lexer.cpp
+    src/core/syntax.h
+    src/core/syntax.cpp
     src/core/formatting.h
     src/core/formatting.cpp
     src/core/register_names.h

@@ -1,11 +1,13 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "assembler.h"
 #include "history.h"
+#include "lexer.h"
 #include "machine.h"
 #include "memory.h"
 #include "packing.h"
 #include "parser.h"
 #include "pipeline_engine.h"
+#include "syntax.h"
 #include "register_names.h"
 #include "simulation_stats.h"
 #include "terminal.h"
@@ -384,7 +386,154 @@ void testPipelineEngine()
 	check(engine.tick(result) == PipelineStatus::Ok, "el primer tick sobre memoria en cero debe ser válido");
 }
 
-} // namespace
+void testLexer()
+{
+	const auto tokens = tokenize(".text\n"
+	                             "loop:\n"
+	                             "    daddi $a0, $0, -7   # comentario\n"
+	                             "    j loop\n");
+	check(!tokens.empty(), "el lexer debe producir tokens");
+	check(tokens[0].kind == TokenKind::Directive && tokens[0].text == ".text",
+	      "el lexer debe reconocer .text");
+	check(tokens[0].location.line == 1 && tokens[0].location.column == 1,
+	      "la directiva debe estar en línea 1, columna 1");
+	check(tokens[1].kind == TokenKind::EndOfLine, "debe haber fin de línea");
+
+	check(tokens[2].kind == TokenKind::Identifier && tokens[2].text == "loop",
+	      "el lexer debe reconocer la etiqueta");
+	check(tokens[3].kind == TokenKind::Colon, "la etiqueta debe ir seguida de ':'");
+
+	check(tokens[5].kind == TokenKind::Identifier && tokens[5].text == "daddi",
+	      "el lexer debe reconocer el mnemónico");
+	check(tokens[6].kind == TokenKind::Register && tokens[6].reg == 4,
+	      "el lexer debe reconocer $a0 como registro 4");
+	check(tokens[8].kind == TokenKind::Register && tokens[8].reg == 0,
+	      "el lexer debe reconocer $0 como registro 0");
+	check(tokens[10].kind == TokenKind::Number && tokens[10].value == static_cast<WORD64>(-7),
+	      "el lexer debe reconocer el inmediato negativo");
+	check(tokens[11].kind == TokenKind::Comment && tokens[11].text.find("comentario") != std::string::npos,
+	      "el lexer debe reconocer el comentario");
+	check(tokens[12].kind == TokenKind::EndOfLine, "debe cerrar la línea del comentario");
+	check(tokens[13].kind == TokenKind::Identifier && tokens[13].text == "j",
+	      "el lexer debe reconocer el salto");
+	check(tokens[14].kind == TokenKind::Identifier && tokens[14].text == "loop",
+	      "el lexer debe reconocer la etiqueta destino");
+	check(tokens.back().kind == TokenKind::EndOfFile, "el lexer debe terminar con EOF");
+
+	const auto registers = tokenize("$zero $at $v1 $t9 $s7 $k1 $gp $sp $fp $ra f0 f31 r1");
+	check(registers[0].kind == TokenKind::Register && registers[0].reg == 0,
+	      "$zero debe ser registro 0");
+	check(registers[1].reg == 1 && registers[2].reg == 3 && registers[3].reg == 25,
+	      "deben reconocerse registros con nombre");
+	check(registers[4].reg == 23 && registers[5].reg == 27,
+	      "deben reconocerse s7 y k1");
+	check(registers[6].reg == 28 && registers[7].reg == 29 &&
+	      registers[8].reg == 30 && registers[9].reg == 31,
+	      "deben reconocerse gp, sp, fp y ra");
+	check(registers[10].kind == TokenKind::FloatRegister && registers[10].reg == 0,
+	      "f0 debe ser registro flotante 0");
+	check(registers[11].kind == TokenKind::FloatRegister && registers[11].reg == 31,
+	      "f31 debe ser registro flotante 31");
+	check(registers[12].kind == TokenKind::Register && registers[12].reg == 1,
+	      "r1 debe ser registro entero 1");
+}
+
+void testSyntax()
+{
+	const auto parsed = parseProgram(R"(
+.data
+mensaje: .asciiz "hola"
+.text
+main:
+    daddi $a0, $0, -7
+    j main
+)");
+	check(parsed.diagnostics.empty(), "el parser no debe reportar errores en un programa válido");
+	check(parsed.program.lines.size() == 8, "el parser debe conservar una entrada por línea");
+	check(parsed.program.lines[2].directive.has_value(),
+	      "la línea 3 debe tener una directiva");
+	check(parsed.program.lines[2].label == "mensaje",
+	      "la línea 3 debe tener la etiqueta mensaje");
+	check(parsed.program.lines[2].directive->name == ".asciiz",
+	      "la directiva debe ser .asciiz");
+	check(parsed.program.lines[2].directive->operands.size() == 1 &&
+	      parsed.program.lines[2].directive->operands[0].kind == OperandKind::String &&
+	      parsed.program.lines[2].directive->operands[0].text == "hola",
+	      "el string de .asciiz debe parsearse como operando");
+
+	const auto& instruction = parsed.program.lines[5].instruction;
+	check(instruction.has_value() && instruction->mnemonic == "daddi",
+	      "la línea 6 debe ser daddi");
+	check(instruction->operands.size() == 3, "daddi debe tener tres operandos");
+	check(instruction->operands[0].kind == OperandKind::Register &&
+	      instruction->operands[0].reg == 4,
+	      "el primer operando debe ser $a0");
+	check(instruction->operands[1].kind == OperandKind::Register &&
+	      instruction->operands[1].reg == 0,
+	      "el segundo operando debe ser $0");
+	check(instruction->operands[2].kind == OperandKind::Immediate &&
+	      instruction->operands[2].value == static_cast<WORD64>(-7),
+	      "el tercer operando debe ser el inmediato -7");
+
+	const auto& jump = parsed.program.lines[6].instruction;
+	check(jump.has_value() && jump->mnemonic == "j" &&
+	      jump->operands.size() == 1 &&
+	      jump->operands[0].kind == OperandKind::Symbol &&
+	      jump->operands[0].text == "main",
+	      "el destino de j debe ser un símbolo");
+
+	const auto memory = parseProgram("lw r1, 8(r3)\nsw r4, (r3)\n");
+	check(memory.diagnostics.empty(), "los operandos de memoria no deben generar errores");
+	check(memory.program.lines[0].instruction->operands.size() == 2,
+	      "lw debe tener dos operandos");
+	const auto& loadOperand = memory.program.lines[0].instruction->operands[1];
+	check(loadOperand.kind == OperandKind::Memory &&
+	      loadOperand.value == 8 && loadOperand.reg == 3,
+	      "8(r3) debe parsearse como memoria");
+	const auto& storeOperand = memory.program.lines[1].instruction->operands[1];
+	check(storeOperand.kind == OperandKind::Memory &&
+	      storeOperand.value == 0 && storeOperand.reg == 3,
+	      "(r3) debe parsearse como memoria con desplazamiento 0");
+
+	const auto invalid = parseProgram("@\n");
+	check(!invalid.diagnostics.empty(),
+	      "un token inválido debe generar un diagnóstico");
+
+	const auto valid = parseProgram("daddi $a0, $0, -7\nj etiqueta\n");
+	check(validateProgram(valid.program).empty(),
+	      "el validador no debe rechazar un programa válido");
+
+	const auto badOperand = parseProgram("daddi $a0, $0, $0\n");
+	const auto badOperandDiagnostics = validateProgram(badOperand.program);
+	check(badOperandDiagnostics.size() == 1,
+	      "daddi con registro como tercer operando debe generar un diagnóstico");
+	check(badOperandDiagnostics[0].location.line == 1 &&
+	      badOperandDiagnostics[0].location.column == 16,
+	      "el diagnóstico debe apuntar al tercer operando");
+	check(badOperandDiagnostics[0].message.find("inmediato") != std::string::npos,
+	      "el mensaje debe indicar que se esperaba un inmediato");
+
+	const auto unknown = parseProgram("instruccion_inexistente r1, r2, r3\n");
+	const auto unknownDiagnostics = validateProgram(unknown.program);
+	check(unknownDiagnostics.size() == 1 &&
+	      unknownDiagnostics[0].message.find("desconocida") != std::string::npos,
+	      "el validador debe rechazar instrucciones desconocidas");
+
+	const auto badDirective = parseProgram(".asciiz 7\n");
+	const auto directiveDiagnostics = validateProgram(badDirective.program);
+	check(directiveDiagnostics.size() == 1 &&
+	      directiveDiagnostics[0].message.find("cadena") != std::string::npos,
+	      ".asciiz debe exigir una cadena");
+
+	const auto sourceDiagnostics = validateSource("daddi $a0, $0, $0\n");
+	check(sourceDiagnostics.size() == 1 &&
+	      sourceDiagnostics[0].location.line == 1,
+	      "validateSource debe combinar parseo y validación");
+	check(validateSource("daddi $a0, $0, -7\n").empty(),
+	      "validateSource debe aceptar un programa válido");
+}
+
+}
 
 int main()
 {
@@ -392,6 +541,8 @@ int main()
 	testMachineLifecycle();
 	testMachine();
 	testPackingAndParser();
+	testLexer();
+	testSyntax();
 	testAssembler();
 	testTerminal();
 	testSimulationStats();
