@@ -7,6 +7,7 @@
 #include "packing.h"
 #include "parser.h"
 #include "pipeline_engine.h"
+#include "syntax.h"
 #include "register_names.h"
 #include "simulation_stats.h"
 #include "terminal.h"
@@ -437,6 +438,68 @@ void testLexer()
 	      "r1 debe ser registro entero 1");
 }
 
+void testSyntax()
+{
+	const auto parsed = parseProgram(R"(
+.data
+mensaje: .asciiz "hola"
+.text
+main:
+    daddi $a0, $0, -7
+    j main
+)");
+	check(parsed.diagnostics.empty(), "el parser no debe reportar errores en un programa válido");
+	check(parsed.program.lines.size() == 8, "el parser debe conservar una entrada por línea");
+	check(parsed.program.lines[2].directive.has_value(),
+	      "la línea 3 debe tener una directiva");
+	check(parsed.program.lines[2].label == "mensaje",
+	      "la línea 3 debe tener la etiqueta mensaje");
+	check(parsed.program.lines[2].directive->name == ".asciiz",
+	      "la directiva debe ser .asciiz");
+	check(parsed.program.lines[2].directive->operands.size() == 1 &&
+	      parsed.program.lines[2].directive->operands[0].kind == OperandKind::String &&
+	      parsed.program.lines[2].directive->operands[0].text == "hola",
+	      "el string de .asciiz debe parsearse como operando");
+
+	const auto& instruction = parsed.program.lines[5].instruction;
+	check(instruction.has_value() && instruction->mnemonic == "daddi",
+	      "la línea 6 debe ser daddi");
+	check(instruction->operands.size() == 3, "daddi debe tener tres operandos");
+	check(instruction->operands[0].kind == OperandKind::Register &&
+	      instruction->operands[0].reg == 4,
+	      "el primer operando debe ser $a0");
+	check(instruction->operands[1].kind == OperandKind::Register &&
+	      instruction->operands[1].reg == 0,
+	      "el segundo operando debe ser $0");
+	check(instruction->operands[2].kind == OperandKind::Immediate &&
+	      instruction->operands[2].value == static_cast<WORD64>(-7),
+	      "el tercer operando debe ser el inmediato -7");
+
+	const auto& jump = parsed.program.lines[6].instruction;
+	check(jump.has_value() && jump->mnemonic == "j" &&
+	      jump->operands.size() == 1 &&
+	      jump->operands[0].kind == OperandKind::Symbol &&
+	      jump->operands[0].text == "main",
+	      "el destino de j debe ser un símbolo");
+
+	const auto memory = parseProgram("lw r1, 8(r3)\nsw r4, (r3)\n");
+	check(memory.diagnostics.empty(), "los operandos de memoria no deben generar errores");
+	check(memory.program.lines[0].instruction->operands.size() == 2,
+	      "lw debe tener dos operandos");
+	const auto& loadOperand = memory.program.lines[0].instruction->operands[1];
+	check(loadOperand.kind == OperandKind::Memory &&
+	      loadOperand.value == 8 && loadOperand.reg == 3,
+	      "8(r3) debe parsearse como memoria");
+	const auto& storeOperand = memory.program.lines[1].instruction->operands[1];
+	check(storeOperand.kind == OperandKind::Memory &&
+	      storeOperand.value == 0 && storeOperand.reg == 3,
+	      "(r3) debe parsearse como memoria con desplazamiento 0");
+
+	const auto invalid = parseProgram("@\n");
+	check(!invalid.diagnostics.empty(),
+	      "un token inválido debe generar un diagnóstico");
+}
+
 }
 
 int main()
@@ -446,6 +509,7 @@ int main()
 	testMachine();
 	testPackingAndParser();
 	testLexer();
+	testSyntax();
 	testAssembler();
 	testTerminal();
 	testSimulationStats();
