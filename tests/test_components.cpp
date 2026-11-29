@@ -13,6 +13,7 @@
 #include "terminal.h"
 #include "types.h"
 
+#include <algorithm>
 #include <cstdint>
 #include <filesystem>
 #include <fstream>
@@ -172,13 +173,14 @@ void testAssembler()
 	memory.resize(0x100, 0x100);
 	Assembler assembler(memory, 0x100, 0x100);
 
-	const auto path = writeProgram("assemble", R"(
+	const std::string source = R"(
 .data
 val: .word 0x12345678
 .text
     daddi r1, r0, 7
     halt
-)");
+)";
+	const auto path = writeProgram("assemble", source);
 
 	check(assembler.assemble(path) == LoadResult::Success, "Assembler debe aceptar un programa válido");
 	check(assembler.parseError().empty(), "Assembler no debe reportar error");
@@ -188,6 +190,19 @@ val: .word 0x12345678
 	check(assembler.assembly().size() == 0x100 / 4,
 	      "assembly debe dimensionarse según el código");
 	check(!assembler.assembly()[0].empty(), "assembly debe describir la instrucción");
+
+	Memory memory2;
+	memory2.resize(0x100, 0x100);
+	Assembler assembler2(memory2, 0x100, 0x100);
+	const auto parsed = parseProgram(source);
+	check(parsed.diagnostics.empty(), "el parser debe aceptar el programa de ensamblado");
+	check(validateProgram(parsed.program).empty(), "el validador debe aceptar el programa de ensamblado");
+	check(assembler2.assembleProgram(parsed.program) == LoadResult::Success,
+	      "assembleProgram debe aceptar el AST del programa");
+	check(std::equal(memory2.code().begin(), memory2.code().end(), memory.code().begin()),
+	      "assembleProgram debe generar el mismo código");
+	check(std::equal(memory2.data().begin(), memory2.data().end(), memory.data().begin()),
+	      "assembleProgram debe generar los mismos datos");
 	std::filesystem::remove(path);
 
 	const auto invalid = writeProgram("assemble_invalid", R"(

@@ -345,6 +345,10 @@ ParseResult parseProgram(const std::string_view source)
 
 		ParsedLine line;
 		line.number = lineNumber;
+		if (index < tokens.size() &&
+		    (tokens[index].kind == TokenKind::EndOfLine ||
+		     tokens[index].kind == TokenKind::EndOfFile))
+			line.text = tokens[index].text;
 
 		std::size_t start = 0;
 		if (lineTokens.size() >= 2 &&

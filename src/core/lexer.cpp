@@ -18,7 +18,7 @@ bool is_identifier_start(const char c)
 
 bool is_identifier_char(const char c)
 {
-	return std::isalnum(static_cast<unsigned char>(c)) || c == '_';
+	return std::isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '.';
 }
 
 bool is_number_start(const char* ptr)
@@ -55,6 +55,7 @@ std::vector<Token> tokenize(std::string_view source)
 	std::string buffer(source);
 	const char* base = buffer.c_str();
 	std::size_t index = 0;
+	std::size_t lineStart = 0;
 	int line = 1;
 	int column = 1;
 
@@ -65,6 +66,7 @@ std::vector<Token> tokenize(std::string_view source)
 	    static_cast<unsigned char>(buffer[2]) == 0xBF)
 	{
 		index = 3;
+		lineStart = 3;
 		column = 1;
 	}
 
@@ -82,10 +84,12 @@ std::vector<Token> tokenize(std::string_view source)
 			Token token;
 			token.kind = TokenKind::EndOfLine;
 			token.location = {line, column};
-			tokens.push_back(token);
+			token.text.assign(buffer, lineStart, index - lineStart);
+			tokens.push_back(std::move(token));
 			if (c == '\r' && index + 1 < buffer.size() && base[index + 1] == '\n')
 				++index;
 			++index;
+			lineStart = index;
 			++line;
 			column = 1;
 			continue;
@@ -297,6 +301,7 @@ std::vector<Token> tokenize(std::string_view source)
 	Token eof;
 	eof.kind = TokenKind::EndOfFile;
 	eof.location = {line, column};
+	eof.text.assign(buffer, lineStart, buffer.size() - lineStart);
 	tokens.push_back(std::move(eof));
 	return tokens;
 }

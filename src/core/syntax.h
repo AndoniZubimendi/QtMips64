@@ -62,6 +62,7 @@ struct ParsedDirective
 struct ParsedLine
 {
 	int number = 0;
+	std::string text;
 	std::string label;
 	std::optional<ParsedInstruction> instruction;
 	std::optional<ParsedDirective> directive;
