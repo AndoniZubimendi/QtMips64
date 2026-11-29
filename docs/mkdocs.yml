@@ -65,6 +65,10 @@ nav:
       - Eventos: manual/eventos.md
       - Terminal y gráficos: manual/terminal.md
       - Problemas frecuentes: manual/problemas.md
+  - Tutoriales:
+      - tutorial/index.md
+      - Primer programa: tutorial/primer-programa.md
+      - Depuración con war.s: tutorial/depuracion-war.md
   - Arquitectura:
       - arquitectura/index.md
       - CPU y registros: arquitectura/cpu.md
@@ -74,12 +78,14 @@ nav:
       - programacion/index.md
       - Lenguaje ensamblador: programacion/ensamblador.md
       - Registros y operandos: programacion/registros-y-operandos.md
+      - Memoria y pila: programacion/memoria-y-pila.md
       - Directivas: programacion/directivas.md
       - Instrucciones: programacion/instrucciones.md
       - Control de flujo: programacion/control-de-flujo.md
       - Subrutinas: programacion/subrutinas.md
       - Punto flotante: programacion/punto-flotante.md
       - Ejemplos comentados: programacion/ejemplos.md
+      - Ejercicios: programacion/ejercicios.md
   - Entrada/Salida:
       - io/index.md
       - Terminal: io/terminal.md
@@ -89,6 +95,8 @@ nav:
       - referencia/index.md
       - Instrucciones: referencia/instrucciones.md
       - Directivas: referencia/directivas.md
+      - Codificación: referencia/codificacion.md
+      - Modelo de pipeline: referencia/modelo-pipeline.md
       - Mensajes de error: referencia/errores.md
       - Diferencias con WinMIPS64: referencia/diferencias-winmips64.md
       - Documentación heredada: referencia/upstream.md

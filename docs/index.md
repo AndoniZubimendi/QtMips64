@@ -18,6 +18,8 @@ registros, memoria, pipeline, ciclos, atascos y terminal.
 
 ## Por dónde empezar
 
+- [Tutorial: primer programa](tutorial/primer-programa.md): recorrido guiado
+  desde el editor hasta la terminal.
 - [Manual de usuario](manual/index.md): instalación, interfaz, ejecución y
   depuración.
 - [Lenguaje ensamblador](programacion/ensamblador.md): registros, instrucciones,

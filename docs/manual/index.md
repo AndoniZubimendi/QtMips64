@@ -5,6 +5,7 @@ editarlos, ensamblarlos, ejecutarlos y analizar el resultado.
 
 ## Recorrido recomendado
 
+0. [Tutorial: primer programa](../tutorial/primer-programa.md)
 1. [Instalación y ejecución](instalacion.md)
 2. [Interfaz](interfaz.md)
 3. [Paneles y perspectivas](paneles-y-perspectivas.md)
