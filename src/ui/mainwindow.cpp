@@ -269,6 +269,7 @@ void MainWindow::clearEventHighlight()
 	if (codeView_) codeView_->clearEventHighlight();
 	if (editorView_) editorView_->clearEventHighlight();
 	if (registersView_) registersView_->clearHighlightedRegisters();
+	if (dataView_) dataView_->clearHighlight();
 }
 
 void MainWindow::selectAddress(const WORD32 address)
@@ -289,11 +290,42 @@ void MainWindow::selectAddress(const WORD32 address)
 	addRegister(decoded.src2);
 	addRegister(decoded.target);
 	registersView_->setHighlightedRegisters(std::move(registers));
+
+	const bool memoryAccess =
+		decoded.type == InstructionType::Load ||
+		decoded.type == InstructionType::Store ||
+		decoded.type == InstructionType::FLoad ||
+		decoded.type == InstructionType::FStore;
+	if (memoryAccess && decoded.rs >= 0)
+	{
+		const WORD64 base = sim_.cpu().rreg[decoded.rs].val;
+		const WORD64 offset = static_cast<SIGNED64>(decoded.Imm);
+		dataView_->highlightAddress(static_cast<WORD32>(base + offset));
+	}
+	else
+	{
+		dataView_->clearHighlight();
+	}
+}
+
+void MainWindow::selectDataAddress(const WORD32 address)
+{
+	dataView_->highlightAddress(address);
 }
 
 void MainWindow::selectRegister(const int reg)
 {
 	registersView_->setHighlightedRegisters(std::vector<int>{reg});
+}
+
+void MainWindow::selectRegisterProducer(const int reg)
+{
+	const Simulator::ProducerInfo producer = sim_.lastProducer(reg);
+	if (!producer.found) return;
+	selectAddress(producer.address);
+	cyclesView_->highlightEvent(producer.cycle, producer.address);
+	codeView_->centerOnAddress(producer.address);
+	editorView_->centerOnAddress(producer.address);
 }
 
 void MainWindow::selectCycle(const unsigned cycle)

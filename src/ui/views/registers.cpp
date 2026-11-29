@@ -136,6 +136,12 @@ protected:
 		const bool fp = event->position().toPoint().x() >= FpColumnX;
 		const int index = fp ? row + 32 : row;
 
+		if (!(event->modifiers() & Qt::ControlModifier))
+		{
+			view_->notifyRegisterActivated(index);
+			return;
+		}
+
 		if (sim_->cpu().rreg[index].source != RegisterSource::Register) return;
 		if (!fp && row == 0) return;
 
@@ -274,6 +280,11 @@ void RegistersView::clearHighlightedRegisters()
 void RegistersView::notifyRegisterSelected(const int reg)
 {
 	emit registerSelected(reg);
+}
+
+void RegistersView::notifyRegisterActivated(const int reg)
+{
+	emit registerActivated(reg);
 }
 
 

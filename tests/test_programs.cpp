@@ -583,6 +583,35 @@ void testEventLogTimeTravel()
 #endif
 }
 
+void testRegisterProducer()
+{
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(R"(
+.text
+    daddi r1, r0, 7
+    daddi r2, r0, 3
+    dadd r3, r1, r2
+    halt
+)", {}, &error) == LoadResult::Success,
+	      "programa para productor de registro: " + error);
+	while (!sim.halted())
+		sim.step();
+
+	const Simulator::ProducerInfo r1 = sim.lastProducer(1);
+	check(r1.found && r1.address == 0,
+	      "r1 debe tener como productor a la primera instrucción");
+	check(r1.cycle > 0 && r1.cycle <= sim.stats().cycles,
+	      "el ciclo del productor debe estar dentro de la ejecución");
+
+	const Simulator::ProducerInfo r3 = sim.lastProducer(3);
+	check(r3.found && r3.address == 8,
+	      "r3 debe tener como productor a dadd r3, r1, r2");
+
+	const Simulator::ProducerInfo unused = sim.lastProducer(20);
+	check(!unused.found, "un registro sin productor no debe devolver instrucción");
+}
+
 void testErrors()
 {
 	Simulator sim;

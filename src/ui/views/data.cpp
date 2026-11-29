@@ -51,6 +51,19 @@ public:
 		update();
 	}
 
+	void setHighlightedAddress(const WORD32 address)
+	{
+		hasHighlight_ = true;
+		highlightAddress_ = address;
+		update();
+	}
+
+	void clearHighlight()
+	{
+		hasHighlight_ = false;
+		update();
+	}
+
 protected:
 	void paintEvent(QPaintEvent* event) override
 	{
@@ -70,11 +83,28 @@ protected:
 			QString source = row < static_cast<int>(sim_->datalines().size())
 				? fromUtf8(sim_->datalines()[static_cast<size_t>(row)])
 				: QString();
+			if (hasHighlight_ && address == highlightAddress_)
+				p.fillRect(0, row * lh, width(), lh, QColor(215, 232, 255));
 			QString text = addressToHex(address, sim_->dataSize()) + "  " +
 				word64ToHex(value) + " " + source;
 			p.setPen(Qt::black);
 			p.drawText(4, row * lh + fm.ascent() + 1, text);
 		}
+	}
+
+	void mousePressEvent(QMouseEvent* event) override
+	{
+		if (event->button() == Qt::LeftButton)
+		{
+			const int row = event->position().toPoint().y() / lineHeight();
+			if (row >= 0)
+			{
+				const auto address = static_cast<unsigned>(row * STEP);
+				if (address < sim_->dataSize())
+					view_->notifyAddressSelected(address);
+			}
+		}
+		QWidget::mousePressEvent(event);
 	}
 
 	void mouseDoubleClickEvent(QMouseEvent* event) override
@@ -121,6 +151,8 @@ protected:
 private:
 	Simulator* sim_;
 	DataView* view_;
+	bool hasHighlight_ = false;
+	WORD32 highlightAddress_ = 0;
 };
 
 DataView::DataView(Simulator* sim, QWidget* parent)
@@ -142,6 +174,21 @@ void DataView::refresh() const {
 void DataView::notifyChanged()
 {
 	emit stateChanged();
+}
+
+void DataView::highlightAddress(const WORD32 address)
+{
+	canvas_->setHighlightedAddress(address);
+}
+
+void DataView::clearHighlight()
+{
+	canvas_->clearHighlight();
+}
+
+void DataView::notifyAddressSelected(const WORD32 address)
+{
+	emit addressSelected(address);
 }
 
 

@@ -103,10 +103,12 @@ public:
 	void setHighlightedRegisters(std::vector<int> registers);
 	void clearHighlightedRegisters();
 	void notifyRegisterSelected(int reg);
+	void notifyRegisterActivated(int reg);
 
 signals:
 	void stateChanged();
 	void registerSelected(int reg);
+	void registerActivated(int reg);
 
 private:
 	Simulator* sim_;
@@ -120,9 +122,13 @@ public:
 	explicit DataView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh() const;
 	void notifyChanged();
+	void highlightAddress(WORD32 address);
+	void clearHighlight();
+	void notifyAddressSelected(WORD32 address);
 
 signals:
 	void stateChanged();
+	void addressSelected(WORD32 address);
 
 private:
 	Simulator* sim_;

@@ -83,6 +83,16 @@ public:
 	EventLog& eventLog() { return runner_.eventLog(); }
 	const EventLog& eventLog() const { return runner_.eventLog(); }
 
+	struct ProducerInfo
+	{
+		WORD32 address = 0;
+		unsigned cycle = 0;
+		bool found = false;
+	};
+
+	// Last executed instruction that wrote the given register and reached WB.
+	ProducerInfo lastProducer(int reg) const;
+
 	Terminal& terminal() { return machine_.terminal(); }
 	const Terminal& terminal() const { return machine_.terminal(); }
 
