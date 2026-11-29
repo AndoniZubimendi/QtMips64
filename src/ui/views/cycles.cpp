@@ -66,13 +66,13 @@ public:
 	explicit CyclesModel(Simulator* sim, QObject* parent = nullptr)
 		: QAbstractTableModel(parent), sim_(sim)
 	{
-		veryStart_ = sim_->history()[0].start_cycle;
+		veryStart_ = sim_->history()[0].start_cycle + 1;
 	}
 
 	void refresh()
 	{
 		beginResetModel();
-		veryStart_ = sim_->history()[0].start_cycle;
+		veryStart_ = sim_->history()[0].start_cycle + 1;
 		endResetModel();
 	}
 
@@ -96,7 +96,7 @@ public:
 	int columnCount(const QModelIndex&) const override
 	{
 		const unsigned width = sim_->stats().cycles >= veryStart_
-			? sim_->stats().cycles - veryStart_ + 2 : 2;
+			? sim_->stats().cycles - veryStart_ + 1 : 1;
 		return static_cast<int>(width);
 	}
 

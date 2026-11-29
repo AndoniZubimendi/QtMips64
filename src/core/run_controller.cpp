@@ -77,9 +77,8 @@ StepOutcome RunController::oneCycle()
 
 	stats_.cycles++;
 	processResult(result, outcome);
-	// The cycles chart numbers the first instruction fetch as cycle 0, while
-	// stats().cycles counts completed ticks starting at 1.  Align the log with
-	// the chart so an event points at the cell where the stall is painted.
+	// The cycles chart starts at 1 but its first painted transition is the
+	// one produced by the first tick; keep the log aligned with the chart cell.
 	const unsigned eventCycle = stats_.cycles > 0 ? stats_.cycles - 1 : 0;
 	for (const SimulationEvent& event : outcome.events)
 		eventLog_.add(eventCycle, event, eventAddress(event.unit));
