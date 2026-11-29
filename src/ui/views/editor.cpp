@@ -42,15 +42,6 @@ public:
 protected:
 	void highlightBlock(const QString& text) override
 	{
-		// Etiquetas
-		static const QRegularExpression labelRe(QStringLiteral("\\b[A-Za-z_][A-Za-z0-9_]*:"));
-		auto lit = labelRe.globalMatch(text);
-		while (lit.hasNext())
-		{
-			const auto m = lit.next();
-			setFormat(m.capturedStart(), m.capturedLength(), labelFormat);
-		}
-
 		// Identificadores (etiquetas de salto, símbolos)
 		static const QRegularExpression idRe(QStringLiteral("\\b[A-Za-z_][A-Za-z0-9_]*\\b"));
 		auto iit = idRe.globalMatch(text);
@@ -92,6 +83,15 @@ protected:
 		{
 			const auto m = dit.next();
 			setFormat(m.capturedStart(), m.capturedLength(), directiveFormat);
+		}
+
+		// Etiquetas (globales y locales con punto)
+		static const QRegularExpression labelRe(QStringLiteral("\\.?[A-Za-z_][A-Za-z0-9_.]*:"));
+		auto lit = labelRe.globalMatch(text);
+		while (lit.hasNext())
+		{
+			const auto m = lit.next();
+			setFormat(m.capturedStart(), m.capturedLength(), labelFormat);
 		}
 
 		// Registros

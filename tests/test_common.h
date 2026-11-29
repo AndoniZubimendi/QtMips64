@@ -66,5 +66,6 @@ void testMaxTwoRawLabelsPerInstruction();
 void testCycleCellLabels();
 void testMemoryModelConsistency();
 void testParserCharacterization();
+void testLocalLabels();
 
 } // namespace qtmips64::tests

@@ -4,6 +4,7 @@
 #include "instruction_set.h"
 
 #include <iterator>
+#include <set>
 
 namespace qtmips64 {
 
@@ -112,6 +113,11 @@ std::vector<Operand> parse_operands(const std::vector<Token>& tokens,
 				operand.text = token.text;
 				++index;
 			}
+			break;
+		case TokenKind::Directive:
+			operand.kind = OperandKind::Symbol;
+			operand.text = token.text;
+			++index;
 			break;
 		case TokenKind::Identifier:
 			if (index + 1 < end && tokens[index + 1].kind == TokenKind::LParen)
@@ -285,6 +291,27 @@ void validateDirective(const ParsedDirective& directive,
 				 directive.name + " espera una cadena"});
 		}
 	}
+	else if (directive.name == ".global")
+	{
+		if (directive.operands.empty())
+		{
+			diagnostics.push_back(
+				{directive.location, DiagnosticSeverity::Error,
+				 ".global espera al menos un símbolo"});
+		}
+		else
+		{
+			for (const Operand& operand : directive.operands)
+			{
+				if (operand.kind != OperandKind::Symbol)
+				{
+					diagnostics.push_back(
+						{operand.location, DiagnosticSeverity::Error,
+						 ".global espera un símbolo"});
+				}
+			}
+		}
+	}
 	else if (directive.name == ".space" || directive.name == ".align" ||
 	         directive.name == ".org")
 	{
@@ -352,10 +379,12 @@ ParseResult parseProgram(const std::string_view source)
 
 		std::size_t start = 0;
 		if (lineTokens.size() >= 2 &&
-		    lineTokens[0].kind == TokenKind::Identifier &&
+		    (lineTokens[0].kind == TokenKind::Identifier ||
+		     lineTokens[0].kind == TokenKind::Directive) &&
 		    lineTokens[1].kind == TokenKind::Colon)
 		{
 			line.label = lineTokens[0].text;
+			line.labelLocation = lineTokens[0].location;
 			start = 2;
 		}
 
@@ -408,8 +437,18 @@ ParseResult parseProgram(const std::string_view source)
 std::vector<Diagnostic> validateProgram(const Program& program)
 {
 	std::vector<Diagnostic> diagnostics;
+	std::set<std::string> globalLabels;
 	for (const ParsedLine& line : program.lines)
 	{
+		if (!line.label.empty() && line.label.front() != '.')
+		{
+			if (!globalLabels.insert(line.label).second)
+			{
+				diagnostics.push_back(
+					{line.labelLocation, DiagnosticSeverity::Error,
+					 "etiqueta duplicada: " + line.label});
+			}
+		}
 		if (line.instruction.has_value())
 			validateInstruction(*line.instruction, diagnostics);
 		if (line.directive.has_value())

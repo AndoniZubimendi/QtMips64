@@ -64,6 +64,7 @@ struct ParsedLine
 	int number = 0;
 	std::string text;
 	std::string label;
+	SourceLocation labelLocation;
 	std::optional<ParsedInstruction> instruction;
 	std::optional<ParsedDirective> directive;
 };

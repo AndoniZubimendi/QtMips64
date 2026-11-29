@@ -11,6 +11,7 @@
 #include <istream>
 #include <iterator>
 #include <string>
+#include <utility>
 
 namespace qtmips64 {
 
@@ -116,7 +117,8 @@ LoadResult Assembler::assemble(std::istream& asmfile)
 	{
 		const Diagnostic& diagnostic = diagnostics.front();
 		const bool firstPass =
-			diagnostic.message.find("desconocida") != std::string::npos;
+			diagnostic.message.find("desconocida") != std::string::npos ||
+			diagnostic.message.find("duplicada") != std::string::npos;
 		parseError_ = (firstPass ? "Pasada 1 - Error en línea " :
 		                            "Pasada 2 - Error en línea ") +
 			std::to_string(diagnostic.location.line) + "\n" + diagnostic.message;
@@ -163,6 +165,14 @@ LoadResult Assembler::assembleProgram(const Program& program)
 		return true;
 	};
 
+	std::string scope;
+	auto isLocalLabel = [](const std::string& name) {
+		return !name.empty() && name.front() == '.';
+	};
+	auto scopedName = [&](const std::string& name) {
+		return isLocalLabel(name) ? scope + ":" + name : name;
+	};
+
 	auto dataOperand = [&](const Operand& operand, WORD32* value) {
 		if (operand.kind == OperandKind::Immediate)
 		{
@@ -170,7 +180,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			return true;
 		}
 		if (operand.kind == OperandKind::Symbol)
-			return lookupSymbol(dataTable_.data(), dataSymptr_, operand.text, value);
+			return lookupSymbol(dataTable_.data(), dataSymptr_, scopedName(operand.text), value);
 		return false;
 	};
 
@@ -181,7 +191,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			return true;
 		}
 		if (operand.kind == OperandKind::Symbol)
-			return lookupSymbol(codeTable_.data(), codeSymptr_, operand.text, value);
+			return lookupSymbol(codeTable_.data(), codeSymptr_, scopedName(operand.text), value);
 		return false;
 	};
 
@@ -202,8 +212,10 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			*offset = static_cast<WORD32>(value);
 			return end != nullptr && *end == 0;
 		}
-		return lookupSymbol(dataTable_.data(), dataSymptr_, operand.text, offset);
+		return lookupSymbol(dataTable_.data(), dataSymptr_, scopedName(operand.text), offset);
 	};
+
+	std::vector<std::pair<std::string, int>> declaredGlobals;
 
 	// First pass: symbols and sizes.
 	for (const ParsedLine& line : program.lines)
@@ -212,13 +224,22 @@ LoadResult Assembler::assembleProgram(const Program& program)
 
 		if (!line.label.empty())
 		{
+			const bool local = isLocalLabel(line.label);
+			const std::string name = local ? scopedName(line.label) : line.label;
 			if (codeOrData_ == CODE)
 			{
 				if (codeSymptr_ >= SYMTABSIZE)
+				{
 					fail(line.number, "La tabla de símbolos de código está llena.");
+				}
 				else
 				{
-					codeTable_[codeSymptr_].symb = line.label;
+					WORD32 existing = 0;
+					if (!local &&
+					    (lookupSymbol(codeTable_.data(), codeSymptr_, name, &existing) ||
+					     lookupSymbol(dataTable_.data(), dataSymptr_, name, &existing)))
+						fail(line.number, "etiqueta duplicada: " + line.label);
+					codeTable_[codeSymptr_].symb = name;
 					codeTable_[codeSymptr_].type = CODE;
 					codeTable_[codeSymptr_].value = codeptr_;
 					++codeSymptr_;
@@ -227,10 +248,17 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			else if (codeOrData_ == DATA)
 			{
 				if (dataSymptr_ >= SYMTABSIZE)
+				{
 					fail(line.number, "La tabla de símbolos de datos está llena.");
+				}
 				else
 				{
-					dataTable_[dataSymptr_].symb = line.label;
+					WORD32 existing = 0;
+					if (!local &&
+					    (lookupSymbol(dataTable_.data(), dataSymptr_, name, &existing) ||
+					     lookupSymbol(codeTable_.data(), codeSymptr_, name, &existing)))
+						fail(line.number, "etiqueta duplicada: " + line.label);
+					dataTable_[dataSymptr_].symb = name;
 					dataTable_[dataSymptr_].type = DATA;
 					dataTable_[dataSymptr_].value = dataptr_;
 					++dataSymptr_;
@@ -240,6 +268,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				fail(line.number, "La etiqueta no está dentro de .data ni .text.");
 			}
+			if (!local) scope = line.label;
 		}
 
 		if (line.instruction.has_value())
@@ -264,12 +293,26 @@ LoadResult Assembler::assembleProgram(const Program& program)
 				if (!directive.operands.empty())
 					fail(line.number, "La directiva no acepta operandos.");
 				codeOrData_ = CODE;
+				scope.clear();
 			}
-			else if (directive.name == ".data" || directive.name == ".global")
+			else if (directive.name == ".data")
 			{
 				if (!directive.operands.empty())
 					fail(line.number, "La directiva no acepta operandos.");
 				codeOrData_ = DATA;
+				scope.clear();
+			}
+			else if (directive.name == ".global")
+			{
+				if (directive.operands.empty())
+					fail(line.number, ".global espera al menos un símbolo.");
+				for (const Operand& operand : directive.operands)
+				{
+					if (operand.kind != OperandKind::Symbol)
+						fail(line.number, ".global espera un símbolo.");
+					else
+						declaredGlobals.emplace_back(operand.text, line.number);
+				}
 			}
 			else if (directive.name == ".space")
 			{
@@ -389,6 +432,17 @@ LoadResult Assembler::assembleProgram(const Program& program)
 		dataptr_ = alignment(static_cast<int>(dataptr_), STEP);
 	}
 
+	if (!errors)
+	{
+		for (const auto& [name, lineNumber] : declaredGlobals)
+		{
+			WORD32 value = 0;
+			if (!lookupSymbol(codeTable_.data(), codeSymptr_, name, &value) &&
+			    !lookupSymbol(dataTable_.data(), dataSymptr_, name, &value))
+				fail(lineNumber, "símbolo global no definido: " + name);
+		}
+	}
+
 	if (errors)
 	{
 		parseError_ = "Pasada 1 - Error en línea " + std::to_string(errorLine);
@@ -399,6 +453,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 	codeOrData_ = 0;
 	codeptr_ = 0;
 	dataptr_ = 0;
+	scope.clear();
 	errors = 0;
 	errorLine = 0;
 	errorDetail.clear();
@@ -420,6 +475,9 @@ LoadResult Assembler::assembleProgram(const Program& program)
 	for (const ParsedLine& line : program.lines)
 	{
 		if (errors) break;
+
+		if (!line.label.empty() && !isLocalLabel(line.label))
+			scope = line.label;
 
 		if (line.instruction.has_value())
 		{
@@ -652,10 +710,16 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			if (directive.name == ".text" || directive.name == ".code")
 			{
 				codeOrData_ = CODE;
+				scope.clear();
 			}
-			else if (directive.name == ".data" || directive.name == ".global")
+			else if (directive.name == ".data")
 			{
 				codeOrData_ = DATA;
+				scope.clear();
+			}
+			else if (directive.name == ".global")
+			{
+				// Declaración de visibilidad: no cambia la sección.
 			}
 			else if (directive.name == ".ascii" || directive.name == ".asciiz")
 			{

@@ -373,6 +373,52 @@ fin:
 	}
 }
 
+void testLocalLabels()
+{
+	Simulator sim;
+	std::string error;
+	const std::string source = R"(
+.text
+main:
+    daddi r1, r0, 2
+    j func1
+func1:
+.loop:
+    daddi r1, r1, -1
+    bnez r1, .loop
+    j func2
+func2:
+    daddi r2, r0, 3
+.loop:
+    daddi r2, r2, -1
+    bnez r2, .loop
+    halt
+)";
+	check(sim.loadText(source, {}, &error) == LoadResult::Success,
+	      "las etiquetas locales repetidas deben ensamblar: " + error);
+	runToHalt(sim);
+	check(sim.halted(), "el programa con etiquetas locales debe terminar");
+	check(sim.cpu().rreg[1].val == 0 && sim.cpu().rreg[2].val == 0,
+	      "ambos bucles locales deben ejecutarse");
+
+	Simulator duplicate;
+	check(duplicate.loadText("loop:\n    nop\nloop:\n    nop\n", {}, &error) ==
+	      LoadResult::FirstPassError,
+	      "una etiqueta global repetida debe fallar");
+	check(error.find("duplicada") != std::string::npos,
+	      "el error debe indicar etiqueta duplicada");
+
+	Simulator global;
+	check(global.loadText(".global main\n.text\nmain:\n    halt\n", {}, &error) ==
+	      LoadResult::Success,
+	      ".global no debe cambiar la sección: " + error);
+
+	Simulator missingGlobal;
+	check(missingGlobal.loadText(".global inexistente\n.text\n    halt\n", {}, &error) ==
+	      LoadResult::FirstPassError,
+	      ".global debe verificar que el símbolo exista");
+}
+
 void testErrors()
 {
 	Simulator sim;

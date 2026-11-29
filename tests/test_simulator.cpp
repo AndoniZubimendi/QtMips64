@@ -18,6 +18,7 @@ int main()
 	qtmips64::tests::testLoadText();
 	qtmips64::tests::testBreakpoints();
 	qtmips64::tests::testParserCharacterization();
+	qtmips64::tests::testLocalLabels();
 	qtmips64::tests::testArchitectureAndReset();
 	qtmips64::tests::testStepOutcomeEvents();
 	qtmips64::tests::testSimulatorAccessors();

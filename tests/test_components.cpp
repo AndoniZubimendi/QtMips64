@@ -554,6 +554,31 @@ main:
 	      "validateSource debe aceptar un programa válido");
 	check(validateSource(".double 1.5, -2.25\n").empty(),
 	      "validateSource debe aceptar valores .double");
+
+	const auto localLabel = parseProgram(".loop: daddi $a0, $0, 1\n");
+	check(localLabel.diagnostics.empty() &&
+	      localLabel.program.lines[0].label == ".loop" &&
+	      localLabel.program.lines[0].instruction.has_value(),
+	      "el parser debe aceptar una etiqueta local con punto");
+	check(validateProgram(localLabel.program).empty(),
+	      "una etiqueta local no debe generar errores");
+
+	const auto repeatedLocal = parseProgram(
+		"uno:\n.loop:\n    nop\ndos:\n.loop:\n    nop\n");
+	check(validateProgram(repeatedLocal.program).empty(),
+	      "las etiquetas locales repetidas no deben dar error");
+
+	const auto duplicateGlobal = parseProgram(
+		"loop:\n    nop\nloop:\n    nop\n");
+	const auto duplicateDiagnostics = validateProgram(duplicateGlobal.program);
+	check(duplicateDiagnostics.size() == 1 &&
+	      duplicateDiagnostics[0].message.find("duplicada") != std::string::npos,
+	      "una etiqueta global repetida debe dar error");
+
+	const auto globalDirective = parseProgram(".global main\n.text\nmain:\n    halt\n");
+	check(globalDirective.diagnostics.empty() &&
+	      validateProgram(globalDirective.program).empty(),
+	      ".global debe aceptar un símbolo");
 }
 
 }
