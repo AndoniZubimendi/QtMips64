@@ -185,6 +185,19 @@ EditorView::EditorView(Simulator* sim, QWidget* parent)
 		highlightPipeline(sim_);
 		if (validationTimer_) validationTimer_->start();
 	});
+	connect(this, &QPlainTextEdit::cursorPositionChanged, this, [this]() {
+		if (!sim_) return;
+		const int sourceLine = textCursor().blockNumber() + 1;
+		const std::vector<int>& lineNumbers = sim_->codeLineNumbers();
+		for (int slot = 0; slot < static_cast<int>(lineNumbers.size()); ++slot)
+		{
+			if (lineNumbers[slot] == sourceLine)
+			{
+				emit addressSelected(static_cast<WORD32>(slot * 4));
+				break;
+			}
+		}
+	});
 }
 
 int EditorView::lineNumberAreaWidth() const

@@ -465,6 +465,12 @@ void testTimeMachine()
 	check(sim.timeTravelLastCycle() == finalCycles,
 	      "el último ciclo del historial debe coincidir con stats");
 
+	check(sim.goToCycle(0), "goToCycle debe encontrar el ciclo inicial");
+	check(sim.stats().cycles == 0, "goToCycle(0) debe restaurar el inicio");
+	check(sim.goToCycle(finalCycles), "goToCycle debe encontrar el ciclo final");
+	check(sim.stats().cycles == finalCycles,
+	      "goToCycle debe restaurar el ciclo pedido");
+
 	sim.stepBack();
 	check(sim.stats().cycles < finalCycles, "retroceder debe reducir el ciclo");
 	check(sim.canStepForward(), "después de retroceder debe poder avanzarse");

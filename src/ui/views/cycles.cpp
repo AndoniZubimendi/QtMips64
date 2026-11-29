@@ -167,6 +167,11 @@ public:
 		return QVariant();
 	}
 
+	unsigned cycleForColumn(const int column) const
+	{
+		return veryStart_ + static_cast<unsigned>(column) + 1;
+	}
+
 private:
 	Simulator* sim_;
 	unsigned veryStart_ = 0;
@@ -258,7 +263,17 @@ CyclesView::CyclesView(Simulator* sim, QWidget* parent)
 		" border-bottom: 1px solid palette(mid); }");
 	cornerLabel_->raise();
 
+	connect(this, &QTableView::clicked, this, [this](const QModelIndex& index) {
+		if (index.isValid())
+			emit cycleSelected(model_->cycleForColumn(index.column()));
+	});
+
 	refresh(false);
+}
+
+unsigned CyclesView::cycleForColumn(const int column) const
+{
+	return model_->cycleForColumn(column);
 }
 
 void CyclesView::updateCorner() const {

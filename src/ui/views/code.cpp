@@ -136,6 +136,18 @@ public:
 	}
 
 protected:
+	void mousePressEvent(QMouseEvent* event) override
+	{
+		if (event->button() == Qt::LeftButton)
+		{
+			const int line = event->position().toPoint().y() / lineHeight();
+			const auto address = static_cast<WORD32>(line * 4);
+			if (address < sim_->codeSize())
+				view_->notifyAddressSelected(address);
+		}
+		QWidget::mousePressEvent(event);
+	}
+
 	void mouseDoubleClickEvent(QMouseEvent* event) override
 	{
 		if (event->button() != Qt::LeftButton) return;
@@ -192,6 +204,11 @@ void CodeView::clearEventHighlight() {
 void CodeView::notifyChanged()
 {
 	emit stateChanged();
+}
+
+void CodeView::notifyAddressSelected(const WORD32 address)
+{
+	emit addressSelected(address);
 }
 
 } // namespace qtmips64

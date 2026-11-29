@@ -24,6 +24,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <utility>
 
 namespace qtmips64 {
 
@@ -54,6 +55,18 @@ public:
 		update();
 	}
 
+	void setHighlightedRegisters(std::vector<int> registers)
+	{
+		highlighted_ = std::move(registers);
+		update();
+	}
+
+	void clearHighlightedRegisters()
+	{
+		highlighted_.clear();
+		update();
+	}
+
 protected:
 	void paintEvent(QPaintEvent* event) override
 	{
@@ -70,6 +83,14 @@ protected:
 			if (y + lh < event->rect().top() || y > event->rect().bottom())
 				continue;
 
+			if (std::find(highlighted_.begin(), highlighted_.end(), i) !=
+			    highlighted_.end())
+				p.fillRect(0, y, FpColumnX, lh, QColor(215, 232, 255));
+			if (std::find(highlighted_.begin(), highlighted_.end(), i + 32) !=
+			    highlighted_.end())
+				p.fillRect(FpColumnX, y, width() - FpColumnX, lh,
+				           QColor(215, 232, 255));
+
 			char name[32];
 			registerName(i, name, sim_->registersAsNumbers());
 			QString displayName = QString::fromLatin1(name).trimmed();
@@ -85,6 +106,25 @@ protected:
 			p.drawText(FpNameX, y + baseline, QString("F%1=").arg(i));
 			p.drawText(FpValueX, y + baseline, doubleToText(number.d));
 		}
+	}
+
+	void mousePressEvent(QMouseEvent* event) override
+	{
+		if (event->button() != Qt::LeftButton)
+		{
+			QWidget::mousePressEvent(event);
+			return;
+		}
+		const QPoint pos = event->position().toPoint();
+		const int row = pos.y() / lineHeight();
+		if (row < 0 || row >= 32)
+		{
+			QWidget::mousePressEvent(event);
+			return;
+		}
+		const bool fp = pos.x() >= FpColumnX;
+		view_->notifyRegisterSelected(fp ? row + 32 : row);
+		QWidget::mousePressEvent(event);
 	}
 
 	void mouseDoubleClickEvent(QMouseEvent* event) override
@@ -197,6 +237,7 @@ private:
 	Simulator* sim_;
 	RegistersView* view_;
 	int hoverRow_ = -1;
+	std::vector<int> highlighted_;
 };
 
 RegistersView::RegistersView(Simulator* sim, QWidget* parent)
@@ -218,6 +259,21 @@ void RegistersView::refresh() const {
 void RegistersView::notifyChanged()
 {
 	emit stateChanged();
+}
+
+void RegistersView::setHighlightedRegisters(std::vector<int> registers)
+{
+	canvas_->setHighlightedRegisters(std::move(registers));
+}
+
+void RegistersView::clearHighlightedRegisters()
+{
+	canvas_->clearHighlightedRegisters();
+}
+
+void RegistersView::notifyRegisterSelected(const int reg)
+{
+	emit registerSelected(reg);
 }
 
 

@@ -138,6 +138,7 @@ public:
 	void stepBack();
 	void stepForward();
 	void goToSnapshot(std::size_t index);
+	bool goToCycle(unsigned cycle);
 	void clearTimeTravel();
 
 	std::size_t timeTravelSize() const { return snapshots_.size(); }

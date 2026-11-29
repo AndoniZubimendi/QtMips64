@@ -152,6 +152,19 @@ void Simulator::goToSnapshot(const std::size_t index)
 		" (histórico)";
 }
 
+bool Simulator::goToCycle(const unsigned cycle)
+{
+	for (std::size_t i = 0; i < snapshots_.size(); ++i)
+	{
+		if (snapshots_[i].stats.cycles == cycle)
+		{
+			goToSnapshot(i);
+			return true;
+		}
+	}
+	return false;
+}
+
 void Simulator::clearTimeTravel()
 {
 	snapshots_.clear();
