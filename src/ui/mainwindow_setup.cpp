@@ -297,7 +297,7 @@ void MainWindow::createViews()
 	pipelineWindow_ = addView("Pipeline", pipelineView_, 700, 560, true);
 	cyclesWindow_ = addView("Ciclos", cyclesView_, 800, 320, true);
 	codeWindow_ = addView("Código", codeView_, 780, 480, true);
-	editorWindow_ = addView("Editor", editorView_, 780, 480, false);
+	editorWindow_ = addView("Editor", editorView_, 780, 480, true);
 	ioWindow_ = addView("Terminal", ioView_, 720, 520, true);
 	instructionsWindow_ = addView("Instrucciones", instructionsView_, 700, 360, false);
 
