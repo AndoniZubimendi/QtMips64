@@ -458,6 +458,12 @@ void testTimeMachine()
 	const WORD64 finalR1 = sim.cpu().rreg[1].val;
 	check(finalCycles > 0, "el programa debe haber ejecutado ciclos");
 	check(sim.canStepBack(), "después de ejecutar debe poder retrocederse");
+	check(sim.timeTravelSize() == finalCycles + 1,
+	      "el historial debe incluir el estado inicial y cada ciclo");
+	check(sim.timeTravelPosition() == finalCycles,
+	      "la posición debe quedar en el último ciclo");
+	check(sim.timeTravelLastCycle() == finalCycles,
+	      "el último ciclo del historial debe coincidir con stats");
 
 	sim.stepBack();
 	check(sim.stats().cycles < finalCycles, "retroceder debe reducir el ciclo");
@@ -475,6 +481,13 @@ void testTimeMachine()
 
 	sim.step();
 	check(!sim.canStepForward(), "un paso nuevo debe descartar el futuro");
+
+	sim.goToSnapshot(0);
+	check(sim.stats().cycles == 0 && sim.timeTravelPosition() == 0,
+	      "goToSnapshot(0) debe volver al estado inicial");
+	sim.goToSnapshot(sim.timeTravelSize() - 1);
+	check(sim.stats().cycles == 1 && !sim.canStepForward(),
+	      "goToSnapshot debe restaurar el último estado disponible");
 }
 
 void testErrors()

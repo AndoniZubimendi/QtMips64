@@ -9,6 +9,7 @@
 
 class QAction;
 class QLabel;
+class QSlider;
 class QDockWidget;
 class QTabWidget;
 class QTimer;
@@ -64,6 +65,8 @@ private:
 
 	QTimer* runTimer_ = nullptr;
 	QLabel* cycleLabel_ = nullptr;
+	QLabel* historyLabel_ = nullptr;
+	QSlider* historySlider_ = nullptr;
 
 	QAction* openAction_ = nullptr;
 	QAction* saveAction_ = nullptr;

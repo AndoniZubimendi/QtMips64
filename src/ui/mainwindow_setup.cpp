@@ -23,6 +23,7 @@
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
+#include <QSlider>
 #include <QStandardPaths>
 #include <QStatusBar>
 #include <QStyle>
@@ -476,8 +477,26 @@ void MainWindow::applyPerspective(const int perspective)
 void MainWindow::createStatusBar()
 {
 	statusBar()->showMessage("Listo");
+	historyLabel_ = new QLabel("Historial: 0/0", this);
+	historySlider_ = new QSlider(Qt::Horizontal, this);
+	historySlider_->setRange(0, 0);
+	historySlider_->setFixedWidth(180);
+	historySlider_->setToolTip("Posición en el historial de ciclos");
+	historySlider_->setEnabled(false);
 	cycleLabel_ = new QLabel(this);
+	statusBar()->addPermanentWidget(historyLabel_);
+	statusBar()->addPermanentWidget(historySlider_);
 	statusBar()->addPermanentWidget(cycleLabel_);
+
+	connect(historySlider_, &QSlider::valueChanged, this, [this](const int value) {
+		if (running_ || sim_.waitingForInput()) return;
+		if (value < 0 ||
+		    value == static_cast<int>(sim_.timeTravelPosition()))
+			return;
+		clearEventHighlight();
+		sim_.goToSnapshot(static_cast<std::size_t>(value));
+		refreshAll(false);
+	});
 }
 
 void MainWindow::saveSettings() const {

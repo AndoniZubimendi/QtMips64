@@ -137,7 +137,14 @@ public:
 	bool canStepForward() const;
 	void stepBack();
 	void stepForward();
+	void goToSnapshot(std::size_t index);
 	void clearTimeTravel();
+
+	std::size_t timeTravelSize() const { return snapshots_.size(); }
+	std::size_t timeTravelPosition() const { return snapshotCursor_; }
+	unsigned timeTravelLastCycle() const {
+		return snapshots_.empty() ? 0 : snapshots_.back().stats.cycles;
+	}
 
 	void toggleBreakpoint(WORD32 address);
 

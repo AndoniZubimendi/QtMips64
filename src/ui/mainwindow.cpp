@@ -21,6 +21,7 @@
 #include <QMimeData>
 #include <QSettings>
 #include <QSignalBlocker>
+#include <QSlider>
 #include <QStatusBar>
 #include <QTimer>
 #include <QUrl>
@@ -275,6 +276,17 @@ void MainWindow::refreshStatus()
 		cycleLabel_->setText(QString("Ciclos: %1   PC: 0x%2")
 			.arg(sim_.stats().cycles)
 			.arg(sim_.cpu().PC, 0, 16));
+	}
+	if (historySlider_ && historyLabel_)
+	{
+		const int last = static_cast<int>(sim_.timeTravelSize()) - 1;
+		QSignalBlocker blocker(historySlider_);
+		historySlider_->setRange(0, qMax(0, last));
+		historySlider_->setValue(static_cast<int>(sim_.timeTravelPosition()));
+		historySlider_->setEnabled(!running_ && !sim_.waitingForInput() && last > 0);
+		historyLabel_->setText(QString("Historial: %1/%2")
+			.arg(sim_.stats().cycles)
+			.arg(sim_.timeTravelLastCycle()));
 	}
 }
 

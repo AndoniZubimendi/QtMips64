@@ -143,6 +143,15 @@ void Simulator::stepForward()
 	statusText_ = "Avanzado al ciclo " + std::to_string(runner_.stats().cycles);
 }
 
+void Simulator::goToSnapshot(const std::size_t index)
+{
+	if (index >= snapshots_.size() || index == snapshotCursor_) return;
+	snapshotCursor_ = index;
+	restoreSnapshot(snapshots_[snapshotCursor_]);
+	statusText_ = "Ciclo " + std::to_string(runner_.stats().cycles) +
+		" (histórico)";
+}
+
 void Simulator::clearTimeTravel()
 {
 	snapshots_.clear();
