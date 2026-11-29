@@ -52,6 +52,7 @@ signals:
 	void fileChanged(const QString& path);
 	void stateChanged();
 	void validationChanged(const QString& message);
+	void addressSelected(WORD32 address);
 
 protected:
 	void mouseDoubleClickEvent(QMouseEvent* event) override;
@@ -78,9 +79,11 @@ public:
 	void highlightEvent(WORD32 address);
 	void clearEventHighlight();
 	void notifyChanged();
+	void notifyAddressSelected(WORD32 address);
 
 signals:
 	void stateChanged();
+	void addressSelected(WORD32 address);
 
 protected:
 	void resizeEvent(QResizeEvent* event) override;
@@ -97,9 +100,15 @@ public:
 	explicit RegistersView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh() const;
 	void notifyChanged();
+	void setHighlightedRegisters(std::vector<int> registers);
+	void clearHighlightedRegisters();
+	void notifyRegisterSelected(int reg);
+	void notifyRegisterActivated(int reg);
 
 signals:
 	void stateChanged();
+	void registerSelected(int reg);
+	void registerActivated(int reg);
 
 private:
 	Simulator* sim_;
@@ -113,9 +122,13 @@ public:
 	explicit DataView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh() const;
 	void notifyChanged();
+	void highlightAddress(WORD32 address);
+	void clearHighlight();
+	void notifyAddressSelected(WORD32 address);
 
 signals:
 	void stateChanged();
+	void addressSelected(WORD32 address);
 
 private:
 	Simulator* sim_;
@@ -147,11 +160,16 @@ private:
 
 class CyclesView : public QTableView
 {
+	Q_OBJECT
 public:
 	explicit CyclesView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh(bool follow = false) const;
 	void highlightEvent(unsigned cycle, WORD32 address);
 	void clearHighlight();
+	unsigned cycleForColumn(int column) const;
+
+signals:
+	void cycleSelected(unsigned cycle);
 
 protected:
 	void resizeEvent(QResizeEvent* event) override;
@@ -189,6 +207,9 @@ public:
 signals:
 	void inputReady();
 	void inputChanged();
+
+protected:
+	void resizeEvent(QResizeEvent* event) override;
 
 private:
 	Simulator* sim_;

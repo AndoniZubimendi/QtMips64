@@ -223,7 +223,7 @@ void testGraphics()
 	runToHalt(sim);
 	check(sim.terminal().drawit() == true, "el programa gráfico debe activar el modo gráfico");
 	check(sim.terminal().screen()[GSXY * 2 + 1] == 0x00ff0000,
-	      "el píxel (1,2) debe quedar en rojo");
+	      "el píxel (1,2) debe almacenar el color 0x00ff0000");
 	std::filesystem::remove(path);
 }
 
@@ -465,6 +465,12 @@ void testTimeMachine()
 	check(sim.timeTravelLastCycle() == finalCycles,
 	      "el último ciclo del historial debe coincidir con stats");
 
+	check(sim.goToCycle(0), "goToCycle debe encontrar el ciclo inicial");
+	check(sim.stats().cycles == 0, "goToCycle(0) debe restaurar el inicio");
+	check(sim.goToCycle(finalCycles), "goToCycle debe encontrar el ciclo final");
+	check(sim.stats().cycles == finalCycles,
+	      "goToCycle debe restaurar el ciclo pedido");
+
 	sim.stepBack();
 	check(sim.stats().cycles < finalCycles, "retroceder debe reducir el ciclo");
 	check(sim.canStepForward(), "después de retroceder debe poder avanzarse");
@@ -488,6 +494,122 @@ void testTimeMachine()
 	sim.goToSnapshot(sim.timeTravelSize() - 1);
 	check(sim.stats().cycles == 1 && !sim.canStepForward(),
 	      "goToSnapshot debe restaurar el último estado disponible");
+}
+
+void testCycleDisplayMapping()
+{
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(R"(
+.text
+    daddi r1, r1, 3
+    halt
+)", {}, &error) == LoadResult::Success,
+	      "programa para mapeo de ciclos: " + error);
+	while (!sim.halted())
+		sim.step();
+
+	const History& history = sim.history();
+	check(history.entries() >= 2, "deben existir ambas instrucciones en el historial");
+
+	const record& first = history[0];
+	check(historyIndexForDisplayCycle(first, 0) == -1,
+	      "el ciclo 0 no debe mapear a una celda del gráfico");
+	check(historyIndexForDisplayCycle(first, 1) == 0,
+	      "el ciclo 1 debe mapear a la primera celda de la primera instrucción");
+	check(cycleCellLabel(first, 0) == "IF",
+	      "el primer ciclo mostrado de la primera instrucción debe ser IF");
+	check(historyVisibleEntries(history, sim.stats().cycles) == history.entries(),
+	      "al final todas las filas del historial deben ser visibles");
+
+	Simulator fresh;
+	check(fresh.loadText(R"(
+.text
+    daddi r1, r1, 3
+    halt
+)", {}, &error) == LoadResult::Success,
+	      "programa para filas visibles: " + error);
+	check(historyVisibleEntries(fresh.history(), fresh.stats().cycles) == 0,
+	      "sin ciclos no debe mostrarse ninguna fila");
+	fresh.step();
+	check(historyVisibleEntries(fresh.history(), fresh.stats().cycles) == 1,
+	      "en el ciclo 1 solo debe mostrarse la primera instrucción");
+	fresh.step();
+	check(historyVisibleEntries(fresh.history(), fresh.stats().cycles) == 2,
+	      "en el ciclo 2 deben mostrarse las dos primeras instrucciones");
+
+	bool foundHalt = false;
+	for (unsigned i = 0; i < history.entries(); ++i)
+	{
+		const record& row = history[i];
+		if (row.IR != 4) continue;
+		foundHalt = true;
+		const int index = historyIndexForDisplayCycle(row, sim.stats().cycles);
+		check(index >= 0, "el último ciclo debe existir para la instrucción halt");
+		check(!cycleCellLabel(row, index).empty(),
+		      "el último ciclo mostrado no debe quedar vacío");
+		break;
+	}
+	check(foundHalt, "debe encontrarse la instrucción halt en el historial");
+}
+
+void testEventLogTimeTravel()
+{
+#ifdef QTMIPS64_EXAMPLES_DIR
+	Simulator sim;
+	std::string error;
+	const auto path = std::filesystem::path(QTMIPS64_EXAMPLES_DIR) / "war.s";
+	check(sim.loadFile(path, &error) == LoadResult::Success,
+	      "carga de war.s para EventLog: " + error);
+	while (!sim.halted())
+		sim.step();
+	check(sim.eventLog().size() == 6,
+	      "war.s debe generar seis eventos en la ejecución completa");
+
+	check(sim.goToCycle(4), "debe poder volver al ciclo 4");
+	sim.step();
+	check(sim.eventLog().size() == 4,
+	      "un paso nuevo desde el ciclo 4 debe conservar los dos eventos previos");
+	const auto& entries = sim.eventLog().entries();
+	check(entries.size() >= 4 &&
+	      entries[0].cycle == 4 && entries[1].cycle == 4 &&
+	      entries[2].cycle == 5 && entries[3].cycle == 5,
+	      "el EventLog debe conservar los ciclos 4 y 5 tras ejecutar un paso");
+
+	while (!sim.halted())
+		sim.step();
+	check(sim.eventLog().size() == 6,
+	      "al continuar hasta el final deben recuperarse los seis eventos");
+#endif
+}
+
+void testRegisterProducer()
+{
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(R"(
+.text
+    daddi r1, r0, 7
+    daddi r2, r0, 3
+    dadd r3, r1, r2
+    halt
+)", {}, &error) == LoadResult::Success,
+	      "programa para productor de registro: " + error);
+	while (!sim.halted())
+		sim.step();
+
+	const Simulator::ProducerInfo r1 = sim.lastProducer(1);
+	check(r1.found && r1.address == 0,
+	      "r1 debe tener como productor a la primera instrucción");
+	check(r1.cycle > 0 && r1.cycle <= sim.stats().cycles,
+	      "el ciclo del productor debe estar dentro de la ejecución");
+
+	const Simulator::ProducerInfo r3 = sim.lastProducer(3);
+	check(r3.found && r3.address == 8,
+	      "r3 debe tener como productor a dadd r3, r1, r2");
+
+	const Simulator::ProducerInfo unused = sim.lastProducer(20);
+	check(!unused.found, "un registro sin productor no debe devolver instrucción");
 }
 
 void testErrors()

@@ -126,6 +126,11 @@ private:
 
 	void refreshAll(bool followPc = false);
 	void clearEventHighlight();
+	void selectAddress(WORD32 address);
+	void selectRegister(int reg);
+	void selectRegisterProducer(int reg);
+	void selectDataAddress(WORD32 address);
+	void selectCycle(unsigned cycle);
 	void refreshStatus();
 	void syncActions() const;
 	void updateTitle();

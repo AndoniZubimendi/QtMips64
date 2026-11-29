@@ -1,6 +1,9 @@
 // QtMips64 - port portable a Qt6 de WinMIPS64.
 #include "simulator.h"
 
+#include "packing.h"
+#include "pipeline_internal.h"
+
 #include <algorithm>
 #include <cctype>
 #include <cstdio>
@@ -90,9 +93,7 @@ StepOutcome Simulator::step()
 		snapshots_.erase(snapshots_.begin() +
 		                 static_cast<std::ptrdiff_t>(snapshotCursor_ + 1),
 		                 snapshots_.end());
-		const unsigned currentCycle = runner_.stats().cycles > 0
-			? runner_.stats().cycles - 1 : 0;
-		runner_.eventLog().truncateAfter(currentCycle);
+		runner_.eventLog().truncateAfter(runner_.stats().cycles);
 	}
 
 	runner_.configure({machine_.forwarding(), machine_.delaySlot(),
@@ -150,6 +151,19 @@ void Simulator::goToSnapshot(const std::size_t index)
 	restoreSnapshot(snapshots_[snapshotCursor_]);
 	statusText_ = "Ciclo " + std::to_string(runner_.stats().cycles) +
 		" (histórico)";
+}
+
+bool Simulator::goToCycle(const unsigned cycle)
+{
+	for (std::size_t i = 0; i < snapshots_.size(); ++i)
+	{
+		if (snapshots_[i].stats.cycles == cycle)
+		{
+			goToSnapshot(i);
+			return true;
+		}
+	}
+	return false;
 }
 
 void Simulator::clearTimeTravel()
@@ -231,5 +245,32 @@ void Simulator::writeData64(const WORD32 address, const WORD64 value)
 	storeRaw<WORD64>(&cpu.data[address], value);
 	std::fill_n(cpu.dstat.begin() + address, Width, WRITTEN);
 }
+
+Simulator::ProducerInfo Simulator::lastProducer(const int reg) const
+{
+	const History& history = runner_.history();
+	const unsigned cycle = runner_.stats().cycles;
+	for (int i = static_cast<int>(history.entries()) - 1; i >= 0; --i)
+	{
+		const record& row = history[static_cast<unsigned>(i)];
+		if (row.IR + 3 >= machine_.codeSize()) continue;
+		const int index = historyIndexForDisplayCycle(row, cycle);
+		if (index < 0) continue;
+
+		instruction decoded{};
+		parse(pack32(&machine_.cpu().code[row.IR]), &decoded);
+		if (decoded.target != reg) continue;
+
+		for (int k = index; k >= 0; --k)
+		{
+			if (row.status[k].stage != Stage::WriteBack) continue;
+			return ProducerInfo{row.IR,
+			                    row.start_cycle + static_cast<unsigned>(k) + 1,
+			                    true};
+		}
+	}
+	return {};
+}
+
 
 } // namespace qtmips64

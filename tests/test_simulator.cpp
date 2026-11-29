@@ -21,6 +21,9 @@ int main()
 	qtmips64::tests::testLocalLabels();
 	qtmips64::tests::testEventLogIntegration();
 	qtmips64::tests::testTimeMachine();
+	qtmips64::tests::testCycleDisplayMapping();
+	qtmips64::tests::testEventLogTimeTravel();
+	qtmips64::tests::testRegisterProducer();
 	qtmips64::tests::testArchitectureAndReset();
 	qtmips64::tests::testStepOutcomeEvents();
 	qtmips64::tests::testSimulatorAccessors();

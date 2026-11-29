@@ -67,28 +67,40 @@ inline QString mnemonicAt(const Simulator* sim, const WORD32 address)
 }
 
 
+inline QColor stageColor(const Stage stage)
+{
+	switch (stage)
+	{
+	case Stage::Fetch: return mipsColor(MIPS_YELLOW);
+	case Stage::Decode: return mipsColor(MIPS_CYAN);
+	case Stage::IntEx: return mipsColor(MIPS_RED);
+	case Stage::AddEx: return mipsColor(MIPS_DGREEN);
+	case Stage::MulEx: return mipsColor(MIPS_DCYAN);
+	case Stage::DivEx: return mipsColor(MIPS_DYELLOW);
+	case Stage::Memory: return mipsColor(MIPS_GREEN);
+	case Stage::WriteBack: return mipsColor(MIPS_MAGENTA);
+	default: return Qt::white;
+	}
+}
+
 inline QColor pipelineColorForAddress(const Simulator* sim, const WORD32 address)
 {
 	if (!sim) return Qt::white;
-	QColor background = Qt::white;
-	if (address == sim->cpu().PC) background = mipsColor(MIPS_YELLOW);
-	if (sim->pipe().if_id.active && address == sim->pipe().if_id.IR)
-		background = mipsColor(MIPS_CYAN);
-	if (sim->pipe().integer.active && address == sim->pipe().integer.IR)
-		background = mipsColor(MIPS_RED);
-	if (sim->pipe().ex_mem.active && address == sim->pipe().ex_mem.IR)
-		background = mipsColor(MIPS_GREEN);
-	if (sim->pipe().mem_wb.active && address == sim->pipe().mem_wb.IR)
-		background = mipsColor(MIPS_MAGENTA);
-	for (int j = 0; j < static_cast<int>(sim->addLatency()) && j < 10; ++j)
-		if (sim->pipe().a[j].active && address == sim->pipe().a[j].IR)
-			background = mipsColor(MIPS_DGREEN);
-	for (int j = 0; j < static_cast<int>(sim->mulLatency()) && j < 10; ++j)
-		if (sim->pipe().m[j].active && address == sim->pipe().m[j].IR)
-			background = mipsColor(MIPS_DCYAN);
-	if (sim->pipe().div.active && address == sim->pipe().div.IR)
-		background = mipsColor(MIPS_DYELLOW);
-	return background;
+	const unsigned cycle = sim->stats().cycles;
+	if (cycle == 0)
+		return (!sim->halted() && address == sim->cpu().PC)
+			? mipsColor(MIPS_YELLOW) : Qt::white;
+
+	const History& history = sim->history();
+	for (unsigned i = 0; i < history.entries(); ++i)
+	{
+		const record& row = history[i];
+		if (row.IR != address) continue;
+		const int index = historyIndexForDisplayCycle(row, cycle);
+		if (index < 0) continue;
+		return stageColor(row.status[index].stage);
+	}
+	return Qt::white;
 }
 
 } // namespace qtmips64

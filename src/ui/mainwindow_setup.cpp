@@ -361,6 +361,11 @@ void MainWindow::createViews()
 	addDockWidget(Qt::BottomDockWidgetArea, pipelineDock_);
 
 	connect(codeView_, &CodeView::stateChanged, this, &MainWindow::refreshStatus);
+	connect(codeView_, &CodeView::addressSelected, this, &MainWindow::selectAddress);
+	connect(editorView_, &EditorView::addressSelected, this, &MainWindow::selectAddress);
+	connect(registersView_, &RegistersView::registerSelected, this, &MainWindow::selectRegister);
+	connect(registersView_, &RegistersView::registerActivated, this, &MainWindow::selectRegisterProducer);
+	connect(cyclesView_, &CyclesView::cycleSelected, this, &MainWindow::selectCycle);
 	connect(editorView_, &EditorView::stateChanged, this, [this]() { refreshAll(true); });
 	connect(editorView_, &EditorView::validationChanged, this, [this](const QString& message) {
 		if (running_ || sim_.waitingForInput()) return;
@@ -371,6 +376,7 @@ void MainWindow::createViews()
 	});
 	connect(registersView_, &RegistersView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(dataView_, &DataView::stateChanged, this, &MainWindow::refreshStatus);
+	connect(dataView_, &DataView::addressSelected, this, &MainWindow::selectDataAddress);
 	connect(ioView_, &IOView::inputReady, this, &MainWindow::handleInputReady);
 	connect(ioView_, &IOView::inputChanged, this, [this]() {
 		refreshStatus();
@@ -379,9 +385,8 @@ void MainWindow::createViews()
 	connect(eventLogView_, &EventLogView::eventActivated, this,
 	        [this](const unsigned cycle, const WORD32 address) {
 		cyclesView_->highlightEvent(cycle, address);
-		codeView_->highlightEvent(address);
+		selectAddress(address);
 		codeView_->centerOnAddress(address);
-		editorView_->highlightEvent(address);
 		editorView_->centerOnAddress(address);
 	});
 }

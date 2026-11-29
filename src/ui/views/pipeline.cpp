@@ -95,21 +95,55 @@ void PipelineView::paintEvent(QPaintEvent*)
 			drawLabel(mnemonicPos, mnemonic, mnemonicFont, mipsColor(MIPS_BLUE));
 	};
 
+	const unsigned cycle = sim_->stats().cycles;
+	const History& history = sim_->history();
+	const auto historyAddress = [&](const Stage wanted, const int substage,
+	                                WORD32* address) {
+		if (cycle == 0) return false;
+		for (unsigned i = 0; i < history.entries(); ++i)
+		{
+			const record& row = history[i];
+			const int index = historyIndexForDisplayCycle(row, cycle);
+			if (index < 0) continue;
+			const entry& cell = row.status[index];
+			if (cell.stage != wanted) continue;
+			if (substage >= 0 && cell.substage != substage) continue;
+			*address = row.IR;
+			return true;
+		}
+		return false;
+	};
+
+	WORD32 ifAddress = sim_->cpu().PC;
+	bool ifActive = true;
+	WORD32 idAddress = 0;
+	const bool idActive = historyAddress(Stage::Decode, -1, &idAddress);
+	WORD32 exAddress = 0;
+	const bool exActive = historyAddress(Stage::IntEx, -1, &exAddress);
+	WORD32 memAddress = 0;
+	const bool memActive = historyAddress(Stage::Memory, -1, &memAddress);
+	WORD32 wbAddress = 0;
+	const bool wbActive = historyAddress(Stage::WriteBack, -1, &wbAddress);
+	if (cycle > 0)
+	{
+		ifActive = historyAddress(Stage::Fetch, -1, &ifAddress);
+	}
+
 	stage(QRectF(-450, -150, 100, 300), "IF", QPointF(-415, 100),
-	      true, mipsColor(MIPS_YELLOW), mnemonicAt(sim_, sim_->cpu().PC),
+	      ifActive, mipsColor(MIPS_YELLOW), mnemonicAt(sim_, ifAddress),
 	      QPointF(-440, 0));
 	stage(QRectF(-300, -150, 100, 300), "ID", QPointF(-270, 100),
-	      sim_->pipe().if_id.active, mipsColor(MIPS_CYAN),
-	      mnemonicAt(sim_, sim_->pipe().if_id.IR), QPointF(-290, 0));
+	      idActive, mipsColor(MIPS_CYAN), mnemonicAt(sim_, idAddress),
+	      QPointF(-290, 0));
 	stage(QRectF(-50, 400, 100, 300), "EX", QPointF(-20, 640),
-	      sim_->pipe().integer.active, mipsColor(MIPS_RED),
-	      mnemonicAt(sim_, sim_->pipe().integer.IR), QPointF(-40, 520));
+	      exActive, mipsColor(MIPS_RED), mnemonicAt(sim_, exAddress),
+	      QPointF(-40, 520));
 	stage(QRectF(200, -150, 100, 300), "MEM", QPointF(220, 100),
-	      sim_->pipe().ex_mem.active, mipsColor(MIPS_GREEN),
-	      mnemonicAt(sim_, sim_->pipe().ex_mem.IR), QPointF(210, 0));
+	      memActive, mipsColor(MIPS_GREEN), mnemonicAt(sim_, memAddress),
+	      QPointF(210, 0));
 	stage(QRectF(350, -150, 100, 300), "WB", QPointF(375, 100),
-	      sim_->pipe().mem_wb.active, mipsColor(MIPS_MAGENTA),
-	      mnemonicAt(sim_, sim_->pipe().mem_wb.IR), QPointF(360, 0));
+	      wbActive, mipsColor(MIPS_MAGENTA), mnemonicAt(sim_, wbAddress),
+	      QPointF(360, 0));
 
 	p.setPen(Qt::black);
 	p.drawLine(QPointF(-350, 0), QPointF(-300, 0));
@@ -123,7 +157,9 @@ void PipelineView::paintEvent(QPaintEvent*)
 	for (int i = 0; i < static_cast<int>(sim_->mulLatency()) && i < 10; ++i)
 	{
 		QRectF box(-150 + 3.0 * i * unit + shift, 0, 2.0 * unit, 200);
-		p.setBrush(sim_->pipe().m[i].active ? mipsColor(MIPS_DCYAN) : QColor(Qt::white));
+		WORD32 fpAddress = 0;
+		const bool active = historyAddress(Stage::MulEx, i, &fpAddress);
+		p.setBrush(active ? mipsColor(MIPS_DCYAN) : QColor(Qt::white));
 		p.drawRect(box);
 		if (i < static_cast<int>(sim_->mulLatency()) - 1)
 			p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, 100),
@@ -138,7 +174,9 @@ void PipelineView::paintEvent(QPaintEvent*)
 	for (int i = 0; i < static_cast<int>(sim_->addLatency()) && i < 10; ++i)
 	{
 		QRectF box(-150 + 3.0 * i * unit + shift, -250, 2.0 * unit, 200);
-		p.setBrush(sim_->pipe().a[i].active ? mipsColor(MIPS_DGREEN) : QColor(Qt::white));
+		WORD32 fpAddress = 0;
+		const bool active = historyAddress(Stage::AddEx, i, &fpAddress);
+		p.setBrush(active ? mipsColor(MIPS_DGREEN) : QColor(Qt::white));
 		p.drawRect(box);
 		if (i < static_cast<int>(sim_->addLatency()) - 1)
 			p.drawLine(QPointF(-150 + (2 + 3.0 * i) * unit + shift, -150),
@@ -148,7 +186,9 @@ void PipelineView::paintEvent(QPaintEvent*)
 	           QPointF(200, -65));
 
 	p.drawLine(QPointF(-200, -100), QPointF(-100, -550));
-	p.setBrush(sim_->pipe().div.active ? mipsColor(MIPS_DYELLOW) : QColor(Qt::white));
+	WORD32 divAddress = 0;
+	const bool divActive = historyAddress(Stage::DivEx, -1, &divAddress);
+	p.setBrush(divActive ? mipsColor(MIPS_DYELLOW) : QColor(Qt::white));
 	p.drawRect(QRectF(-100, -700, 200, 300));
 	p.drawLine(QPointF(100, -550), QPointF(200, -100));
 

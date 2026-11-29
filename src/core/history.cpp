@@ -325,6 +325,25 @@ void History::update(const pipeline& pipe, const processor& cpu, const RESULT& r
 	}
 }
 
+unsigned historyVisibleEntries(const History& history, const unsigned cycles)
+{
+	unsigned count = 0;
+	while (count < history.entries() &&
+	       history[count].start_cycle + 1 <= cycles)
+		++count;
+	return count;
+}
+
+int historyIndexForDisplayCycle(const record& history, const unsigned cycle)
+{
+	if (cycle == 0) return -1;
+	const int index = static_cast<int>(cycle) - 1 -
+	                  static_cast<int>(history.start_cycle);
+	if (index < 0 || index >= static_cast<int>(HistoryCycleLimit))
+		return -1;
+	return index;
+}
+
 std::string cycleCellLabel(const record& history, const int index)
 {
 	if (index < 0 || index >= static_cast<int>(std::size(history.status)))

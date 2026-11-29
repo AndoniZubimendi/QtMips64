@@ -53,6 +53,17 @@ public:
 
 	void refreshCanvas()
 	{
+		if (sim_->terminal().drawit())
+		{
+			const QSize available = view_->viewport()->size();
+			const QSize target(qMax(120, available.width()),
+			                   qMax(120, available.height()));
+			if (size() != target)
+				setFixedSize(target);
+			update();
+			return;
+		}
+
 		const int cw = charWidth();
 		const int lh = lineHeight();
 		const int width = qMax(640, 82 * cw);
@@ -70,36 +81,48 @@ protected:
 
 		const int cw = charWidth();
 		const int lh = lineHeight();
-		const int cell = 8;
-		const int size = GSXY * cell;
-
-		if (sim_->terminal().drawit())
-		{
-			const int originX = 200;
-			const int originY = 10;
-			p.setPen(Qt::black);
-			p.setBrush(Qt::NoBrush);
-			p.drawRect(originX, originY, size + 1, size + 1);
-			for (int i = 0; i <= size; i += cell)
-			{
-				p.drawLine(originX, originY + i, originX + size, originY + i);
-				p.drawLine(originX + i, originY, originX + i, originY + size);
-			}
-			for (int i = 0; i < GSXY * GSXY; ++i)
-			{
-				if (sim_->terminal().screen()[i] == MIPS_WHITE) continue;
-				const int x = i % GSXY;
-				const int y = GSXY - 1 - i / GSXY;
-				p.fillRect(originX + cell * x, originY + cell * y,
-				           cell + 1, cell + 1, mipsColor(sim_->terminal().screen()[i]));
-			}
-		}
 
 		const auto font = monospaceFont(9);
 		p.setFont(font);
 		const QFontMetrics fm(font);
 		const QString terminal = fromUtf8(sim_->terminal().text());
 		const QStringList lines = terminal.split(QLatin1Char('\n'));
+		const int textHeight = sim_->terminal().drawit()
+			? qMax(0, static_cast<int>(lines.size()) * lh) : 0;
+
+		if (sim_->terminal().drawit())
+		{
+			const int margin = 4;
+			const int availableWidth = qMax(1, width() - 2 * margin);
+			const int availableHeight = qMax(1, height() - textHeight - 2 * margin);
+			const int cell = qMax(1, qMin(availableWidth / GSXY,
+			                              availableHeight / GSXY));
+			const int size = GSXY * cell;
+			const int originX = (width() - size) / 2;
+			const int originY = margin + textHeight +
+				qMax(0, (availableHeight - size) / 2);
+
+			for (int i = 0; i < GSXY * GSXY; ++i)
+			{
+				if (sim_->terminal().screen()[i] == MIPS_WHITE) continue;
+				const int x = i % GSXY;
+				const int y = GSXY - 1 - i / GSXY;
+				p.fillRect(originX + cell * x, originY + cell * y,
+				           cell, cell, terminalColor(sim_->terminal().screen()[i]));
+			}
+
+			p.setPen(Qt::black);
+			p.setBrush(Qt::NoBrush);
+			p.drawRect(originX, originY, size, size);
+			for (int i = 1; i < GSXY; ++i)
+			{
+				p.drawLine(originX, originY + i * cell,
+				           originX + size, originY + i * cell);
+				p.drawLine(originX + i * cell, originY,
+				           originX + i * cell, originY + size);
+			}
+		}
+
 		int lineIndex = 0;
 		for (const auto& line : lines)
 		{
@@ -174,6 +197,11 @@ IOView::IOView(Simulator* sim, QWidget* parent)
 
 void IOView::refresh()
 {
+	const bool graphics = sim_->terminal().drawit();
+	setHorizontalScrollBarPolicy(graphics ? Qt::ScrollBarAlwaysOff
+	                                     : Qt::ScrollBarAsNeeded);
+	setVerticalScrollBarPolicy(graphics ? Qt::ScrollBarAlwaysOff
+	                                   : Qt::ScrollBarAsNeeded);
 	canvas_->refreshCanvas();
 	if (!sim_->terminal().drawit() && sim_->terminal().nlines() != lastNLines_)
 	{
@@ -185,6 +213,13 @@ void IOView::refresh()
 		lastNLines_ = sim_->terminal().nlines();
 	}
 	canvas_->update();
+}
+
+void IOView::resizeEvent(QResizeEvent* event)
+{
+	QScrollArea::resizeEvent(event);
+	if (sim_->terminal().drawit())
+		canvas_->refreshCanvas();
 }
 
 void IOView::focusInput() const {

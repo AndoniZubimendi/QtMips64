@@ -43,4 +43,12 @@ private:
 // BTS/BMS after the stage label.  Generic STALLED backpressure is not shown.
 std::string cycleCellLabel(const record& history, int index);
 
+// Maps a 1-based cycle shown in the chart to an index inside record::status.
+// Returns -1 when that cycle is outside the record.
+int historyIndexForDisplayCycle(const record& history, unsigned cycle);
+
+// Number of history rows that already have their first visible cycle.
+// Rows created for future instructions are not counted.
+unsigned historyVisibleEntries(const History& history, unsigned cycles);
+
 } // namespace qtmips64

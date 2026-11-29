@@ -5,6 +5,7 @@
 
 #include "dialogs.h"
 #include "packing.h"
+#include "pipeline_internal.h"
 #include "ui_utils.h"
 #include "views/views.h"
 
@@ -17,6 +18,8 @@
 #include <QInputDialog>
 #include <QLabel>
 #include <QTabWidget>
+
+#include <algorithm>
 #include <QMessageBox>
 #include <QMimeData>
 #include <QSettings>
@@ -265,6 +268,72 @@ void MainWindow::clearEventHighlight()
 	if (cyclesView_) cyclesView_->clearHighlight();
 	if (codeView_) codeView_->clearEventHighlight();
 	if (editorView_) editorView_->clearEventHighlight();
+	if (registersView_) registersView_->clearHighlightedRegisters();
+	if (dataView_) dataView_->clearHighlight();
+}
+
+void MainWindow::selectAddress(const WORD32 address)
+{
+	if (address >= sim_.codeSize()) return;
+	codeView_->highlightEvent(address);
+	editorView_->highlightEvent(address);
+
+	instruction decoded{};
+	parse(pack32(&sim_.cpu().code[address]), &decoded);
+	std::vector<int> registers;
+	const auto addRegister = [&registers](const int reg) {
+		if (reg < 0) return;
+		if (std::find(registers.begin(), registers.end(), reg) == registers.end())
+			registers.push_back(reg);
+	};
+	addRegister(decoded.src1);
+	addRegister(decoded.src2);
+	addRegister(decoded.target);
+	registersView_->setHighlightedRegisters(std::move(registers));
+
+	const bool memoryAccess =
+		decoded.type == InstructionType::Load ||
+		decoded.type == InstructionType::Store ||
+		decoded.type == InstructionType::FLoad ||
+		decoded.type == InstructionType::FStore;
+	if (memoryAccess && decoded.rs >= 0)
+	{
+		const WORD64 base = sim_.cpu().rreg[decoded.rs].val;
+		const WORD64 offset = static_cast<SIGNED64>(decoded.Imm);
+		dataView_->highlightAddress(static_cast<WORD32>(base + offset));
+	}
+	else
+	{
+		dataView_->clearHighlight();
+	}
+}
+
+void MainWindow::selectDataAddress(const WORD32 address)
+{
+	dataView_->highlightAddress(address);
+}
+
+void MainWindow::selectRegister(const int reg)
+{
+	registersView_->setHighlightedRegisters(std::vector<int>{reg});
+}
+
+void MainWindow::selectRegisterProducer(const int reg)
+{
+	const Simulator::ProducerInfo producer = sim_.lastProducer(reg);
+	if (!producer.found) return;
+	selectAddress(producer.address);
+	cyclesView_->highlightEvent(producer.cycle, producer.address);
+	codeView_->centerOnAddress(producer.address);
+	editorView_->centerOnAddress(producer.address);
+}
+
+void MainWindow::selectCycle(const unsigned cycle)
+{
+	if (running_ || sim_.waitingForInput()) return;
+	clearEventHighlight();
+	if (sim_.goToCycle(cycle))
+		refreshAll(false);
 }
 
 void MainWindow::refreshStatus()
@@ -308,7 +377,7 @@ void MainWindow::syncActions() const {
 	forwardAction_->setEnabled(!busy && sim_.canStepForward());
 	multiAction_->setEnabled(!busy && !halted);
 	runAction_->setEnabled(!busy && !halted);
-	stopAction_->setEnabled(running_);
+	stopAction_->setEnabled(running_ || (sim_.waitingForInput() && autoResume_));
 
 	{
 		QSignalBlocker blocker(forwardingAction_);
