@@ -279,6 +279,7 @@ void MainWindow::createMenus()
 	helpMenu->addAction(aboutAction_);
 
 	QToolBar* toolBar = addToolBar("Herramientas");
+	toolBar->setObjectName("toolBarMain");
 	toolBar->setMovable(false);
 	toolBar->setIconSize(QSize(20, 20));
 	toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
