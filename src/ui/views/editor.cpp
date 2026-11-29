@@ -304,6 +304,19 @@ void EditorView::runValidation()
 	highlightPipeline(sim_);
 }
 
+void EditorView::centerOnAddress(const WORD32 address)
+{
+	if (!sim_) return;
+	const int slot = static_cast<int>(address / 4);
+	const std::vector<int>& lineNumbers = sim_->codeLineNumbers();
+	if (slot < 0 || slot >= static_cast<int>(lineNumbers.size())) return;
+	const int sourceLine = lineNumbers[slot];
+	if (sourceLine <= 0 || sourceLine > document()->blockCount()) return;
+	QTextCursor cursor(document()->findBlockByNumber(sourceLine - 1));
+	setTextCursor(cursor);
+	centerCursor();
+}
+
 void EditorView::highlightPipeline(const Simulator* sim)
 {
 	if (!sim) return;

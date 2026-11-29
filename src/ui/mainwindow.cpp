@@ -113,6 +113,7 @@ void MainWindow::loadFileInternal(const QString& path)
 	refreshAll(true);
 	if (editorView_)
 		editorView_->loadFromFile(absolutePath);
+	cyclesView_->clearHighlight();
 	centralTabs_->setCurrentWidget(codeView_);
 	codeView_->setFocus();
 }
@@ -138,6 +139,7 @@ void MainWindow::resetMachine()
 {
 	if (running_) stopRun();
 	sim_.reset();
+	cyclesView_->clearHighlight();
 	refreshAll(true);
 }
 
@@ -145,6 +147,7 @@ void MainWindow::fullResetMachine()
 {
 	if (running_) stopRun();
 	sim_.fullReset();
+	cyclesView_->clearHighlight();
 	refreshAll(true);
 }
 

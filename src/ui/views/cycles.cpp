@@ -59,7 +59,8 @@ public:
 	enum Roles
 	{
 		StageRole = Qt::UserRole + 1,
-		LabelRole
+		LabelRole,
+		HighlightRole
 	};
 
 	explicit CyclesModel(Simulator* sim, QObject* parent = nullptr)
@@ -73,6 +74,18 @@ public:
 		beginResetModel();
 		veryStart_ = sim_->history()[0].start_cycle;
 		endResetModel();
+	}
+
+	void setHighlight(const unsigned cycle, const WORD32 address)
+	{
+		highlighted_ = true;
+		highlightCycle_ = cycle;
+		highlightAddress_ = address;
+	}
+
+	void clearHighlight()
+	{
+		highlighted_ = false;
 	}
 
 	int rowCount(const QModelIndex&) const override
@@ -115,6 +128,10 @@ public:
 			return fromUtf8(cycleCellLabel(history, j));
 		if (role == Qt::BackgroundRole)
 			return cycleStageColor(cell.stage);
+		if (role == HighlightRole)
+			return highlighted_ &&
+			       history.IR == highlightAddress_ &&
+			       veryStart_ + static_cast<unsigned>(index.column()) == highlightCycle_;
 		return QVariant();
 	}
 
@@ -153,6 +170,9 @@ public:
 private:
 	Simulator* sim_;
 	unsigned veryStart_ = 0;
+	bool highlighted_ = false;
+	unsigned highlightCycle_ = 0;
+	WORD32 highlightAddress_ = 0;
 };
 
 class CyclesDelegate : public QStyledItemDelegate
@@ -187,6 +207,13 @@ public:
 		painter->setFont(font);
 		painter->drawText(rect.adjusted(3, 0, -1, 0),
 		                  Qt::AlignLeft | Qt::AlignVCenter, label);
+
+		if (index.data(CyclesModel::HighlightRole).toBool())
+		{
+			painter->setPen(QPen(QColor(0, 0, 220), 2));
+			painter->setBrush(Qt::NoBrush);
+			painter->drawRect(rect.adjusted(1, 1, -2, -2));
+		}
 	}
 };
 
@@ -275,6 +302,18 @@ void CyclesView::refresh(const bool follow) const {
 			qMin(oldV, verticalScrollBar()->maximum()));
 	}
 	updateCorner();
+}
+
+void CyclesView::highlightEvent(const unsigned cycle, const WORD32 address)
+{
+	model_->setHighlight(cycle, address);
+	viewport()->update();
+}
+
+void CyclesView::clearHighlight()
+{
+	model_->clearHighlight();
+	viewport()->update();
 }
 
 

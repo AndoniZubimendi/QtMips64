@@ -228,8 +228,9 @@ EventLogView::EventLogView(Simulator* sim, QWidget* parent)
 	});
 	connect(table_, &QTableView::doubleClicked, this, [this](const QModelIndex& index) {
 		const QVariant address = model_->data(index, Qt::UserRole + 1);
+		const QVariant cycle = model_->data(index.siblingAtColumn(0), Qt::DisplayRole);
 		if (address.isValid())
-			emit eventActivated(static_cast<WORD32>(address.toUInt()));
+			emit eventActivated(cycle.toUInt(), static_cast<WORD32>(address.toUInt()));
 	});
 }
 

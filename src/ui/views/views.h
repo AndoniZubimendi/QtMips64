@@ -38,6 +38,7 @@ public:
 	QString filePath() const { return filePath_; }
 	void setFilePath(const QString& path) { filePath_ = path; }
 	void highlightPipeline(const Simulator* sim);
+	void centerOnAddress(WORD32 address);
 	void setErrorLine(int line) { errorLine_ = line; update(); }
 	void clearErrorLine() { errorLine_ = 0; }
 	int lineNumberAreaWidth() const;
@@ -144,6 +145,8 @@ class CyclesView : public QTableView
 public:
 	explicit CyclesView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh(bool follow = false) const;
+	void highlightEvent(unsigned cycle, WORD32 address);
+	void clearHighlight();
 
 protected:
 	void resizeEvent(QResizeEvent* event) override;
@@ -196,7 +199,7 @@ public:
 	void refresh();
 
 signals:
-	void eventActivated(WORD32 address);
+	void eventActivated(unsigned cycle, WORD32 address);
 
 private:
 	Simulator* sim_;
