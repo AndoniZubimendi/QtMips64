@@ -291,7 +291,9 @@ void MainWindow::syncActions() const {
 	reloadAction_->setEnabled(!busy);
 	architectureAction_->setEnabled(!busy);
 	multiStepAction_->setEnabled(!busy);
+	backAction_->setEnabled(!busy && sim_.canStepBack());
 	stepAction_->setEnabled(!busy && !halted);
+	forwardAction_->setEnabled(!busy && sim_.canStepForward());
 	multiAction_->setEnabled(!busy && !halted);
 	runAction_->setEnabled(!busy && !halted);
 	stopAction_->setEnabled(running_);

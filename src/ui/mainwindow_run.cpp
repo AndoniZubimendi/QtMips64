@@ -109,6 +109,15 @@ QString formatOutcome(const StepOutcome& outcome)
 
 } // namespace
 
+void MainWindow::stepBack()
+{
+	if (running_ || sim_.waitingForInput()) return;
+	if (!sim_.canStepBack()) return;
+	clearEventHighlight();
+	sim_.stepBack();
+	refreshAll(true);
+}
+
 void MainWindow::stepOnce()
 {
 	if (running_ || sim_.halted()) return;
@@ -122,6 +131,15 @@ void MainWindow::stepOnce()
 		ioDock_->show();
 		ioView_->focusInput();
 	}
+	refreshAll(true);
+}
+
+void MainWindow::stepForward()
+{
+	if (running_ || sim_.waitingForInput()) return;
+	if (!sim_.canStepForward()) return;
+	clearEventHighlight();
+	sim_.stepForward();
 	refreshAll(true);
 }
 

@@ -76,6 +76,7 @@ add_library(qtmips64_core STATIC
     src/core/run_controller.h
     src/core/run_controller.cpp
     src/core/simulator.h
+    src/core/simulator_snapshot.h
     src/core/simulator.cpp
     src/core/simulator_loader.cpp
     src/core/simulator_io.cpp

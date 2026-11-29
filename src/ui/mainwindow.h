@@ -72,7 +72,9 @@ private:
 	QAction* fullResetAction_ = nullptr;
 	QAction* reloadAction_ = nullptr;
 	QAction* exitAction_ = nullptr;
+	QAction* backAction_ = nullptr;
 	QAction* stepAction_ = nullptr;
+	QAction* forwardAction_ = nullptr;
 	QAction* multiAction_ = nullptr;
 	QAction* runAction_ = nullptr;
 	QAction* stopAction_ = nullptr;
@@ -104,7 +106,9 @@ private:
 	void configureArchitecture();
 	void configureMultiStep();
 
+	void stepBack();
 	void stepOnce();
+	void stepForward();
 	void stepMulti();
 	void startRun();
 	void stopRun();

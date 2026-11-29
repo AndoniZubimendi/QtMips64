@@ -145,10 +145,20 @@ void MainWindow::createActions()
 	exitAction_->setShortcut(QKeySequence("Ctrl+Q"));
 	connect(exitAction_, &QAction::triggered, this, &QWidget::close);
 
+	backAction_ = makeAction("&Retroceder Ciclo");
+	backAction_->setIcon(themeIcon("go-previous", QStyle::SP_MediaSkipBackward));
+	backAction_->setShortcut(QKeySequence("Shift+F7"));
+	connect(backAction_, &QAction::triggered, this, &MainWindow::stepBack);
+
 	stepAction_ = makeAction("&Paso a Paso");
 	stepAction_->setIcon(themeIcon("go-next", QStyle::SP_MediaSkipForward));
 	stepAction_->setShortcut(QKeySequence(Qt::Key_F7));
 	connect(stepAction_, &QAction::triggered, this, &MainWindow::stepOnce);
+
+	forwardAction_ = makeAction("A&vanzar Ciclo");
+	forwardAction_->setIcon(themeIcon("go-next", QStyle::SP_MediaSkipForward));
+	forwardAction_->setShortcut(QKeySequence("Shift+F8"));
+	connect(forwardAction_, &QAction::triggered, this, &MainWindow::stepForward);
 
 	multiAction_ = makeAction("Multi &Ciclo");
 	multiAction_->setIcon(themeIcon("media-seek-forward", QStyle::SP_MediaSeekForward));
@@ -222,7 +232,9 @@ void MainWindow::createMenus()
 	fileMenu->addAction(exitAction_);
 
 	QMenu* executeMenu = menuBar()->addMenu("E&jecutar");
+	executeMenu->addAction(backAction_);
 	executeMenu->addAction(stepAction_);
+	executeMenu->addAction(forwardAction_);
 	executeMenu->addAction(multiAction_);
 	executeMenu->addAction(runAction_);
 	executeMenu->addAction(stopAction_);
@@ -288,7 +300,9 @@ void MainWindow::createMenus()
 	toolBar->addAction(saveAction_);
 	toolBar->addAction(assembleAction_);
 	toolBar->addSeparator();
+	toolBar->addAction(backAction_);
 	toolBar->addAction(stepAction_);
+	toolBar->addAction(forwardAction_);
 	toolBar->addAction(multiAction_);
 	toolBar->addAction(runAction_);
 	toolBar->addAction(stopAction_);

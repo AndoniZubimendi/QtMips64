@@ -20,6 +20,7 @@ int main()
 	qtmips64::tests::testParserCharacterization();
 	qtmips64::tests::testLocalLabels();
 	qtmips64::tests::testEventLogIntegration();
+	qtmips64::tests::testTimeMachine();
 	qtmips64::tests::testArchitectureAndReset();
 	qtmips64::tests::testStepOutcomeEvents();
 	qtmips64::tests::testSimulatorAccessors();

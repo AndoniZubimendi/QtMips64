@@ -436,6 +436,47 @@ void testEventLogIntegration()
 	      "los eventos no pueden pertenecer a ciclos futuros");
 }
 
+void testTimeMachine()
+{
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(R"(
+.text
+    daddi r1, r0, 11
+    daddi r2, r0, 22
+    daddi r3, r0, 33
+    halt
+)", {}, &error) == LoadResult::Success, "programa para máquina del tiempo: " + error);
+	check(!sim.canStepBack(), "no se puede retroceder antes del primer ciclo");
+	check(!sim.canStepForward(), "no se puede avanzar sin historial");
+
+	for (int i = 0; i < 10 && !sim.halted(); ++i)
+		sim.step();
+
+	const unsigned finalCycles = sim.stats().cycles;
+	const WORD32 finalPc = sim.cpu().PC;
+	const WORD64 finalR1 = sim.cpu().rreg[1].val;
+	check(finalCycles > 0, "el programa debe haber ejecutado ciclos");
+	check(sim.canStepBack(), "después de ejecutar debe poder retrocederse");
+
+	sim.stepBack();
+	check(sim.stats().cycles < finalCycles, "retroceder debe reducir el ciclo");
+	check(sim.canStepForward(), "después de retroceder debe poder avanzarse");
+
+	sim.stepForward();
+	check(sim.stats().cycles == finalCycles, "avanzar debe volver al ciclo original");
+	check(sim.cpu().PC == finalPc, "avanzar debe restaurar el PC");
+	check(sim.cpu().rreg[1].val == finalR1, "avanzar debe restaurar los registros");
+
+	while (sim.canStepBack())
+		sim.stepBack();
+	check(sim.stats().cycles == 0, "retroceder hasta el inicio debe dejar ciclo 0");
+	check(!sim.canStepBack(), "en el inicio no se puede retroceder más");
+
+	sim.step();
+	check(!sim.canStepForward(), "un paso nuevo debe descartar el futuro");
+}
+
 void testErrors()
 {
 	Simulator sim;

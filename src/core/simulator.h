@@ -17,12 +17,14 @@
 #include "program_loader.h"
 #include "run_controller.h"
 #include "simulation_stats.h"
+#include "simulator_snapshot.h"
 #include "step_outcome.h"
 #include "terminal.h"
 #include "types.h"
 
 #include <filesystem>
 #include <iosfwd>
+#include <deque>
 #include <string>
 #include <vector>
 
@@ -129,6 +131,14 @@ public:
 	// Execute up to count cycles, stopping early on halt or input.
 	StepOutcome stepMulti(int count);
 
+	// Cycle-by-cycle time travel.  The engine records a bounded number of
+	// snapshots while stepping; the UI can restore previous/next states.
+	bool canStepBack() const;
+	bool canStepForward() const;
+	void stepBack();
+	void stepForward();
+	void clearTimeTravel();
+
 	void toggleBreakpoint(WORD32 address);
 
 	// Feed one byte to the dumb terminal (keyboard mode 1 or 2).
@@ -158,8 +168,15 @@ private:
 	ProgramLoader loader_;
 	RunController runner_;
 
+	static constexpr std::size_t MaxSnapshots = 1000;
+	std::deque<SimulatorSnapshot> snapshots_;
+	std::size_t snapshotCursor_ = 0;
+
 	void clear();
 	void resetState();
+	SimulatorSnapshot captureSnapshot();
+	void restoreSnapshot(const SimulatorSnapshot& snapshot);
+	void recordSnapshot();
 };
 
 } // namespace qtmips64
