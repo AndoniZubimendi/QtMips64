@@ -10,6 +10,7 @@
 #include <QSyntaxHighlighter>
 #include <QTextCursor>
 #include <QTextStream>
+#include <QMouseEvent>
 #include <set>
 #include <vector>
 
@@ -90,14 +91,35 @@ private:
 
 } // namespace
 
-EditorView::EditorView(QWidget* parent)
-	: QPlainTextEdit(parent)
+EditorView::EditorView(Simulator* sim, QWidget* parent)
+	: QPlainTextEdit(parent), sim_(sim)
 {
 	setFont(monospaceFont(10));
 	setTabStopDistance(40);
 	setLineWrapMode(QPlainTextEdit::NoWrap);
 	new MipsHighlighter(document());
 	connect(this, &QPlainTextEdit::textChanged, this, [this]() { clearErrorLine(); });
+}
+
+void EditorView::mouseDoubleClickEvent(QMouseEvent* event)
+{
+	if (!sim_ || event->button() != Qt::LeftButton)
+	{
+		QPlainTextEdit::mouseDoubleClickEvent(event);
+		return;
+	}
+	const int clickedLine = textCursor().blockNumber();
+	const int sourceLine = clickedLine + 1;
+	for (int slot = 0; slot < static_cast<int>(sim_->codeLineNumbers().size()); ++slot)
+	{
+		if (sim_->codeLineNumbers()[slot] == sourceLine)
+		{
+			sim_->toggleBreakpoint(static_cast<WORD32>(slot * 4));
+			emit stateChanged();
+			break;
+		}
+	}
+	QPlainTextEdit::mouseDoubleClickEvent(event);
 }
 
 void EditorView::loadFromFile(const QString& path)
@@ -129,6 +151,27 @@ void EditorView::highlightPipeline(const Simulator* sim)
 {
 	if (!sim) return;
 
+	QList<QTextEdit::ExtraSelection> selections;
+	// Breakpoints
+	for (unsigned address = 0; address < sim->codeSize(); address += 4)
+	{
+		if (!(sim->cpu().cstat[address] & BreakpointFlag)) continue;
+		const std::vector<int>& lineNumbers = sim->codeLineNumbers();
+		const int slot = static_cast<int>(address / 4);
+		int sourceLine = 0;
+		if (slot >= 0 && slot < static_cast<int>(lineNumbers.size()))
+			sourceLine = lineNumbers[slot];
+		const int line = sourceLine > 0 ? sourceLine - 1 : slot;
+		if (line < 0 || line >= document()->blockCount()) continue;
+		QTextCursor cursor(document()->findBlockByNumber(line));
+		cursor.select(QTextCursor::LineUnderCursor);
+		QTextEdit::ExtraSelection selection;
+		selection.cursor = cursor;
+		selection.format.setForeground(QColor(0, 0, 180));
+		selection.format.setProperty(QTextFormat::FullWidthSelection, true);
+		selections.append(selection);
+	}
+
 	std::set<WORD32> addresses;
 	addresses.insert(sim->cpu().PC);
 	if (sim->pipe().if_id.active) addresses.insert(sim->pipe().if_id.IR);
@@ -141,7 +184,6 @@ void EditorView::highlightPipeline(const Simulator* sim)
 		if (sim->pipe().m[j].active) addresses.insert(sim->pipe().m[j].IR);
 	if (sim->pipe().div.active) addresses.insert(sim->pipe().div.IR);
 
-	QList<QTextEdit::ExtraSelection> selections;
 	for (const WORD32 address : addresses)
 	{
 		const QColor color = pipelineColorForAddress(sim, address);

@@ -25,7 +25,7 @@ class EditorView : public QPlainTextEdit
 {
 	Q_OBJECT
 public:
-	explicit EditorView(QWidget* parent = nullptr);
+	explicit EditorView(Simulator* sim, QWidget* parent = nullptr);
 	void loadFromFile(const QString& path);
 	bool saveToFile(const QString& path);
 	QString filePath() const { return filePath_; }
@@ -37,9 +37,14 @@ public:
 
 signals:
 	void fileChanged(const QString& path);
+	void stateChanged();
+
+protected:
+	void mouseDoubleClickEvent(QMouseEvent* event) override;
 
 private:
 	QString filePath_;
+	Simulator* sim_ = nullptr;
 	int errorLine_ = 0;
 };
 

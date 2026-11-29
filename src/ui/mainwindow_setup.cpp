@@ -282,7 +282,7 @@ void MainWindow::createViews()
 	setCentralWidget(mdi_);
 
 	codeView_ = new CodeView(&sim_);
-	editorView_ = new EditorView(this);
+	editorView_ = new EditorView(&sim_, this);
 	registersView_ = new RegistersView(&sim_);
 	dataView_ = new DataView(&sim_);
 	statsView_ = new StatsView(&sim_);
@@ -302,6 +302,7 @@ void MainWindow::createViews()
 	instructionsWindow_ = addView("Instrucciones", instructionsView_, 700, 360, false);
 
 	connect(codeView_, &CodeView::stateChanged, this, &MainWindow::refreshStatus);
+	connect(editorView_, &EditorView::stateChanged, this, [this]() { refreshAll(true); });
 	connect(registersView_, &RegistersView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(dataView_, &DataView::stateChanged, this, &MainWindow::refreshStatus);
 	connect(ioView_, &IOView::inputReady, this, &MainWindow::handleInputReady);
