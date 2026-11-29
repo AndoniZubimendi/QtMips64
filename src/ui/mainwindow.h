@@ -22,7 +22,6 @@ class DataView;
 class StatsView;
 class PipelineView;
 class CyclesView;
-class InstructionsView;
 class IOView;
 
 class MainWindow : public QMainWindow
@@ -51,7 +50,6 @@ private:
 	StatsView* statsView_ = nullptr;
 	PipelineView* pipelineView_ = nullptr;
 	CyclesView* cyclesView_ = nullptr;
-	InstructionsView* instructionsView_ = nullptr;
 	IOView* ioView_ = nullptr;
 
 	QDockWidget* registersDock_ = nullptr;
@@ -59,7 +57,6 @@ private:
 	QDockWidget* statsDock_ = nullptr;
 	QDockWidget* pipelineDock_ = nullptr;
 	QDockWidget* cyclesDock_ = nullptr;
-	QDockWidget* instructionsDock_ = nullptr;
 	QDockWidget* ioDock_ = nullptr;
 
 	QTimer* runTimer_ = nullptr;

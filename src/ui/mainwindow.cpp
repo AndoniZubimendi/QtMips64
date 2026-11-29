@@ -248,7 +248,6 @@ void MainWindow::refreshAll(const bool followPc)
 	statsView_->refresh();
 	pipelineView_->refresh();
 	cyclesView_->refresh(followPc);
-	instructionsView_->refresh(followPc);
 	ioView_->refresh();
 
 	updateTitle();
