@@ -63,5 +63,6 @@ void testIdWbOverlap();
 void testMaxTwoRawLabelsPerInstruction();
 void testCycleCellLabels();
 void testMemoryModelConsistency();
+void testParserCharacterization();
 
 } // namespace qtmips64::tests

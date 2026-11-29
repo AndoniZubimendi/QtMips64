@@ -262,6 +262,73 @@ void testKeyboardInput()
 	std::filesystem::remove(path);
 }
 
+void testParserCharacterization()
+{
+	// Programa válido con etiquetas, datos, salto y directivas.
+	{
+		Simulator sim;
+		const auto path = writeProgram("parser_valido", R"(
+.data
+mensaje: .asciiz "hola"
+valor:   .word 7
+.text
+main:
+    ld r1, valor(r0)
+    beq r1, r0, fin
+    daddi r2, r0, 1
+    j fin
+fin:
+    halt
+)");
+		std::string error;
+		check(sim.loadFile(path, &error) == LoadResult::Success,
+		      "caracterización: programa válido debe ensamblar: " + error);
+		std::filesystem::remove(path);
+	}
+
+	// Instrucción inexistente: error de primera pasada.
+	{
+		Simulator sim;
+		const auto path = writeProgram("parser_mnemonic", R"(
+.text
+    instruccion_inexistente r1, r2, r3
+)");
+		std::string error;
+		check(sim.loadFile(path, &error) == LoadResult::FirstPassError,
+		      "caracterización: mnemónico inválido debe fallar en 1ra pasada");
+		check(!error.empty(), "caracterización: debe informarse el error");
+		std::filesystem::remove(path);
+	}
+
+	// Tercer operando de daddi debe ser inmediato: error de segunda pasada.
+	{
+		Simulator sim;
+		const auto path = writeProgram("parser_operando", R"(
+.text
+    daddi r1, r0, r2
+)");
+		std::string error;
+		check(sim.loadFile(path, &error) == LoadResult::SecondPassError,
+		      "caracterización: daddi con registro como inmediato debe fallar en 2da pasada");
+		check(error.find("línea 3") != std::string::npos,
+		      "caracterización: el error debe indicar la línea 3");
+		std::filesystem::remove(path);
+	}
+
+	// Etiqueta inexistente en un salto: error de segunda pasada.
+	{
+		Simulator sim;
+		const auto path = writeProgram("parser_etiqueta", R"(
+.text
+    j etiqueta_inexistente
+)");
+		std::string error;
+		check(sim.loadFile(path, &error) == LoadResult::SecondPassError,
+		      "caracterización: salto a etiqueta inexistente debe fallar en 2da pasada");
+		std::filesystem::remove(path);
+	}
+}
+
 void testErrors()
 {
 	Simulator sim;

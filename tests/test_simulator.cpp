@@ -15,6 +15,7 @@ int main()
 	qtmips64::tests::testGraphics();
 	qtmips64::tests::testKeyboardInput();
 	qtmips64::tests::testErrors();
+	qtmips64::tests::testParserCharacterization();
 	qtmips64::tests::testArchitectureAndReset();
 	qtmips64::tests::testStepOutcomeEvents();
 	qtmips64::tests::testSimulatorAccessors();
