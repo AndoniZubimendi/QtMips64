@@ -284,6 +284,28 @@ void testLoadText()
 	check(!error.empty(), "loadText debe informar el error");
 }
 
+void testBreakpoints()
+{
+	Simulator sim;
+	std::string error;
+	const std::string text = R"(
+.text
+    daddi r1, r0, 7
+    halt
+)";
+	check(sim.loadText(text, {}, &error) == LoadResult::Success,
+	      "loadText para breakpoints: " + error);
+	check(!sim.codeLineNumbers().empty(), "codeLineNumbers no debe estar vacío");
+	check(sim.codeLineNumbers()[0] == 3, "la primera instrucción debe provenir de la línea 3");
+
+	const WORD32 firstInstr = 0;
+	check(!(sim.cpu().cstat[firstInstr] & BreakpointFlag), "inicialmente sin breakpoint");
+	sim.toggleBreakpoint(firstInstr);
+	check((sim.cpu().cstat[firstInstr] & BreakpointFlag), "toggle debe activar el breakpoint");
+	sim.toggleBreakpoint(firstInstr);
+	check(!(sim.cpu().cstat[firstInstr] & BreakpointFlag), "toggle debe desactivar el breakpoint");
+}
+
 void testErrors()
 {
 	Simulator sim;

@@ -53,6 +53,7 @@ void testGraphics();
 void testKeyboardInput();
 void testErrors();
 void testLoadText();
+void testBreakpoints();
 void testArchitectureAndReset();
 void testStepOutcomeEvents();
 void testSimulatorAccessors();
