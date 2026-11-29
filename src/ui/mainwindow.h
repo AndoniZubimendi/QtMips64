@@ -16,6 +16,7 @@ class QTimer;
 namespace qtmips64 {
 
 class CodeView;
+class EditorView;
 class RegistersView;
 class DataView;
 class StatsView;
@@ -44,6 +45,7 @@ private:
 
 	QMdiArea* mdi_ = nullptr;
 	CodeView* codeView_ = nullptr;
+	EditorView* editorView_ = nullptr;
 	RegistersView* registersView_ = nullptr;
 	DataView* dataView_ = nullptr;
 	StatsView* statsView_ = nullptr;
@@ -53,6 +55,7 @@ private:
 	IOView* ioView_ = nullptr;
 
 	QMdiSubWindow* codeWindow_ = nullptr;
+	QMdiSubWindow* editorWindow_ = nullptr;
 	QMdiSubWindow* registersWindow_ = nullptr;
 	QMdiSubWindow* dataWindow_ = nullptr;
 	QMdiSubWindow* statsWindow_ = nullptr;
@@ -65,6 +68,7 @@ private:
 	QLabel* cycleLabel_ = nullptr;
 
 	QAction* openAction_ = nullptr;
+	QAction* saveAction_ = nullptr;
 	QAction* resetAction_ = nullptr;
 	QAction* fullResetAction_ = nullptr;
 	QAction* reloadAction_ = nullptr;

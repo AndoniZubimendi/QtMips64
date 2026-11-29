@@ -110,6 +110,8 @@ void MainWindow::loadFileInternal(const QString& path)
 	settings.sync();
 
 	refreshAll(true);
+	if (editorView_)
+		editorView_->loadFromFile(absolutePath);
 	codeWindow_->show();
 	mdi_->setActiveSubWindow(codeWindow_);
 	codeView_->setFocus();

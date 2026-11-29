@@ -14,12 +14,15 @@
 #include <QLabel>
 #include <QMdiArea>
 #include <QMdiSubWindow>
+#include <QFileDialog>
+#include <QFileInfo>
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStatusBar>
+#include <QToolBar>
 #include <QWidget>
 
 namespace qtmips64 {
@@ -64,6 +67,25 @@ void MainWindow::createActions()
 	openAction_ = makeAction("&Abrir...");
 	openAction_->setShortcut(QKeySequence("Ctrl+O"));
 	connect(openAction_, &QAction::triggered, this, &MainWindow::openFileDialog);
+
+	saveAction_ = makeAction("&Guardar");
+	saveAction_->setShortcut(QKeySequence("Ctrl+S"));
+	connect(saveAction_, &QAction::triggered, this, [this]() {
+		if (!editorView_) return;
+		QString path = editorView_->filePath();
+		if (path.isEmpty())
+		{
+			path = QFileDialog::getSaveFileName(this, "Guardar programa MIPS64",
+				lastDir_, "Programas MIPS (*.s *.asm);;Todos los archivos (*)");
+			if (path.isEmpty()) return;
+		}
+		if (editorView_->saveToFile(path))
+		{
+			lastDir_ = QFileInfo(path).absolutePath();
+			QSettings settings;
+			settings.setValue("files/lastDir", lastDir_);
+		}
+	});
 
 	resetAction_ = makeAction("&Resetear MIPS64");
 	resetAction_->setShortcut(QKeySequence("Ctrl+R"));
@@ -181,6 +203,7 @@ void MainWindow::createMenus()
 		connect(action, &QAction::triggered, this, [this, view, window]() { showView(view, window); });
 	};
 	addViewAction("&Código", codeView_, codeWindow_);
+	addViewAction("&Editor", editorView_, editorWindow_);
 	addViewAction("&Registros", registersView_, registersWindow_);
 	addViewAction("&Memoria de Datos", dataView_, dataWindow_);
 	addViewAction("Estad&ísticas", statsView_, statsWindow_);
@@ -191,6 +214,18 @@ void MainWindow::createMenus()
 
 	QMenu* helpMenu = menuBar()->addMenu("A&yuda");
 	helpMenu->addAction(aboutAction_);
+
+	QToolBar* toolBar = addToolBar("Herramientas");
+	toolBar->setMovable(false);
+	toolBar->addAction(openAction_);
+	toolBar->addAction(saveAction_);
+	toolBar->addSeparator();
+	toolBar->addAction(stepAction_);
+	toolBar->addAction(multiAction_);
+	toolBar->addAction(runAction_);
+	toolBar->addAction(stopAction_);
+	toolBar->addSeparator();
+	toolBar->addAction(resetAction_);
 }
 QMdiSubWindow* MainWindow::addView(const QString& title, QWidget* view,
                                    const int width, const int height, const bool visible) const {
@@ -216,6 +251,7 @@ void MainWindow::createViews()
 	setCentralWidget(mdi_);
 
 	codeView_ = new CodeView(&sim_);
+	editorView_ = new EditorView(this);
 	registersView_ = new RegistersView(&sim_);
 	dataView_ = new DataView(&sim_);
 	statsView_ = new StatsView(&sim_);
@@ -230,6 +266,7 @@ void MainWindow::createViews()
 	pipelineWindow_ = addView("Pipeline", pipelineView_, 700, 560, true);
 	cyclesWindow_ = addView("Ciclos", cyclesView_, 800, 320, true);
 	codeWindow_ = addView("Código", codeView_, 780, 480, true);
+	editorWindow_ = addView("Editor", editorView_, 780, 480, false);
 	ioWindow_ = addView("Terminal", ioView_, 720, 520, true);
 	instructionsWindow_ = addView("Instrucciones", instructionsView_, 700, 360, false);
 

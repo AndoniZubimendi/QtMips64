@@ -4,6 +4,7 @@
 #include "types.h"
 
 #include <QScrollArea>
+#include <QPlainTextEdit>
 #include <QTableView>
 #include <QTextBrowser>
 #include <QWidget>
@@ -19,6 +20,24 @@ class DataCanvas;
 class CyclesModel;
 class InstructionsCanvas;
 class IOCanvas;
+
+class EditorView : public QPlainTextEdit
+{
+	Q_OBJECT
+public:
+	explicit EditorView(QWidget* parent = nullptr);
+	void loadFromFile(const QString& path);
+	bool saveToFile(const QString& path);
+	QString filePath() const { return filePath_; }
+	void setFilePath(const QString& path) { filePath_ = path; }
+	bool isModified() const { return document()->isModified(); }
+
+signals:
+	void fileChanged(const QString& path);
+
+private:
+	QString filePath_;
+};
 
 class CodeView : public QScrollArea
 {

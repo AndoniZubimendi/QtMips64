@@ -86,6 +86,7 @@ qt_add_executable(qtmips64
     src/ui/views/views.h
     src/ui/views/views_common.h
     src/ui/views/code.cpp
+    src/ui/views/editor.cpp
     src/ui/views/registers.cpp
     src/ui/views/data.cpp
     src/ui/views/stats.cpp
