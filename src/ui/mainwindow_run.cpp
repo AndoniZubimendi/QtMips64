@@ -3,6 +3,7 @@
 
 #include "mainwindow.h"
 
+#include "register_names.h"
 #include "views/views.h"
 
 #include <QCoreApplication>
@@ -50,13 +51,25 @@ QString hazardName(const PipelineStatus status)
 	}
 }
 
-QString registerLabel(const int reg)
+QString registerLabel(const int reg, const bool registersAsNumbers)
 {
-	return reg < 32 ? QString("R%1").arg(reg)
-	                : QString("F%1").arg(reg - 32);
+	if (reg >= 32)
+		return QString("F%1").arg(reg - 32);
+	if (registersAsNumbers)
+		return QString("R%1").arg(reg);
+
+	char buffer[32];
+	registerName(reg, buffer, false);
+	QString name = QString::fromLatin1(buffer).trimmed();
+	if (name.endsWith(QLatin1Char('=')))
+	{
+		name.chop(1);
+		name = name.trimmed();
+	}
+	return name;
 }
 
-QString formatOutcome(const StepOutcome& outcome)
+QString formatOutcome(const StepOutcome& outcome, const Simulator& sim)
 {
 	if (outcome.state == StepState::WaitingForInput)
 		return QCoreApplication::translate("MainWindow", "Waiting for input");
@@ -70,7 +83,7 @@ QString formatOutcome(const StepOutcome& outcome)
 			text += QString("  " + QCoreApplication::translate("MainWindow", "Hazard %1 in %2 (%3)"))
 				.arg(hazardName(event.status))
 				.arg(dataUnitName(event.unit))
-				.arg(registerLabel(event.reg));
+				.arg(registerLabel(event.reg, sim.registersAsNumbers()));
 			break;
 		case SimulationEventKind::BranchTakenStall:
 			text += "  " + QCoreApplication::translate("MainWindow", "Branch Taken Stall");
@@ -125,7 +138,7 @@ void MainWindow::stepOnce()
 	clearEventHighlight();
 	sim_.setRestart(false);
 	const StepOutcome outcome = sim_.step();
-	sim_.setStatusText(formatOutcome(outcome).toStdString());
+	sim_.setStatusText(formatOutcome(outcome, sim_).toStdString());
 	if (outcome.state == StepState::WaitingForInput)
 	{
 		autoResume_ = false;
@@ -150,7 +163,7 @@ void MainWindow::stepMulti()
 	clearEventHighlight();
 	sim_.setRestart(false);
 	const StepOutcome outcome = sim_.stepMulti(sim_.multiSteps());
-	sim_.setStatusText(formatOutcome(outcome).toStdString());
+	sim_.setStatusText(formatOutcome(outcome, sim_).toStdString());
 	if (outcome.state == StepState::WaitingForInput)
 	{
 		autoResume_ = false;

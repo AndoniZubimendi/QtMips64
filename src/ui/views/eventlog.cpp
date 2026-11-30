@@ -2,6 +2,7 @@
 #include "views.h"
 
 #include "event_log.h"
+#include "register_names.h"
 #include "simulator.h"
 
 #include <QAbstractTableModel>
@@ -46,10 +47,21 @@ QString hazardName(const PipelineStatus status)
 	}
 }
 
-QString registerName(const int reg)
+QString registerName(const int reg, const bool registersAsNumbers)
 {
 	if (reg < 0) return QString();
-	return reg < 32 ? QString("R%1").arg(reg) : QString("F%1").arg(reg - 32);
+	if (reg >= 32) return QString("F%1").arg(reg - 32);
+	if (registersAsNumbers) return QString("R%1").arg(reg);
+
+	char buffer[32];
+	qtmips64::registerName(reg, buffer, false);
+	QString name = QString::fromLatin1(buffer).trimmed();
+	if (name.endsWith(QLatin1Char('=')))
+	{
+		name.chop(1);
+		name = name.trimmed();
+	}
+	return name;
 }
 
 QString eventType(const SimulationEvent& event)
@@ -264,7 +276,7 @@ void EventLogView::refresh()
 		row.address = entry.address;
 		row.type = eventType(entry.event);
 		row.unit = unitName(entry.event.unit);
-		row.reg = registerName(entry.event.reg);
+		row.reg = registerName(entry.event.reg, sim_->registersAsNumbers());
 		row.detail = eventDetail(entry.event);
 		row.color = eventColor(entry.event.kind);
 		rows.push_back(std::move(row));

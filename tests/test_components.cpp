@@ -135,6 +135,16 @@ void testPackingAndParser()
 	registerName(1, buffer, true);
 	check(std::string(buffer) == "R1=  ",
 	      "registerName debe usar el número cuando se solicita");
+
+	registerName(2, buffer, false);
+	check(std::string(buffer) == "$v0=  ",
+	      "registerName debe mantener nombres convencionales para v0");
+	registerName(4, buffer, false);
+	check(std::string(buffer) == "$a0=  ",
+	      "registerName debe mantener nombres convencionales para a0");
+	registerName(29, buffer, false);
+	check(std::string(buffer) == "$sp=  ",
+	      "registerName debe mantener nombres convencionales para sp");
 }
 
 void testMachine()
