@@ -19,7 +19,7 @@ jobs:
       - name: Instalar dependencias
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build qt6-base-dev libgl1-mesa-dev
+          sudo apt-get install -y ninja-build qt6-base-dev qt6-l10n-tools libgl1-mesa-dev
 
       - name: Configurar
         run: >
@@ -53,7 +53,7 @@ jobs:
       - name: Instalar dependencias
         run: |
           sudo apt-get update
-          sudo apt-get install -y ninja-build qt6-base-dev libgl1-mesa-dev
+          sudo apt-get install -y ninja-build qt6-base-dev qt6-l10n-tools libgl1-mesa-dev
 
       - name: Configurar con ASan/UBSan
         run: >
