@@ -5,6 +5,7 @@
 #include "simulator.h"
 
 #include <QAbstractTableModel>
+#include <QCoreApplication>
 #include <QCheckBox>
 #include <QColor>
 #include <QHBoxLayout>
@@ -41,7 +42,7 @@ QString hazardName(const PipelineStatus status)
 	case PipelineStatus::Raw: return "RAW";
 	case PipelineStatus::Waw: return "WAW";
 	case PipelineStatus::War: return "WAR";
-	default: return "Atasco";
+	default: return QCoreApplication::translate("EventLog", "Stall");
 	}
 }
 
@@ -66,7 +67,7 @@ QString eventType(const SimulationEvent& event)
 	case SimulationEventKind::NoSuchDataMemory: return "Error";
 	case SimulationEventKind::MisalignedMemory: return "Error";
 	}
-	return "Evento";
+	return QCoreApplication::translate("EventLog", "Event");
 }
 
 QString eventDetail(const SimulationEvent& event)
@@ -75,13 +76,13 @@ QString eventDetail(const SimulationEvent& event)
 	{
 	case SimulationEventKind::DataHazard: return "Conflicto de datos";
 	case SimulationEventKind::BranchTakenStall: return "Salto tomado";
-	case SimulationEventKind::BranchMispredictionStall: return "Predicción fallida";
+	case SimulationEventKind::BranchMispredictionStall: return QCoreApplication::translate("EventLog", "Misprediction");
 	case SimulationEventKind::StructuralStall: return "Recurso ocupado";
-	case SimulationEventKind::NoSuchCodeMemory: return "No existe esa dirección de código";
+	case SimulationEventKind::NoSuchCodeMemory: return QCoreApplication::translate("EventLog", "No such code address");
 	case SimulationEventKind::IntegerOverflow: return "Desbordamiento de entero";
-	case SimulationEventKind::DivideByZero: return "División por cero";
+	case SimulationEventKind::DivideByZero: return QCoreApplication::translate("EventLog", "Division by zero");
 	case SimulationEventKind::UninitializedMemory: return "Memoria no inicializada";
-	case SimulationEventKind::NoSuchDataMemory: return "No existe esa dirección de datos";
+	case SimulationEventKind::NoSuchDataMemory: return QCoreApplication::translate("EventLog", "No such data address");
 	case SimulationEventKind::MisalignedMemory: return "Acceso de memoria mal alineado";
 	}
 	return QString();
@@ -168,11 +169,11 @@ public:
 			return {};
 		switch (section)
 		{
-		case 0: return "Ciclo";
-		case 1: return "Tipo";
-		case 2: return "Unidad";
-		case 3: return "Registro";
-		case 4: return "Detalle";
+		case 0: return QCoreApplication::translate("EventLog", "Cycle");
+		case 1: return QCoreApplication::translate("EventLog", "Type");
+		case 2: return QCoreApplication::translate("EventLog", "Unit");
+		case 3: return QCoreApplication::translate("EventLog", "Register");
+		case 4: return QCoreApplication::translate("EventLog", "Detail");
 		}
 		return {};
 	}
@@ -194,15 +195,15 @@ EventLogView::EventLogView(Simulator* sim, QWidget* parent)
 	table_->horizontalHeader()->setStretchLastSection(true);
 	table_->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
 
-	hazardsFilter_ = new QCheckBox("Atascos", this);
+	hazardsFilter_ = new QCheckBox(QCoreApplication::translate("EventLog", "Hazards"), this);
 	hazardsFilter_->setChecked(true);
-	branchesFilter_ = new QCheckBox("Saltos", this);
+	branchesFilter_ = new QCheckBox(QCoreApplication::translate("EventLog", "Branches"), this);
 	branchesFilter_->setChecked(true);
-	structuralFilter_ = new QCheckBox("Estructurales", this);
+	structuralFilter_ = new QCheckBox(QCoreApplication::translate("EventLog", "Structural"), this);
 	structuralFilter_->setChecked(true);
-	errorsFilter_ = new QCheckBox("Errores", this);
+	errorsFilter_ = new QCheckBox(QCoreApplication::translate("EventLog", "Errors"), this);
 	errorsFilter_->setChecked(true);
-	clearButton_ = new QPushButton("Limpiar", this);
+	clearButton_ = new QPushButton(QCoreApplication::translate("EventLog", "Clear"), this);
 
 	auto* filters = new QHBoxLayout;
 	filters->addWidget(hazardsFilter_);

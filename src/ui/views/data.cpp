@@ -116,8 +116,8 @@ protected:
 
 		if (event->button() == Qt::LeftButton)
 		{
-			HexValueDialog dialog(this, "Cambiar Memoria de Datos",
-			                      "Dirección:", word64ToHex(pack(&sim_->cpu().data[address])),
+			HexValueDialog dialog(this, tr("Change Data Memory"),
+			                      tr("Address:"), word64ToHex(pack(&sim_->cpu().data[address])),
 			                      16);
 			if (dialog.exec() != QDialog::Accepted) return;
 			const auto value = strtoint64(
@@ -133,8 +133,8 @@ protected:
 			double test = atof(current.toLatin1().constData());
 			if (number.u != 0 && test == 0.0) return;
 
-			DoubleValueDialog dialog(this, "Cambiar Memoria de Datos (FP)",
-			                         "Dirección:", current);
+			DoubleValueDialog dialog(this, tr("Change Data Memory (FP)"),
+			                         tr("Address:"), current);
 			if (dialog.exec() != QDialog::Accepted) return;
 			number.d = atof(dialog.value().toLatin1().constData());
 			sim_->writeData64(address, number.u);

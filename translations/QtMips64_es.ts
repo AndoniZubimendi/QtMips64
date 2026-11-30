@@ -1,0 +1,564 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="es">
+<context>
+    <name>EventLog</name>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="45"/>
+        <source>Stall</source>
+        <translation>Atasco</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="70"/>
+        <source>Event</source>
+        <translation>Evento</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="79"/>
+        <source>Misprediction</source>
+        <translation>Predicción fallida</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="81"/>
+        <source>No such code address</source>
+        <translation>No existe esa dirección de código</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="83"/>
+        <source>Division by zero</source>
+        <translation>División por cero</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="85"/>
+        <source>No such data address</source>
+        <translation>No existe esa dirección de datos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="172"/>
+        <source>Cycle</source>
+        <translation>Ciclo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="173"/>
+        <source>Type</source>
+        <translation>Tipo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="174"/>
+        <source>Unit</source>
+        <translation>Unidad</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="175"/>
+        <source>Register</source>
+        <translation>Registro</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="176"/>
+        <source>Detail</source>
+        <translation>Detalle</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="198"/>
+        <source>Hazards</source>
+        <translation>Atascos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="200"/>
+        <source>Branches</source>
+        <translation>Saltos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="202"/>
+        <source>Structural</source>
+        <translation>Estructurales</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="204"/>
+        <source>Errors</source>
+        <translation>Errores</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="206"/>
+        <source>Clear</source>
+        <translation>Limpiar</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="62"/>
+        <source>Waiting for input</source>
+        <translation>Esperando Entrada</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="70"/>
+        <source>Hazard %1 in %2 (%3)</source>
+        <translation>Atasco %1 en %2 (%3)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="76"/>
+        <source>Branch Taken Stall</source>
+        <translation>Atasco Branch Taken</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="79"/>
+        <source>Branch Misprediction Stall</source>
+        <translation>Atasco Branch Misprediction</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="82"/>
+        <source>Structural Stall in %1</source>
+        <translation>Atasco Estructural en %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="86"/>
+        <source>That code address does not exist!</source>
+        <translation>No existe esa dirección de código!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="89"/>
+        <source>Integer overflow!</source>
+        <translation>Desbordamiento de número entero!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="92"/>
+        <source>Division by zero in DIV!</source>
+        <translation>División por Cero en DIV!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="95"/>
+        <source>Uninitialized memory in MEM!</source>
+        <translation>Memoria no inicializada en MEM!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="98"/>
+        <source>That data address does not exist!</source>
+        <translation>No existe esa dirección de datos!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="101"/>
+        <source>Fatal Error - misaligned LOAD/STORE memory!</source>
+        <translation>Error Fatal - LOAD/STORE de memoria mal alineado!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="107"/>
+        <source>Simulation finished</source>
+        <translation>Simulación finalizada</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="108"/>
+        <source>Ready</source>
+        <translation>Listo</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::ArchitectureDialog</name>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="175"/>
+        <source>Configure Architecture</source>
+        <translation>Configurar Arquitectura</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="199"/>
+        <source>Code Address Bus</source>
+        <translation>Bus de Direcciones de Código</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="200"/>
+        <source>Data Address Bus</source>
+        <translation>Bus de Direcciones de Datos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="201"/>
+        <source>FP Adder Latency</source>
+        <translation>Latencia del Sumador PF</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="202"/>
+        <source>Multiplier Latency</source>
+        <translation>Latencia del Multiplicador</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="203"/>
+        <source>Divider Latency</source>
+        <translation>Latencia del Divisor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="205"/>
+        <source>Warning: This will cause a Reset!</source>
+        <translation>Advertencia: Esto causará un Reset!</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::CyclesView</name>
+    <message>
+        <location filename="../src/ui/views/cycles.cpp" line="229"/>
+        <source>Instruction</source>
+        <translation>Instrucción</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::DataCanvas</name>
+    <message>
+        <location filename="../src/ui/views/data.cpp" line="120"/>
+        <source>Change Data Memory</source>
+        <translation>Cambiar Memoria de Datos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/data.cpp" line="121"/>
+        <location filename="../src/ui/views/data.cpp" line="138"/>
+        <source>Address:</source>
+        <translation>Dirección:</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/data.cpp" line="137"/>
+        <source>Change Data Memory (FP)</source>
+        <translation>Cambiar Memoria de Datos (FP)</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::EditorView</name>
+    <message>
+        <location filename="../src/ui/views/editor.cpp" line="321"/>
+        <source>Line %1, column %2: %3</source>
+        <translation>Línea %1, columna %2: %3</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::IntegerValueDialog</name>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="66"/>
+        <source>Decimal (can be negative) or hexadecimal with 0x prefix.</source>
+        <translation>Decimal (puede ser negativo) o hexadecimal con prefijo 0x.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="127"/>
+        <source>Invalid value</source>
+        <translation>Valor inválido</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/dialogs.cpp" line="128"/>
+        <source>Enter a decimal number (can be negative) or a hexadecimal number with 0x prefix that fits in 64 bits.</source>
+        <translation>Ingrese un número decimal (puede ser negativo) o un hexadecimal con prefijo 0x que entre en 64 bits.</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::MainWindow</name>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="38"/>
+        <location filename="../src/ui/mainwindow.cpp" line="407"/>
+        <source>QtMips64 - MIPS64 Processor Simulator (port of WinMIPS64)</source>
+        <translation>QtMips64 - Simulador de Procesador MIPS64 (port de WinMIPS64)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="91"/>
+        <source>Open MIPS64 Program</source>
+        <translation>Abrir programa MIPS64</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="130"/>
+        <source>No file to reload</source>
+        <translation>No hay archivo para recargar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="345"/>
+        <source>Cycles: %1   PC: 0x%2</source>
+        <translation>Ciclos: %1   PC: 0x%2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="356"/>
+        <source>History: %1/%2</source>
+        <translation>Historial: %1/%2</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="416"/>
+        <source>Unknown error.</source>
+        <translation>Error desconocido.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="58"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="484"/>
+        <source>Ready</source>
+        <translation>Listo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="75"/>
+        <source>&amp;Open...</source>
+        <translation>&amp;Abrir...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="80"/>
+        <source>&amp;Save</source>
+        <translation>&amp;Guardar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="100"/>
+        <source>&amp;Assemble</source>
+        <translation>&amp;Ensamblar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="135"/>
+        <source>Complete &amp;Reset</source>
+        <translation>Reset &amp;Completo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="140"/>
+        <source>Re&amp;load</source>
+        <translation>Re&amp;cargar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="159"/>
+        <source>Advance &amp;Cycle</source>
+        <translation>A&amp;vanzar Ciclo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="164"/>
+        <source>Multi &amp;Cycle</source>
+        <translation>Multi &amp;Ciclo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="169"/>
+        <source>Run &amp;Until</source>
+        <translation>Ejecutar &amp;Hasta</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="183"/>
+        <source>Multi-&amp;Step...</source>
+        <translation>Multi-P&amp;aso...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="187"/>
+        <source>Enable &amp;Forwarding</source>
+        <translation>Activar &amp;Forwarding</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="192"/>
+        <source>Enable &amp;Branch Target Buffer</source>
+        <translation>Activar &amp;Branch Target Buffer</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="197"/>
+        <source>Enable &amp;Delay Slot</source>
+        <translation>Activar &amp;Delay Slot</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="202"/>
+        <source>Show &amp;Registers as Numbers</source>
+        <translation>Activar &amp;Registros como números</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="235"/>
+        <source>E&amp;xecute</source>
+        <translation>E&amp;jecutar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="292"/>
+        <source>&amp;Help</source>
+        <translation>A&amp;yuda</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="295"/>
+        <source>Tools</source>
+        <translation>Herramientas</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="335"/>
+        <source>Code</source>
+        <translation>Código</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="336"/>
+        <source>Editor</source>
+        <translation>Editor</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="347"/>
+        <source>Registers</source>
+        <translation>Registros</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="348"/>
+        <source>Data Memory</source>
+        <translation>Memoria de Datos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="349"/>
+        <source>Statistics</source>
+        <translation>Estadísticas</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="350"/>
+        <source>Pipeline</source>
+        <translation>Pipeline</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="351"/>
+        <source>Cycles</source>
+        <translation>Ciclos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="352"/>
+        <source>Terminal</source>
+        <translation>Terminal</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="353"/>
+        <source>Events</source>
+        <translation>Eventos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="485"/>
+        <source>History: 0/0</source>
+        <translation>Historial: 0/0</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="489"/>
+        <source>Position in cycle history</source>
+        <translation>Posición en el historial de ciclos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="173"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="238"/>
+        <source>Running simulation</source>
+        <translation>Ejecutando Simulación</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="186"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="234"/>
+        <source>Simulation stopped by user</source>
+        <translation>Simulación detenida por el usuario</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="215"/>
+        <source>Simulation stopped after %1 cycles - Waiting for input</source>
+        <translation>Simulación detenida luego de %1 ciclos - Esperando Entrada</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="224"/>
+        <source>Simulation finished after %1 cycles</source>
+        <translation>Simulación finalizada luego de %1 ciclos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="229"/>
+        <source>Breakpoint reached after %1 cycles</source>
+        <translation>Break-Point alcanzado luego de %1 ciclos</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::RegistersCanvas</name>
+    <message>
+        <location filename="../src/ui/views/registers.cpp" line="152"/>
+        <source>Floating Point Register</source>
+        <translation>Registro de Punto Flotante</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/registers.cpp" line="161"/>
+        <source>Register</source>
+        <translation>Registro</translation>
+    </message>
+</context>
+<context>
+    <name>qtmips64::StatsView</name>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="50"/>
+        <source>Execution</source>
+        <translation>Ejecución</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="53"/>
+        <source>Cycle</source>
+        <translation>Ciclo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="53"/>
+        <source>Cycles</source>
+        <translation>Ciclos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="56"/>
+        <source>Instruction</source>
+        <translation>Instrucción</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="56"/>
+        <source>Instructions</source>
+        <translation>Instrucciones</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="59"/>
+        <source>Cycles Per Instruction (CPI)</source>
+        <translation>Ciclos Por Instrucción (CPI)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="64"/>
+        <source>Stalls</source>
+        <translation>Atascos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="66"/>
+        <source>RAW Stall</source>
+        <translation>Atasco RAW</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="66"/>
+        <source>RAW Stalls</source>
+        <translation>Atascos RAW</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="68"/>
+        <source>WAW Stall</source>
+        <translation>Atasco WAW</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="68"/>
+        <source>WAW Stalls</source>
+        <translation>Atascos WAW</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="70"/>
+        <source>WAR Stall</source>
+        <translation>Atasco WAR</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="70"/>
+        <source>WAR Stalls</source>
+        <translation>Atascos WAR</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="72"/>
+        <source>Structural Stall</source>
+        <translation>Atasco Estructural</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="72"/>
+        <source>Structural Stalls</source>
+        <translation>Atascos Estructurales</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="74"/>
+        <source>Branch Taken Stall</source>
+        <translation>Atasco Branch Taken</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="74"/>
+        <source>Branch Taken Stalls</source>
+        <translation>Atascos Branch Taken</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="76"/>
+        <source>Branch Misprediction Stall</source>
+        <translation>Atasco Branch Misprediction</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="76"/>
+        <source>Branch Misprediction Stalls</source>
+        <translation>Atascos Branch Misprediction</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/stats.cpp" line="78"/>
+        <source>Code Size</source>
+        <translation>Tamaño del Código</translation>
+    </message>
+</context>
+</TS>

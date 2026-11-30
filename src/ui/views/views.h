@@ -137,6 +137,7 @@ private:
 
 class StatsView : public QTextBrowser
 {
+	Q_OBJECT
 public:
 	explicit StatsView(Simulator* sim, QWidget* parent = nullptr);
 	void refresh();

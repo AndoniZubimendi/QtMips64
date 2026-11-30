@@ -354,8 +354,8 @@ fin:
 		std::string error;
 		check(sim.loadFile(path, &error) == LoadResult::SecondPassError,
 		      "caracterización: daddi con registro como inmediato debe fallar en 2da pasada");
-		check(error.find("línea 3") != std::string::npos,
-		      "caracterización: el error debe indicar la línea 3");
+		check(error.find("line 3") != std::string::npos,
+		      "characterization: the error must indicate line 3");
 		std::filesystem::remove(path);
 	}
 

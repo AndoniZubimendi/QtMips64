@@ -150,7 +150,7 @@ void Simulator::goToSnapshot(const std::size_t index)
 	snapshotCursor_ = index;
 	restoreSnapshot(snapshots_[snapshotCursor_]);
 	statusText_ = "Ciclo " + std::to_string(runner_.stats().cycles) +
-		" (histórico)";
+		" (history)";
 }
 
 bool Simulator::goToCycle(const unsigned cycle)

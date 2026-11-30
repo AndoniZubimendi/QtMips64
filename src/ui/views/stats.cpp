@@ -47,35 +47,35 @@ void StatsView::refresh()
 
 	QString html;
 	html += "<pre style=\"font-family:'DejaVu Sans Mono','Courier New',monospace; margin:4px;\">";
-	html += "<span style=\"color:#c00000;font-weight:bold;\"> Ejecución</span>\n";
+	html += "<span style=\"color:#c00000;font-weight:bold;\"> " + tr("Execution") + "</span>\n";
 	html += QString(" %1 %2\n")
 		.arg(stats.cycles)
-		.arg(stats.cycles == 1 ? "Ciclo" : "Ciclos");
+		.arg(stats.cycles == 1 ? tr("Cycle") : tr("Cycles"));
 	html += QString(" %1 %2\n")
 		.arg(stats.instructions)
-		.arg(stats.instructions == 1 ? "Instrucción" : "Instrucciones");
+		.arg(stats.instructions == 1 ? tr("Instruction") : tr("Instructions"));
 	if (stats.instructions > 0)
 	{
-		html += QString(" %1 Ciclos Por Instrucción (CPI)\n")
+		html += QString(" %1 " + tr("Cycles Per Instruction (CPI)") + "\n")
 			.arg(QString::number(static_cast<double>(stats.cycles) /
 			                     stats.instructions, 'f', 3));
 	}
 
-	html += "<span style=\"color:#c00000;font-weight:bold;\"> Atascos</span>\n";
+	html += "<span style=\"color:#c00000;font-weight:bold;\"> " + tr("Stalls") + "</span>\n";
 	html += QString(" %1 %2\n").arg(stats.raw_stalls)
-		.arg(stats.raw_stalls == 1 ? "Atasco RAW" : "Atascos RAW");
+		.arg(stats.raw_stalls == 1 ? tr("RAW Stall") : tr("RAW Stalls"));
 	html += QString(" %1 %2\n").arg(stats.waw_stalls)
-		.arg(stats.waw_stalls == 1 ? "Atasco WAW" : "Atascos WAW");
+		.arg(stats.waw_stalls == 1 ? tr("WAW Stall") : tr("WAW Stalls"));
 	html += QString(" %1 %2\n").arg(stats.war_stalls)
-		.arg(stats.war_stalls == 1 ? "Atasco WAR" : "Atascos WAR");
+		.arg(stats.war_stalls == 1 ? tr("WAR Stall") : tr("WAR Stalls"));
 	html += QString(" %1 %2\n").arg(stats.structural_stalls)
-		.arg(stats.structural_stalls == 1 ? "Atasco Estructural" : "Atascos Estructurales");
+		.arg(stats.structural_stalls == 1 ? tr("Structural Stall") : tr("Structural Stalls"));
 	html += QString(" %1 %2\n").arg(stats.branch_taken_stalls)
-		.arg(stats.branch_taken_stalls == 1 ? "Atasco Branch Taken" : "Atascos Branch Taken");
+		.arg(stats.branch_taken_stalls == 1 ? tr("Branch Taken Stall") : tr("Branch Taken Stalls"));
 	html += QString(" %1 %2\n").arg(stats.branch_misprediction_stalls)
-		.arg(stats.branch_misprediction_stalls == 1 ? "Atasco Branch Misprediction" : "Atascos Branch Misprediction");
+		.arg(stats.branch_misprediction_stalls == 1 ? tr("Branch Misprediction Stall") : tr("Branch Misprediction Stalls"));
 
-	html += "<span style=\"color:#c00000;font-weight:bold;\"> Tamaño del Código</span>\n";
+	html += "<span style=\"color:#c00000;font-weight:bold;\"> " + tr("Code Size") + "</span>\n";
 	html += QString(" %1 Bytes\n").arg(sim_->assembledCodeSize());
 	html += "</pre>";
 

@@ -107,7 +107,7 @@ LoadResult Assembler::assemble(std::istream& asmfile)
 	if (!parsed.diagnostics.empty())
 	{
 		const Diagnostic& diagnostic = parsed.diagnostics.front();
-		parseError_ = "Pasada 1 - Error en línea " +
+		parseError_ = "Pasada 1 - Error en line " +
 			std::to_string(diagnostic.location.line) + "\n" + diagnostic.message;
 		return LoadResult::FirstPassError;
 	}
@@ -119,8 +119,8 @@ LoadResult Assembler::assemble(std::istream& asmfile)
 		const bool firstPass =
 			diagnostic.message.find("desconocida") != std::string::npos ||
 			diagnostic.message.find("duplicada") != std::string::npos;
-		parseError_ = (firstPass ? "Pasada 1 - Error en línea " :
-		                            "Pasada 2 - Error en línea ") +
+		parseError_ = (firstPass ? "Pasada 1 - Error en line " :
+		                            "Pasada 2 - Error en line ") +
 			std::to_string(diagnostic.location.line) + "\n" + diagnostic.message;
 		return firstPass ? LoadResult::FirstPassError : LoadResult::SecondPassError;
 	}
@@ -445,7 +445,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 
 	if (errors)
 	{
-		parseError_ = "Pasada 1 - Error en línea " + std::to_string(errorLine);
+		parseError_ = "Pasada 1 - Error en line " + std::to_string(errorLine);
 		if (!errorDetail.empty()) parseError_ += "\n" + errorDetail;
 		return LoadResult::FirstPassError;
 	}
@@ -867,7 +867,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 
 	if (errors)
 	{
-		parseError_ = "Pasada 2 - Error en línea " + std::to_string(errorLine);
+		parseError_ = "Pasada 2 - Error en line " + std::to_string(errorLine);
 		if (!errorDetail.empty())
 			parseError_ += "\n" + errorDetail;
 		else

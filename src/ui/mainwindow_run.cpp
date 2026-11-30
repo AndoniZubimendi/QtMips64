@@ -5,6 +5,7 @@
 
 #include "views/views.h"
 
+#include <QCoreApplication>
 #include <QDockWidget>
 #include <QTimer>
 
@@ -58,7 +59,7 @@ QString registerLabel(const int reg)
 QString formatOutcome(const StepOutcome& outcome)
 {
 	if (outcome.state == StepState::WaitingForInput)
-		return "Esperando Entrada";
+		return QCoreApplication::translate("MainWindow", "Waiting for input");
 
 	QString text;
 	for (const SimulationEvent& event : outcome.events)
@@ -66,45 +67,45 @@ QString formatOutcome(const StepOutcome& outcome)
 		switch (event.kind)
 		{
 		case SimulationEventKind::DataHazard:
-			text += QString("  Atasco %1 en %2 (%3)")
+			text += QString("  " + QCoreApplication::translate("MainWindow", "Hazard %1 in %2 (%3)"))
 				.arg(hazardName(event.status))
 				.arg(dataUnitName(event.unit))
 				.arg(registerLabel(event.reg));
 			break;
 		case SimulationEventKind::BranchTakenStall:
-			text += "  Atasco Branch Taken";
+			text += "  " + QCoreApplication::translate("MainWindow", "Branch Taken Stall");
 			break;
 		case SimulationEventKind::BranchMispredictionStall:
-			text += "  Atasco Branch Misprediction";
+			text += "  " + QCoreApplication::translate("MainWindow", "Branch Misprediction Stall");
 			break;
 		case SimulationEventKind::StructuralStall:
-			text += QString("  Atasco Estructural en %1")
+			text += QString("  " + QCoreApplication::translate("MainWindow", "Structural Stall in %1"))
 				.arg(structuralUnitName(event.unit));
 			break;
 		case SimulationEventKind::NoSuchCodeMemory:
-			text += "  No existe esa dirección de código!";
+			text += "  " + QCoreApplication::translate("MainWindow", "That code address does not exist!");
 			break;
 		case SimulationEventKind::IntegerOverflow:
-			text += "  Desbordamiento de número entero!";
+			text += "  " + QCoreApplication::translate("MainWindow", "Integer overflow!");
 			break;
 		case SimulationEventKind::DivideByZero:
-			text += "  División por Cero en DIV!";
+			text += "  " + QCoreApplication::translate("MainWindow", "Division by zero in DIV!");
 			break;
 		case SimulationEventKind::UninitializedMemory:
-			text += "  Memoria no inicializada en MEM!";
+			text += "  " + QCoreApplication::translate("MainWindow", "Uninitialized memory in MEM!");
 			break;
 		case SimulationEventKind::NoSuchDataMemory:
-			text += "  No existe esa dirección de datos!";
+			text += "  " + QCoreApplication::translate("MainWindow", "That data address does not exist!");
 			break;
 		case SimulationEventKind::MisalignedMemory:
-			text += "  Error Fatal - LOAD/STORE de memoria mal alineado!";
+			text += "  " + QCoreApplication::translate("MainWindow", "Fatal Error - misaligned LOAD/STORE memory!");
 			break;
 		}
 	}
 
 	if (!text.isEmpty()) return text;
-	if (outcome.state == StepState::Halted) return "Simulación finalizada";
-	return "Listo";
+	if (outcome.state == StepState::Halted) return QCoreApplication::translate("MainWindow", "Simulation finished");
+	return QCoreApplication::translate("MainWindow", "Ready");
 }
 
 } // namespace
@@ -169,7 +170,7 @@ void MainWindow::startRun()
 	autoResume_ = true;
 	sim_.setSimulationRunning(true);
 	sim_.setRestart(false);
-	sim_.setStatusText("Ejecutando Simulación");
+	sim_.setStatusText(tr("Running simulation").toStdString());
 	syncActions();
 	refreshStatus();
 	runTimer_->start(0);
@@ -182,7 +183,7 @@ void MainWindow::stopRun()
 	autoResume_ = false;
 	sim_.setRestart(false);
 	runTimer_->stop();
-	finishRun("Simulación detenida por el usuario");
+	finishRun(tr("Simulation stopped by user"));
 }
 
 void MainWindow::runTick()
@@ -211,7 +212,7 @@ void MainWindow::runTick()
 	{
 		sim_.setRestart(true);
 		autoResume_ = true;
-		finishRun(QString("Simulación detenida luego de %1 ciclos - Esperando Entrada")
+		finishRun(QString(tr("Simulation stopped after %1 cycles - Waiting for input"))
 			.arg(sim_.stats().cycles));
 		ioDock_->show();
 		ioDock_->raise();
@@ -220,21 +221,21 @@ void MainWindow::runTick()
 	else if (outcome.state == StepState::Halted || sim_.halted())
 	{
 		autoResume_ = false;
-		finishRun(QString("Simulación finalizada luego de %1 ciclos").arg(sim_.stats().cycles));
+		finishRun(QString(tr("Simulation finished after %1 cycles")).arg(sim_.stats().cycles));
 	}
 	else if (breakpoint)
 	{
 		autoResume_ = false;
-		finishRun(QString("Break-Point alcanzado luego de %1 ciclos").arg(sim_.stats().cycles));
+		finishRun(QString(tr("Breakpoint reached after %1 cycles")).arg(sim_.stats().cycles));
 	}
 	else if (stopRequested_)
 	{
 		autoResume_ = false;
-		finishRun("Simulación detenida por el usuario");
+		finishRun(tr("Simulation stopped by user"));
 	}
 	else
 	{
-		sim_.setStatusText("Ejecutando Simulación");
+		sim_.setStatusText(tr("Running simulation").toStdString());
 		refreshAll(true);
 	}
 }

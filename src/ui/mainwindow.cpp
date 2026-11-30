@@ -35,7 +35,7 @@ MainWindow::MainWindow(const QString& initialFile, QWidget* parent)
 	: QMainWindow(parent)
 {
 	setAcceptDrops(true);
-	setWindowTitle("QtMips64 - Simulador de Procesador MIPS64 (port de WinMIPS64)");
+	setWindowTitle(tr("QtMips64 - MIPS64 Processor Simulator (port of WinMIPS64)"));
 	resize(1360, 900);
 
 	loadSettings();
@@ -88,7 +88,7 @@ void MainWindow::openFileDialog()
 	if (running_ || sim_.waitingForInput()) return;
 
 	const QString path = QFileDialog::getOpenFileName(
-		this, "Abrir programa MIPS64", lastDir_,
+		this, tr("Open MIPS64 Program"), lastDir_,
 		"Programas MIPS (*.s *.asm);;Todos los archivos (*)");
 	if (path.isEmpty()) return;
 	loadFileInternal(path);
@@ -127,7 +127,7 @@ void MainWindow::reloadFile()
 	if (running_) return;
 	if (sim_.lastFile().empty())
 	{
-		sim_.setStatusText("No hay archivo para recargar");
+		sim_.setStatusText(tr("No file to reload").toStdString());
 		refreshStatus();
 		return;
 	}
@@ -342,7 +342,7 @@ void MainWindow::refreshStatus()
 		statusBar()->showMessage(fromUtf8(sim_.statusText()));
 	if (cycleLabel_)
 	{
-		cycleLabel_->setText(QString("Ciclos: %1   PC: 0x%2")
+		cycleLabel_->setText(QString(tr("Cycles: %1   PC: 0x%2"))
 			.arg(sim_.stats().cycles)
 			.arg(sim_.cpu().PC, 0, 16));
 	}
@@ -353,7 +353,7 @@ void MainWindow::refreshStatus()
 		historySlider_->setRange(0, qMax(0, last));
 		historySlider_->setValue(static_cast<int>(sim_.timeTravelPosition()));
 		historySlider_->setEnabled(!running_ && !sim_.waitingForInput() && last > 0);
-		historyLabel_->setText(QString("Historial: %1/%2")
+		historyLabel_->setText(QString(tr("History: %1/%2"))
 			.arg(sim_.stats().cycles)
 			.arg(sim_.timeTravelLastCycle()));
 	}
@@ -404,7 +404,7 @@ void MainWindow::syncActions() const {
 
 void MainWindow::updateTitle()
 {
-	QString title = "QtMips64 - Simulador de Procesador MIPS64 (port de WinMIPS64)";
+	QString title = tr("QtMips64 - MIPS64 Processor Simulator (port of WinMIPS64)");
 	if (!sim_.lastFile().empty())
 		title += " - " + fromPath(sim_.lastFile());
 	setWindowTitle(title);
@@ -413,7 +413,7 @@ void MainWindow::updateTitle()
 void MainWindow::showError(const QString& text)
 {
 	QMessageBox::warning(this, "QtMips64",
-	                     text.isEmpty() ? "Error desconocido." : text);
+	                     text.isEmpty() ? tr("Unknown error.") : text);
 }
 
 void MainWindow::closeEvent(QCloseEvent* event)

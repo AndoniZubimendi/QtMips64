@@ -55,7 +55,7 @@ void MainWindow::loadSettings()
 		sim_.setBranchTargetBuffer(false);
 	sim_.setRegistersAsNumbers(settings.value("options/registerNumbers", false).toBool());
 	sim_.setMultiSteps(qBound(2, settings.value("options/multi", 5).toInt(), 100000000));
-	sim_.setStatusText("Listo");
+	sim_.setStatusText(tr("Ready").toStdString());
 
 	lastDir_ = settings.value("files/lastDir").toString();
 	if (lastDir_.isEmpty())
@@ -72,12 +72,12 @@ void MainWindow::createActions()
 		return QIcon::fromTheme(QString::fromLatin1(name), style()->standardIcon(fallback));
 	};
 
-	openAction_ = makeAction("&Abrir...");
+	openAction_ = makeAction(tr("&Open..."));
 	openAction_->setIcon(themeIcon("document-open", QStyle::SP_DialogOpenButton));
 	openAction_->setShortcut(QKeySequence("Ctrl+O"));
 	connect(openAction_, &QAction::triggered, this, &MainWindow::openFileDialog);
 
-	saveAction_ = makeAction("&Guardar");
+	saveAction_ = makeAction(tr("&Save"));
 	saveAction_->setIcon(themeIcon("document-save", QStyle::SP_DialogSaveButton));
 	saveAction_->setShortcut(QKeySequence("Ctrl+S"));
 	connect(saveAction_, &QAction::triggered, this, [this]() {
@@ -97,7 +97,7 @@ void MainWindow::createActions()
 		}
 	});
 
-	assembleAction_ = makeAction("&Ensamblar");
+	assembleAction_ = makeAction(tr("&Assemble"));
 	assembleAction_->setIcon(themeIcon("run-build", QStyle::SP_FileDialogDetailedView));
 	assembleAction_->setShortcut(QKeySequence("Ctrl+E"));
 	connect(assembleAction_, &QAction::triggered, this, [this]() {
@@ -113,7 +113,7 @@ void MainWindow::createActions()
 		{
 			const QString message = QString::fromStdString(error.empty() ? sim_.errorText() : error);
 			showError(message);
-			static const QRegularExpression re(QStringLiteral("línea (\\d+)"));
+			static const QRegularExpression re(QStringLiteral("line (\\d+)"));
 			const auto match = re.match(message);
 			if (match.hasMatch())
 				editorView_->setErrorLine(match.captured(1).toInt());
@@ -132,12 +132,12 @@ void MainWindow::createActions()
 	resetAction_->setShortcut(QKeySequence("Ctrl+R"));
 	connect(resetAction_, &QAction::triggered, this, &MainWindow::resetMachine);
 
-	fullResetAction_ = makeAction("Reset &Completo");
+	fullResetAction_ = makeAction(tr("Complete &Reset"));
 	fullResetAction_->setIcon(themeIcon("edit-clear", QStyle::SP_DialogResetButton));
 	fullResetAction_->setShortcut(QKeySequence("Ctrl+F"));
 	connect(fullResetAction_, &QAction::triggered, this, &MainWindow::fullResetMachine);
 
-	reloadAction_ = makeAction("Re&cargar");
+	reloadAction_ = makeAction(tr("Re&load"));
 	reloadAction_->setIcon(themeIcon("document-revert", QStyle::SP_BrowserReload));
 	reloadAction_->setShortcut(QKeySequence(Qt::Key_F10));
 	connect(reloadAction_, &QAction::triggered, this, &MainWindow::reloadFile);
@@ -156,17 +156,17 @@ void MainWindow::createActions()
 	stepAction_->setShortcut(QKeySequence(Qt::Key_F7));
 	connect(stepAction_, &QAction::triggered, this, &MainWindow::stepOnce);
 
-	forwardAction_ = makeAction("A&vanzar Ciclo");
+	forwardAction_ = makeAction(tr("Advance &Cycle"));
 	forwardAction_->setIcon(themeIcon("go-next", QStyle::SP_MediaSkipForward));
 	forwardAction_->setShortcut(QKeySequence("Shift+F8"));
 	connect(forwardAction_, &QAction::triggered, this, &MainWindow::stepForward);
 
-	multiAction_ = makeAction("Multi &Ciclo");
+	multiAction_ = makeAction(tr("Multi &Cycle"));
 	multiAction_->setIcon(themeIcon("media-seek-forward", QStyle::SP_MediaSeekForward));
 	multiAction_->setShortcut(QKeySequence(Qt::Key_F8));
 	connect(multiAction_, &QAction::triggered, this, &MainWindow::stepMulti);
 
-	runAction_ = makeAction("Ejecutar &Hasta");
+	runAction_ = makeAction(tr("Run &Until"));
 	runAction_->setIcon(themeIcon("media-playback-start", QStyle::SP_MediaPlay));
 	runAction_->setShortcut(QKeySequence(Qt::Key_F4));
 	connect(runAction_, &QAction::triggered, this, &MainWindow::startRun);
@@ -180,26 +180,26 @@ void MainWindow::createActions()
 	architectureAction_->setShortcut(QKeySequence("Ctrl+A"));
 	connect(architectureAction_, &QAction::triggered, this, &MainWindow::configureArchitecture);
 
-	multiStepAction_ = makeAction("Multi-P&aso...");
+	multiStepAction_ = makeAction(tr("Multi-&Step..."));
 	multiStepAction_->setShortcut(QKeySequence("Ctrl+T"));
 	connect(multiStepAction_, &QAction::triggered, this, &MainWindow::configureMultiStep);
 
-	forwardingAction_ = makeAction("Activar &Forwarding");
+	forwardingAction_ = makeAction(tr("Enable &Forwarding"));
 	forwardingAction_->setCheckable(true);
 	forwardingAction_->setChecked(sim_.forwarding());
 	connect(forwardingAction_, &QAction::toggled, this, &MainWindow::toggleForwarding);
 
-	btbAction_ = makeAction("Activar &Branch Target Buffer");
+	btbAction_ = makeAction(tr("Enable &Branch Target Buffer"));
 	btbAction_->setCheckable(true);
 	btbAction_->setChecked(sim_.branchTargetBuffer());
 	connect(btbAction_, &QAction::toggled, this, &MainWindow::toggleBranchTargetBuffer);
 
-	delaySlotAction_ = makeAction("Activar &Delay Slot");
+	delaySlotAction_ = makeAction(tr("Enable &Delay Slot"));
 	delaySlotAction_->setCheckable(true);
 	delaySlotAction_->setChecked(sim_.delaySlot());
 	connect(delaySlotAction_, &QAction::toggled, this, &MainWindow::toggleDelaySlot);
 
-	registerNumbersAction_ = makeAction("Activar &Registros como números");
+	registerNumbersAction_ = makeAction(tr("Show &Registers as Numbers"));
 	registerNumbersAction_->setCheckable(true);
 	registerNumbersAction_->setChecked(sim_.registersAsNumbers());
 	connect(registerNumbersAction_, &QAction::toggled, this, &MainWindow::toggleRegisterNumbers);
@@ -232,7 +232,7 @@ void MainWindow::createMenus()
 	fileMenu->addSeparator();
 	fileMenu->addAction(exitAction_);
 
-	QMenu* executeMenu = menuBar()->addMenu("E&jecutar");
+	QMenu* executeMenu = menuBar()->addMenu(tr("E&xecute"));
 	executeMenu->addAction(backAction_);
 	executeMenu->addAction(stepAction_);
 	executeMenu->addAction(forwardAction_);
@@ -289,10 +289,10 @@ void MainWindow::createMenus()
 	viewMenu->addAction(ioDock_->toggleViewAction());
 	viewMenu->addAction(eventLogDock_->toggleViewAction());
 
-	QMenu* helpMenu = menuBar()->addMenu("A&yuda");
+	QMenu* helpMenu = menuBar()->addMenu(tr("&Help"));
 	helpMenu->addAction(aboutAction_);
 
-	QToolBar* toolBar = addToolBar("Herramientas");
+	QToolBar* toolBar = addToolBar(tr("Tools"));
 	toolBar->setObjectName("toolBarMain");
 	toolBar->setMovable(false);
 	toolBar->setIconSize(QSize(20, 20));
@@ -332,8 +332,8 @@ void MainWindow::createViews()
 
 	codeView_ = new CodeView(&sim_);
 	editorView_ = new EditorView(&sim_, this);
-	centralTabs_->addTab(codeView_, "Código");
-	centralTabs_->addTab(editorView_, "Editor");
+	centralTabs_->addTab(codeView_, tr("Code"));
+	centralTabs_->addTab(editorView_, tr("Editor"));
 	setCentralWidget(centralTabs_);
 
 	registersView_ = new RegistersView(&sim_);
@@ -344,13 +344,13 @@ void MainWindow::createViews()
 	ioView_ = new IOView(&sim_);
 	eventLogView_ = new EventLogView(&sim_, this);
 
-	registersDock_ = addDock("Registros", registersView_, "dockRegisters");
-	dataDock_ = addDock("Memoria de Datos", dataView_, "dockData");
-	statsDock_ = addDock("Estadísticas", statsView_, "dockStats");
-	pipelineDock_ = addDock("Pipeline", pipelineView_, "dockPipeline");
-	cyclesDock_ = addDock("Ciclos", cyclesView_, "dockCycles");
-	ioDock_ = addDock("Terminal", ioView_, "dockIo");
-	eventLogDock_ = addDock("Eventos", eventLogView_, "dockEventLog");
+	registersDock_ = addDock(tr("Registers"), registersView_, "dockRegisters");
+	dataDock_ = addDock(tr("Data Memory"), dataView_, "dockData");
+	statsDock_ = addDock(tr("Statistics"), statsView_, "dockStats");
+	pipelineDock_ = addDock(tr("Pipeline"), pipelineView_, "dockPipeline");
+	cyclesDock_ = addDock(tr("Cycles"), cyclesView_, "dockCycles");
+	ioDock_ = addDock(tr("Terminal"), ioView_, "dockIo");
+	eventLogDock_ = addDock(tr("Events"), eventLogView_, "dockEventLog");
 
 	addDockWidget(Qt::LeftDockWidgetArea, registersDock_);
 	addDockWidget(Qt::LeftDockWidgetArea, statsDock_);
@@ -481,12 +481,12 @@ void MainWindow::applyPerspective(const int perspective)
 
 void MainWindow::createStatusBar()
 {
-	statusBar()->showMessage("Listo");
-	historyLabel_ = new QLabel("Historial: 0/0", this);
+	statusBar()->showMessage(tr("Ready"));
+	historyLabel_ = new QLabel(tr("History: 0/0"), this);
 	historySlider_ = new QSlider(Qt::Horizontal, this);
 	historySlider_->setRange(0, 0);
 	historySlider_->setFixedWidth(180);
-	historySlider_->setToolTip("Posición en el historial de ciclos");
+	historySlider_->setToolTip(tr("Position in cycle history"));
 	historySlider_->setEnabled(false);
 	cycleLabel_ = new QLabel(this);
 	statusBar()->addPermanentWidget(historyLabel_);

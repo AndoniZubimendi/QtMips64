@@ -318,7 +318,7 @@ void EditorView::runValidation()
 	if (!diagnostics_.empty())
 	{
 		const Diagnostic& diagnostic = diagnostics_.front();
-		message = QString("Línea %1, columna %2: %3")
+		message = QString(tr("Line %1, column %2: %3"))
 			.arg(diagnostic.location.line)
 			.arg(diagnostic.location.column)
 			.arg(QString::fromStdString(diagnostic.message));

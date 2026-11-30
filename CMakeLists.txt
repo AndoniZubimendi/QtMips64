@@ -28,7 +28,7 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC OFF)
 
-find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets)
+find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets LinguistTools)
 
 add_library(qtmips64_core STATIC
     src/core/types.h
@@ -111,6 +111,13 @@ qt_add_executable(qtmips64
 target_include_directories(qtmips64 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/ui)
 
 target_link_libraries(qtmips64 PRIVATE qtmips64_core Qt6::Widgets)
+
+set(QT_I18N_TRANSLATED_LANGUAGES es)
+qt_add_translations(qtmips64
+    SOURCE_TARGETS qtmips64
+    TS_FILE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/translations
+    RESOURCE_PREFIX "/i18n"
+)
 
 if (WIN32)
     file(TO_CMAKE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/resources/qtmips64.ico"

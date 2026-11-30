@@ -10,6 +10,7 @@ namespace qtmips64 {
 
 class HexValueDialog : public QDialog
 {
+	Q_OBJECT
 public:
 	HexValueDialog(QWidget* parent, const QString& title,
 	               const QString& name, const QString& value,
@@ -22,6 +23,7 @@ private:
 
 class IntegerValueDialog : public QDialog
 {
+	Q_OBJECT
 public:
 	IntegerValueDialog(QWidget* parent, const QString& title,
 	                   const QString& name, quint64 value);
@@ -37,6 +39,7 @@ private:
 
 class DoubleValueDialog : public QDialog
 {
+	Q_OBJECT
 public:
 	DoubleValueDialog(QWidget* parent, const QString& title,
 	                  const QString& name, const QString& value);
@@ -48,6 +51,7 @@ private:
 
 class ArchitectureDialog : public QDialog
 {
+	Q_OBJECT
 public:
 	ArchitectureDialog(QWidget* parent, int codeBits, int dataBits,
 	                   int addLatency, int mulLatency, int divLatency);

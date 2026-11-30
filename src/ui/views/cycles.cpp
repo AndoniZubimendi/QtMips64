@@ -226,7 +226,7 @@ CyclesView::CyclesView(Simulator* sim, QWidget* parent)
 	: QTableView(parent),
 	  sim_(sim),
 	  model_(new CyclesModel(sim, this)),
-	  cornerLabel_(new QLabel("Instrucción", this))
+	  cornerLabel_(new QLabel(tr("Instruction"), this))
 {
 	QTableView::setModel(model_);
 	setItemDelegate(new CyclesDelegate(this));

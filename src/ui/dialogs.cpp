@@ -63,7 +63,7 @@ IntegerValueDialog::IntegerValueDialog(QWidget* parent, const QString& title,
 	edit_->selectAll();
 
 	auto* hint = new QLabel(
-		"Decimal (puede ser negativo) o hexadecimal con prefijo 0x.", this);
+		tr("Decimal (can be negative) or hexadecimal with 0x prefix."), this);
 	hint->setWordWrap(true);
 	hint->setStyleSheet("color: palette(mid);");
 
@@ -124,9 +124,9 @@ void IntegerValueDialog::accept()
 	if (!ok)
 	{
 		QMessageBox::warning(
-			this, "Valor inválido",
-			"Ingrese un número decimal (puede ser negativo) o un hexadecimal "
-			"con prefijo 0x que entre en 64 bits.");
+			this, tr("Invalid value"),
+			tr("Enter a decimal number (can be negative) or a hexadecimal "
+			"number with 0x prefix that fits in 64 bits."));
 		edit_->selectAll();
 		edit_->setFocus();
 		return;
@@ -172,7 +172,7 @@ ArchitectureDialog::ArchitectureDialog(QWidget* parent, const int codeBits, cons
                                        const int addLatency, const int mulLatency, const int divLatency)
 	: QDialog(parent)
 {
-	setWindowTitle("Configurar Arquitectura");
+	setWindowTitle(tr("Configure Architecture"));
 	setModal(true);
 
 	codeBits_ = new QSpinBox(this);
@@ -196,13 +196,13 @@ ArchitectureDialog::ArchitectureDialog(QWidget* parent, const int codeBits, cons
 	divLatency_->setValue(divLatency);
 
 	auto* form = new QFormLayout;
-	form->addRow("Bus de Direcciones de Código", codeBits_);
-	form->addRow("Bus de Direcciones de Datos", dataBits_);
-	form->addRow("Latencia del Sumador PF", addLatency_);
-	form->addRow("Latencia del Multiplicador", mulLatency_);
-	form->addRow("Latencia del Divisor", divLatency_);
+	form->addRow(tr("Code Address Bus"), codeBits_);
+	form->addRow(tr("Data Address Bus"), dataBits_);
+	form->addRow(tr("FP Adder Latency"), addLatency_);
+	form->addRow(tr("Multiplier Latency"), mulLatency_);
+	form->addRow(tr("Divider Latency"), divLatency_);
 
-	auto* warning = new QLabel("Advertencia: Esto causará un Reset!", this);
+	auto* warning = new QLabel(tr("Warning: This will cause a Reset!"), this);
 	warning->setStyleSheet("color: #a00000;");
 
 	auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);

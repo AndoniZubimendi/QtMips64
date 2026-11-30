@@ -16,13 +16,20 @@ using namespace qtmips64;
 int main(int argc, char* argv[])
 {
 	const QApplication app(argc, argv);
+	// translators live for the whole application lifetime
 	std::setlocale(LC_NUMERIC, "C");
 
+	const QString language = qEnvironmentVariable("QTMIPS64_LANG",
+		QLocale::system().name().section('_', 0, 0));
 	QTranslator qtTranslator;
 	const QString translationsPath = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
-	if (qtTranslator.load("qtbase_es", translationsPath) ||
-	    qtTranslator.load("qt_es", translationsPath))
+	if (qtTranslator.load(QString("qtbase_%1").arg(language), translationsPath) ||
+	    qtTranslator.load(QString("qt_%1").arg(language), translationsPath))
 		QApplication::installTranslator(&qtTranslator);
+
+	QTranslator appTranslator;
+	if (appTranslator.load(QString(":/i18n/QtMips64_%1.qm").arg(language)))
+		QApplication::installTranslator(&appTranslator);
 	QApplication::setApplicationName("QtMips64");
 	QApplication::setOrganizationName("QtMips64");
 	QApplication::setApplicationDisplayName("QtMips64");
