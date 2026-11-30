@@ -279,7 +279,7 @@
     </message>
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="92"/>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="89"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="90"/>
         <source>MIPS Programs (*.s *.asm);;All Files (*)</source>
         <translation>Programas MIPS (*.s *.asm);;Todos los archivos (*)</translation>
     </message>
@@ -314,233 +314,258 @@
         <translation>Error desconocido.</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="58"/>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="484"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="59"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="502"/>
         <source>Ready</source>
         <translation>Listo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="75"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="76"/>
         <source>&amp;Open...</source>
         <translation>&amp;Abrir...</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="80"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="81"/>
         <source>&amp;Save</source>
         <translation>&amp;Guardar</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="88"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="89"/>
         <source>Save MIPS64 Program</source>
         <translation>Guardar programa MIPS64</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="100"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="101"/>
         <source>&amp;Assemble</source>
         <translation>&amp;Ensamblar</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="130"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="131"/>
         <source>&amp;Reset MIPS64</source>
         <translation>&amp;Resetear MIPS64</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="135"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="136"/>
         <source>Complete &amp;Reset</source>
         <translation>Reset &amp;Completo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="140"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="141"/>
         <source>Re&amp;load</source>
         <translation>Re&amp;cargar</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="149"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="150"/>
         <source>&amp;Step Back</source>
         <translation>&amp;Retroceder Ciclo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="154"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="155"/>
         <source>Step &amp;By Step</source>
         <translation>&amp;Paso a Paso</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="159"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="160"/>
         <source>Advance &amp;Cycle</source>
         <translation>A&amp;vanzar Ciclo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="164"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="165"/>
         <source>Multi &amp;Cycle</source>
         <translation>Multi &amp;Ciclo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="169"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="170"/>
         <source>Run &amp;Until</source>
         <translation>Ejecutar &amp;Hasta</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="183"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="184"/>
         <source>Multi-&amp;Step...</source>
         <translation>Multi-P&amp;aso...</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="187"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="188"/>
         <source>Enable &amp;Forwarding</source>
         <translation>Activar &amp;Forwarding</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="192"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="193"/>
         <source>Enable &amp;Branch Target Buffer</source>
         <translation>Activar &amp;Branch Target Buffer</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="197"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="198"/>
         <source>Enable &amp;Delay Slot</source>
         <translation>Activar &amp;Delay Slot</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="202"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="203"/>
         <source>Show &amp;Registers as Numbers</source>
         <translation>Activar &amp;Registros como números</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="207"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="208"/>
         <source>&amp;About QtMips64...</source>
         <translation>&amp;Acerca de QtMips64...</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="209"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="210"/>
         <source>About QtMips64</source>
         <translation>Acerca de QtMips64</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="210"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="211"/>
         <source>&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Portable Qt6 port of the educational simulator &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Original WinMIPS64 project&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: Qt6 interface and portable engine derived from the WinMIPS64 project.&lt;/p&gt;&lt;p&gt;License: Apache 2.0.&lt;/p&gt;</source>
         <translation>&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Port portable a Qt6 del simulador educativo &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Proyecto original WinMIPS64&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: interfaz Qt6 y motor portable derivados del proyecto WinMIPS64.&lt;/p&gt;&lt;p&gt;Licencia Apache 2.0.&lt;/p&gt;</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="227"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="228"/>
         <source>&amp;File</source>
         <translation>&amp;Archivo</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="235"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="236"/>
         <source>E&amp;xecute</source>
         <translation>E&amp;jecutar</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="243"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="244"/>
         <source>&amp;Configuration</source>
         <translation></translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="252"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="254"/>
+        <source>&amp;Language</source>
+        <translation>&amp;Idioma</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="263"/>
+        <source>Language</source>
+        <translation>Idioma</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="264"/>
+        <source>Language changed. Restart the application to apply it.</source>
+        <translation>Idioma cambiado. Reinicie la aplicación para aplicarlo.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="267"/>
+        <source>English</source>
+        <translation>Inglés</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="268"/>
+        <source>Español</source>
+        <translation>Español</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="270"/>
         <source>&amp;View</source>
         <translation>&amp;Ver</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="254"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="272"/>
         <source>&amp;Layout</source>
         <translation>&amp;Diseño</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="261"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="279"/>
         <source>&amp;Editing</source>
         <translation>&amp;Edición</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="262"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="280"/>
         <source>&amp;Simulation</source>
         <translation>&amp;Simulación</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="263"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="281"/>
         <source>&amp;Pipeline</source>
         <translation>&amp;Pipeline</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="264"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="282"/>
         <source>I/&amp;O</source>
         <translation>E/&amp;S</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="265"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="283"/>
         <source>&amp;Complete</source>
         <translation>&amp;Completa</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="267"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="285"/>
         <source>&amp;Restore default view</source>
         <translation>&amp;Restaurar vista por defecto</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="271"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="289"/>
         <source>&amp;Code</source>
         <translation>&amp;Código</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="292"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="310"/>
         <source>&amp;Help</source>
         <translation>A&amp;yuda</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="295"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="313"/>
         <source>Tools</source>
         <translation>Herramientas</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="335"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="353"/>
         <source>Code</source>
         <translation>Código</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="336"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="354"/>
         <source>Editor</source>
         <translation>Editor</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="347"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="365"/>
         <source>Registers</source>
         <translation>Registros</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="348"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="366"/>
         <source>Data Memory</source>
         <translation>Memoria de Datos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="349"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="367"/>
         <source>Statistics</source>
         <translation>Estadísticas</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="350"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="368"/>
         <source>Pipeline</source>
         <translation>Pipeline</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="351"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="369"/>
         <source>Cycles</source>
         <translation>Ciclos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="352"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="370"/>
         <source>Terminal</source>
         <translation>Terminal</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="353"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="371"/>
         <source>Events</source>
         <translation>Eventos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="485"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="503"/>
         <source>History: 0/0</source>
         <translation>Historial: 0/0</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="489"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="507"/>
         <source>Position in cycle history</source>
         <translation>Posición en el historial de ciclos</translation>
     </message>

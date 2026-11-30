@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QCommandLineParser>
 #include <QIcon>
+#include <QSettings>
 #include <QLibraryInfo>
 #include <QTranslator>
 
@@ -19,8 +20,14 @@ int main(int argc, char* argv[])
 	// translators live for the whole application lifetime
 	std::setlocale(LC_NUMERIC, "C");
 
-	const QString language = qEnvironmentVariable("QTMIPS64_LANG",
-		QLocale::system().name().section('_', 0, 0));
+	QString language = qEnvironmentVariable("QTMIPS64_LANG");
+	if (language.isEmpty())
+	{
+		QSettings settings;
+		language = settings.value("ui/language").toString();
+	}
+	if (language.isEmpty())
+		language = QLocale::system().name().section('_', 0, 0);
 	QTranslator qtTranslator;
 	const QString translationsPath = QLibraryInfo::path(QLibraryInfo::TranslationsPath);
 	if (qtTranslator.load(QString("qtbase_%1").arg(language), translationsPath) ||

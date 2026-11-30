@@ -22,6 +22,7 @@
 #include <QMenu>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QLocale>
 #include <QSettings>
 #include <QSlider>
 #include <QStandardPaths>
@@ -248,6 +249,23 @@ void MainWindow::createMenus()
 	configMenu->addAction(btbAction_);
 	configMenu->addAction(delaySlotAction_);
 	configMenu->addAction(registerNumbersAction_);
+	configMenu->addSeparator();
+
+	QMenu* languageMenu = configMenu->addMenu(tr("&Language"));
+	auto addLanguage = [this, languageMenu](const QString& code, const QString& label) {
+		QAction* action = languageMenu->addAction(label);
+		action->setCheckable(true);
+		QSettings settings;
+		action->setChecked(settings.value("ui/language", QLocale::system().name().section('_', 0, 0)).toString() == code);
+		connect(action, &QAction::triggered, this, [code]() {
+			QSettings settings;
+			settings.setValue("ui/language", code);
+			QMessageBox::information(nullptr, tr("Language"),
+				tr("Language changed. Restart the application to apply it."));
+		});
+	};
+	addLanguage("en", tr("English"));
+	addLanguage("es", tr("Español"));
 
 	QMenu* viewMenu = menuBar()->addMenu(tr("&View"));
 
