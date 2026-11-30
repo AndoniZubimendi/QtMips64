@@ -28,6 +28,7 @@ int main()
 	qtmips64::tests::testStepOutcomeEvents();
 	qtmips64::tests::testSimulatorAccessors();
 	qtmips64::tests::testPipelineOptions();
+	qtmips64::tests::testCallLinkDelaySlot();
 	qtmips64::tests::testStructuralStallAccounting();
 	qtmips64::tests::testDmulLoadWaw();
 	qtmips64::tests::testStallLocations();

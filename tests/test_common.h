@@ -58,6 +58,7 @@ void testArchitectureAndReset();
 void testStepOutcomeEvents();
 void testSimulatorAccessors();
 void testPipelineOptions();
+void testCallLinkDelaySlot();
 void testStructuralStallAccounting();
 void testDmulLoadWaw();
 void testStallLocations();

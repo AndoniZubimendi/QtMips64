@@ -10,6 +10,48 @@ using namespace qtmips64::tests;
 
 namespace qtmips64::tests {
 
+namespace {
+
+struct CallRun
+{
+	bool loaded = false;
+	bool halted = false;
+	WORD32 ra = 0;
+	WORD64 v0 = 0;
+	WORD64 r5 = 0;
+	WORD64 r6 = 0;
+	WORD64 r8 = 0;
+	WORD64 r9 = 0;
+	WORD64 r10 = 0;
+	WORD64 r11 = 0;
+	std::string error;
+};
+
+CallRun runCallProgram(const std::string& source, const bool delaySlot,
+                       const bool btb, const bool forwarding)
+{
+	CallRun result;
+	Simulator sim;
+	result.loaded = sim.loadText(source, {}, &result.error) == LoadResult::Success;
+	if (!result.loaded) return result;
+	sim.setDelaySlot(delaySlot);
+	sim.setBranchTargetBuffer(btb);
+	sim.setForwarding(forwarding);
+	runToHalt(sim);
+	result.halted = sim.halted();
+	result.ra = sim.cpu().rreg[31].val;
+	result.v0 = sim.cpu().rreg[2].val;
+	result.r5 = sim.cpu().rreg[5].val;
+	result.r6 = sim.cpu().rreg[6].val;
+	result.r8 = sim.cpu().rreg[8].val;
+	result.r9 = sim.cpu().rreg[9].val;
+	result.r10 = sim.cpu().rreg[10].val;
+	result.r11 = sim.cpu().rreg[11].val;
+	return result;
+}
+
+} // namespace
+
 void testArchitectureAndReset()
 {
 	Simulator sim;
@@ -159,6 +201,132 @@ done:
 	runWith(true, false, true);
 	runWith(false, true, true);
 	runWith(false, false, false);
+}
+
+void testCallLinkDelaySlot()
+{
+	const std::string jalSource = R"(
+.code
+jal sub
+daddi r5, r5, 1
+halt
+sub:
+    daddi $v0, $0, 5
+    jr $ra
+    daddi r6, r6, 1
+)";
+
+	const std::string jalrSource = R"(
+.code
+daddi $t0, $0, 16
+jalr $t0
+daddi r5, r5, 1
+halt
+sub:
+    daddi $v0, $0, 5
+    jr $ra
+    daddi r6, r6, 1
+)";
+
+	const std::string nestedSource = R"(
+.code
+daddi $sp, $0, 0x100
+jal outer
+daddi r8, r8, 1
+halt
+outer:
+    sd $ra, 0($sp)
+    daddi $sp, $sp, 8
+    jal inner
+    daddi r9, r9, 1
+    daddi $sp, $sp, -8
+    ld $ra, 0($sp)
+    jr $ra
+    daddi r10, r10, 1
+inner:
+    daddi $v0, $v0, 3
+    jr $ra
+    daddi r11, r11, 1
+)";
+
+	for (int delay = 0; delay <= 1; ++delay)
+	{
+		for (int btb = 0; btb <= 1; ++btb)
+		{
+			for (int forwarding = 0; forwarding <= 1; ++forwarding)
+			{
+				const bool delaySlot = delay != 0;
+				const bool useBtb = btb != 0;
+				const bool useForwarding = forwarding != 0;
+				const std::string config =
+					" (delay=" + std::to_string(delaySlot) +
+					", btb=" + std::to_string(useBtb) +
+					", forwarding=" + std::to_string(useForwarding) + ")";
+
+				const CallRun jal = runCallProgram(jalSource, delaySlot, useBtb,
+				                                   useForwarding);
+				check(jal.loaded, "carga de jal" + config + ": " + jal.error);
+				if (jal.loaded)
+				{
+					check(jal.halted, "jal debe terminar" + config);
+					check(jal.ra == (delaySlot ? 8u : 4u),
+					      "jal debe enlazar al retorno correcto" + config +
+					      ", obtenido " + std::to_string(jal.ra));
+					check(jal.r5 == 1,
+					      "el delay slot de jal debe ejecutarse una vez" + config +
+					      ", obtenido r5=" + std::to_string(jal.r5));
+					check(jal.r6 == (delaySlot ? 1u : 0u),
+					      "el delay slot de jr debe ejecutarse según el modo" + config +
+					      ", obtenido r6=" + std::to_string(jal.r6));
+					check(jal.v0 == 5,
+					      "la subrutina de jal debe ejecutarse" + config);
+				}
+
+				const CallRun jalr = runCallProgram(jalrSource, delaySlot, useBtb,
+				                                    useForwarding);
+				check(jalr.loaded, "carga de jalr" + config + ": " + jalr.error);
+				if (jalr.loaded)
+				{
+					check(jalr.halted, "jalr debe terminar" + config);
+					check(jalr.ra == (delaySlot ? 12u : 8u),
+					      "jalr debe enlazar al retorno correcto" + config +
+					      ", obtenido " + std::to_string(jalr.ra));
+					check(jalr.r5 == 1,
+					      "el delay slot de jalr debe ejecutarse una vez" + config +
+					      ", obtenido r5=" + std::to_string(jalr.r5));
+					check(jalr.r6 == (delaySlot ? 1u : 0u),
+					      "el delay slot de jr debe ejecutarse según el modo" + config +
+					      ", obtenido r6=" + std::to_string(jalr.r6));
+					check(jalr.v0 == 5,
+					      "la subrutina de jalr debe ejecutarse" + config);
+				}
+
+				const CallRun nested = runCallProgram(nestedSource, delaySlot,
+				                                      useBtb, useForwarding);
+				check(nested.loaded,
+				      "carga de llamadas anidadas" + config + ": " + nested.error);
+				if (nested.loaded)
+				{
+					check(nested.halted,
+					      "las llamadas anidadas deben terminar" + config);
+					check(nested.ra == (delaySlot ? 12u : 8u),
+					      "las llamadas anidadas deben restaurar el retorno" + config +
+					      ", obtenido " + std::to_string(nested.ra));
+					check(nested.r8 == 1 && nested.r9 == 1,
+					      "los delay slots de llamada deben ejecutarse una vez" + config +
+					      ", obtenido r8=" + std::to_string(nested.r8) +
+					      " r9=" + std::to_string(nested.r9));
+					check(nested.r10 == (delaySlot ? 1u : 0u) &&
+					      nested.r11 == (delaySlot ? 1u : 0u),
+					      "los delay slots de retorno deben ejecutarse según el modo" +
+					      config + ", obtenido r10=" + std::to_string(nested.r10) +
+					      " r11=" + std::to_string(nested.r11));
+					check(nested.v0 == 3,
+					      "la llamada anidada debe producir 3" + config);
+				}
+			}
+		}
+	}
 }
 
 void testStructuralStallAccounting()

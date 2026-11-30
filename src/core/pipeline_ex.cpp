@@ -409,14 +409,17 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 	case InstructionType::JReg:
 		if (ins.opcode == I_JAL || (ins.opcode == I_SPECIAL && ins.function == R_JALR))
 		{
+			// MIPS: con delay slot, el link apunta a la instrucción posterior
+			// al slot (PC+8); sin delay slot, a la inmediatamente siguiente
+			// (PC+4). Se guarda en NPC porque WB también lo usa cuando no hay
+			// forwarding.
+			pipe_.integer.NPC = pipe_.integer.IR + (config_.delay_slot ? 8u : 4u);
 			unavail(&cpu_, BOTH, 31);
 			if (config_.forwarding)
 			{
 				cpu_.wreg[31].val = pipe_.integer.NPC;
 				cpu_.wreg[31].source = RegisterSource::Ex;
 			}
-			//   else
-		   //		unavail(&cpu_,WRITE,31);
 		}
 		//  if (config_.forwarding && opcode==I_JAL || (opcode==I_SPECIAL && function==R_JALR))
 		//      cpu_.wreg[31].source = RegisterSource::Ex;

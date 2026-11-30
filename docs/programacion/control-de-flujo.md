@@ -76,3 +76,7 @@ fin:
 Si están habilitados, el comportamiento de los saltos cambia. Para programas
 simples conviene dejar delay slot y BTB desactivados hasta comprender el
 modelo del pipeline.
+
+Con delay slot activado, `jal` y `jalr` guardan en `$ra` la dirección de la
+instrucción posterior al delay slot (`PC+8`). Sin delay slot guardan `PC+4`,
+que es la primera instrucción que se ejecuta después del salto.
