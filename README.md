@@ -51,6 +51,7 @@ la UI usa únicamente Qt Widgets.
 - Opciones de forwarding, delay slot, Branch Target Buffer y nombres de
   registros.
 - Configuración de tamaño de memoria y latencias de las unidades funcionales.
+- Interfaz traducible (inglés/español) con soporte Qt6 i18n.
 - Apertura por línea de comandos o arrastrando archivos `.s` / `.asm`.
 
 ## Requisitos
@@ -112,11 +113,18 @@ La descripción completa está en [`examples/README.md`](examples/README.md).
 
 ## Releases
 
-La primera release portable de Windows se publica como ZIP, sin instalador:
+Las releases se publican en GitHub con artefactos para varias plataformas:
 
-- `QtMips64-<versión>-win64.zip`
-- incluye `qtmips64.exe`, las DLLs/plugins de Qt, traducciones y los ejemplos;
-- no requiere tener Qt instalado en la máquina destino.
+- `QtMips64-<versión>-win64.zip`: portable de Windows, incluye `qtmips64.exe`,
+  las DLLs/plugins de Qt, traducciones y los ejemplos; no requiere tener Qt
+  instalado en la máquina destino.
+- `qtmips64_<versión>_amd64.deb`: paquete para Debian/Ubuntu.
+- `qtmips64-<versión>-1.x86_64.rpm`: paquete para Fedora/RHEL/openSUSE.
+- `qtmips64-<versión>-1-x86_64.pkg.tar.zst`: paquete para Arch Linux.
+- Arch Linux (AUR): `packaging/arch/PKGBUILD`.
+
+La interfaz está traducida al inglés (idioma fuente) y al español. El idioma se
+elige desde Configuración → Idioma o con la variable `QTMIPS64_LANG`.
 
 El flujo de release está documentado en
 [`docs/RELEASING.md`](docs/RELEASING.md). Las versiones publicadas están en
