@@ -398,6 +398,26 @@
         <translation>&amp;Simulación</translation>
     </message>
     <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="263"/>
+        <source>&amp;Pipeline</source>
+        <translation>&amp;Pipeline</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="264"/>
+        <source>I/&amp;O</source>
+        <translation>E/&amp;S</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="265"/>
+        <source>&amp;Complete</source>
+        <translation>&amp;Completa</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="267"/>
+        <source>&amp;Restore default view</source>
+        <translation>&amp;Restaurar vista por defecto</translation>
+    </message>
+    <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="271"/>
         <source>&amp;Code</source>
         <translation>&amp;Código</translation>

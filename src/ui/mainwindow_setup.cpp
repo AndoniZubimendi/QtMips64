@@ -260,11 +260,11 @@ void MainWindow::createMenus()
 	};
 	addPerspective(tr("&Editing"), Perspective::Edition);
 	addPerspective(tr("&Simulation"), Perspective::Simulation);
-	addPerspective("&Pipeline", Perspective::Pipeline);
-	addPerspective("E&ntrada/Salida", Perspective::Io);
-	addPerspective("&Completa", Perspective::Full);
+	addPerspective(tr("&Pipeline"), Perspective::Pipeline);
+	addPerspective(tr("I/&O"), Perspective::Io);
+	addPerspective(tr("&Complete"), Perspective::Full);
 
-	QAction* restoreLayout = viewMenu->addAction("&Restaurar vista por defecto");
+	QAction* restoreLayout = viewMenu->addAction(tr("&Restore default view"));
 	connect(restoreLayout, &QAction::triggered, this, [this]() { applyDefaultLayout(); });
 
 	viewMenu->addSeparator();
