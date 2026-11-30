@@ -5,6 +5,30 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 <https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
+## 1.4.0
+
+### Internacionalización
+
+- Normalización del idioma fuente a inglés.
+- Soporte de traducciones con Qt6 (`QTranslator`, `.ts`/`.qm`), con español incluido.
+- Menú Configuración → Idioma para elegir entre inglés y español (aplica al reiniciar).
+- Mensajes del core en inglés canónico; las traducciones viven solo en la capa de UI.
+- Target `check_translations` y guía para traductores en `docs/I18N.md`.
+
+### Correcciones
+
+- Caracterización correcta de atascos RAW en stores de punto flotante.
+- `jal` y `jalr` enlazan a PC+8 cuando hay delay slot.
+- Detección de WAW entre `dmul` y `load`.
+- Validación estricta de nombres de registros.
+
+### Empaquetado y documentación
+
+- Empaquetado Linux (`.deb`, `.rpm`, `.pkg.tar.zst`) con `nfpm` y layout FHS.
+- Target `package-local` para generar el layout de release.
+- Sitio de documentación, manuales y generación de PDF.
+- Enlace a la documentación publicada desde el README.
+
 ## 1.3.0
 
 ### Interfaz
