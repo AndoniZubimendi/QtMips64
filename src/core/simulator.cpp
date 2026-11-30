@@ -133,7 +133,7 @@ void Simulator::stepBack()
 	if (!canStepBack()) return;
 	--snapshotCursor_;
 	restoreSnapshot(snapshots_[snapshotCursor_]);
-	statusText_ = "Retrocedido al ciclo " + std::to_string(runner_.stats().cycles);
+	statusText_ = "Stepped back to cycle " + std::to_string(runner_.stats().cycles);
 }
 
 void Simulator::stepForward()
@@ -141,7 +141,7 @@ void Simulator::stepForward()
 	if (!canStepForward()) return;
 	++snapshotCursor_;
 	restoreSnapshot(snapshots_[snapshotCursor_]);
-	statusText_ = "Avanzado al ciclo " + std::to_string(runner_.stats().cycles);
+	statusText_ = "Advanced to cycle " + std::to_string(runner_.stats().cycles);
 }
 
 void Simulator::goToSnapshot(const std::size_t index)
@@ -149,7 +149,7 @@ void Simulator::goToSnapshot(const std::size_t index)
 	if (index >= snapshots_.size() || index == snapshotCursor_) return;
 	snapshotCursor_ = index;
 	restoreSnapshot(snapshots_[snapshotCursor_]);
-	statusText_ = "Ciclo " + std::to_string(runner_.stats().cycles) +
+	statusText_ = "Cycle " + std::to_string(runner_.stats().cycles) +
 		" (history)";
 }
 

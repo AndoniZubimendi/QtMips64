@@ -47,7 +47,7 @@ LoadResult ProgramLoader::assemble(const std::filesystem::path& path)
 			switch (result)
 			{
 			case LoadResult::CannotOpen:
-				errorText_ = "No se pudo abrir el archivo.";
+				errorText_ = "Could not open file.";
 				break;
 			case LoadResult::FirstPassError:
 				errorText_ = "Errors detected in 1st pass.";

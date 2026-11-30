@@ -27,14 +27,14 @@ bool parse_memory_operand(const std::vector<Token>& tokens, std::size_t& index,
 	else if (first.kind != TokenKind::LParen)
 	{
 		diagnostics.push_back({first.location, DiagnosticSeverity::Error,
-		                       "se esperaba un desplazamiento de memoria"});
+		                       "expected a memory offset"});
 		return false;
 	}
 
 	if (index >= end || tokens[index].kind != TokenKind::LParen)
 	{
 		diagnostics.push_back({first.location, DiagnosticSeverity::Error,
-		                       "falta '(' en el operando de memoria"});
+		                       "missing '(' in memory operand"});
 		return false;
 	}
 	++index;
@@ -59,7 +59,7 @@ bool parse_memory_operand(const std::vector<Token>& tokens, std::size_t& index,
 	if (index >= end || tokens[index].kind != TokenKind::RParen)
 	{
 		diagnostics.push_back({first.location, DiagnosticSeverity::Error,
-		                       "falta ')' en el operando de memoria"});
+		                       "missing ')' in memory operand"});
 		return false;
 	}
 	++index;
