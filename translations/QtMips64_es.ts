@@ -348,6 +348,26 @@
         <translation>Activar &amp;Registros como números</translation>
     </message>
     <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="207"/>
+        <source>&amp;About QtMips64...</source>
+        <translation>&amp;Acerca de QtMips64...</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="209"/>
+        <source>About QtMips64</source>
+        <translation>Acerca de QtMips64</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="210"/>
+        <source>&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Portable Qt6 port of the educational simulator &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Original WinMIPS64 project&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: Qt6 interface and portable engine derived from the WinMIPS64 project.&lt;/p&gt;&lt;p&gt;License: Apache 2.0.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Port portable a Qt6 del simulador educativo &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Proyecto original WinMIPS64&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: interfaz Qt6 y motor portable derivados del proyecto WinMIPS64.&lt;/p&gt;&lt;p&gt;Licencia Apache 2.0.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="227"/>
+        <source>&amp;File</source>
+        <translation>&amp;Archivo</translation>
+    </message>
+    <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="235"/>
         <source>E&amp;xecute</source>
         <translation>E&amp;jecutar</translation>
@@ -356,6 +376,11 @@
         <location filename="../src/ui/mainwindow_setup.cpp" line="243"/>
         <source>&amp;Configuration</source>
         <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="252"/>
+        <source>&amp;View</source>
+        <translation>&amp;Ver</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="254"/>

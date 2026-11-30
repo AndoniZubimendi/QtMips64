@@ -204,27 +204,27 @@ void MainWindow::createActions()
 	registerNumbersAction_->setChecked(sim_.registersAsNumbers());
 	connect(registerNumbersAction_, &QAction::toggled, this, &MainWindow::toggleRegisterNumbers);
 
-	aboutAction_ = makeAction("&Acerca de QtMips64...");
+	aboutAction_ = makeAction(tr("&About QtMips64..."));
 	connect(aboutAction_, &QAction::triggered, this, [this]() {
-		QMessageBox::about(this, "Acerca de QtMips64",
-			"<h3>QtMips64 1.3</h3>"
-			"<p>Port portable a Qt6 del simulador educativo "
+		QMessageBox::about(this, tr("About QtMips64"),
+			tr("<h3>QtMips64 1.3</h3>"
+			"<p>Portable Qt6 port of the educational simulator "
 			"<b>WinMIPS64 1.60</b>.</p>"
-			"<p><b>Proyecto original WinMIPS64</b><br>"
+			"<p><b>Original WinMIPS64 project</b><br>"
 			"Mike Scott 2003-2013<br>"
 			"Dublin, Ireland<br>mscott@indigo.ie<br>"
 			"http://indigo.ie/~mscott</p>"
 			"<p>Andoni Zubimendi 2014-2020<br>"
 			"La Plata, Argentina<br>andoni.zubimendi@gmail.com<br>"
 			"https://github.com/mcarrickscott/WinMIPS64</p>"
-			"<p><b>QtMips64</b>: interfaz Qt6 y motor portable derivados del "
-			"proyecto WinMIPS64.</p>"
-			"<p>Licencia Apache 2.0.</p>");
+			"<p><b>QtMips64</b>: Qt6 interface and portable engine derived from the "
+			"WinMIPS64 project.</p>"
+			"<p>License: Apache 2.0.</p>"));
 	});
 }
 void MainWindow::createMenus()
 {
-	QMenu* fileMenu = menuBar()->addMenu("&Archivo");
+	QMenu* fileMenu = menuBar()->addMenu(tr("&File"));
 	fileMenu->addAction(openAction_);
 	fileMenu->addAction(resetAction_);
 	fileMenu->addAction(fullResetAction_);
@@ -249,7 +249,7 @@ void MainWindow::createMenus()
 	configMenu->addAction(delaySlotAction_);
 	configMenu->addAction(registerNumbersAction_);
 
-	QMenu* viewMenu = menuBar()->addMenu("&Ver");
+	QMenu* viewMenu = menuBar()->addMenu(tr("&View"));
 
 	QMenu* layoutMenu = viewMenu->addMenu(tr("&Layout"));
 	auto addPerspective = [this, layoutMenu](const QString& text, const Perspective perspective) {
