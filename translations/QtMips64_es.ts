@@ -201,18 +201,18 @@
 <context>
     <name>qtmips64::DataCanvas</name>
     <message>
-        <location filename="../src/ui/views/data.cpp" line="120"/>
+        <location filename="../src/ui/views/data.cpp" line="119"/>
         <source>Change Data Memory</source>
         <translation>Cambiar Memoria de Datos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/data.cpp" line="121"/>
-        <location filename="../src/ui/views/data.cpp" line="138"/>
+        <location filename="../src/ui/views/data.cpp" line="120"/>
+        <location filename="../src/ui/views/data.cpp" line="137"/>
         <source>Address:</source>
         <translation>Dirección:</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/data.cpp" line="137"/>
+        <location filename="../src/ui/views/data.cpp" line="136"/>
         <source>Change Data Memory (FP)</source>
         <translation>Cambiar Memoria de Datos (FP)</translation>
     </message>
@@ -351,6 +351,31 @@
         <location filename="../src/ui/mainwindow_setup.cpp" line="235"/>
         <source>E&amp;xecute</source>
         <translation>E&amp;jecutar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="243"/>
+        <source>&amp;Configuration</source>
+        <translation></translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="254"/>
+        <source>&amp;Layout</source>
+        <translation>&amp;Diseño</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="261"/>
+        <source>&amp;Editing</source>
+        <translation>&amp;Edición</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="262"/>
+        <source>&amp;Simulation</source>
+        <translation>&amp;Simulación</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="271"/>
+        <source>&amp;Code</source>
+        <translation>&amp;Código</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="292"/>

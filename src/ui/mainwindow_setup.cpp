@@ -240,7 +240,7 @@ void MainWindow::createMenus()
 	executeMenu->addAction(runAction_);
 	executeMenu->addAction(stopAction_);
 
-	QMenu* configMenu = menuBar()->addMenu("&Configuración");
+	QMenu* configMenu = menuBar()->addMenu(tr("&Configuration"));
 	configMenu->addAction(architectureAction_);
 	configMenu->addAction(multiStepAction_);
 	configMenu->addSeparator();
@@ -251,15 +251,15 @@ void MainWindow::createMenus()
 
 	QMenu* viewMenu = menuBar()->addMenu("&Ver");
 
-	QMenu* layoutMenu = viewMenu->addMenu("&Diseño");
+	QMenu* layoutMenu = viewMenu->addMenu(tr("&Layout"));
 	auto addPerspective = [this, layoutMenu](const QString& text, const Perspective perspective) {
 		QAction* action = layoutMenu->addAction(text);
 		connect(action, &QAction::triggered, this, [this, perspective]() {
 			applyPerspective(static_cast<int>(perspective));
 		});
 	};
-	addPerspective("&Edición", Perspective::Edition);
-	addPerspective("&Simulación", Perspective::Simulation);
+	addPerspective(tr("&Editing"), Perspective::Edition);
+	addPerspective(tr("&Simulation"), Perspective::Simulation);
 	addPerspective("&Pipeline", Perspective::Pipeline);
 	addPerspective("E&ntrada/Salida", Perspective::Io);
 	addPerspective("&Completa", Perspective::Full);
@@ -268,7 +268,7 @@ void MainWindow::createMenus()
 	connect(restoreLayout, &QAction::triggered, this, [this]() { applyDefaultLayout(); });
 
 	viewMenu->addSeparator();
-	QAction* centralCode = viewMenu->addAction("&Código");
+	QAction* centralCode = viewMenu->addAction(tr("&Code"));
 	connect(centralCode, &QAction::triggered, this, [this]() {
 		if (!centralTabs_) return;
 		centralTabs_->setCurrentWidget(codeView_);
