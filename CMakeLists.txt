@@ -29,6 +29,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC OFF)
 
 find_package(Qt6 6.2 REQUIRED COMPONENTS Widgets LinguistTools)
+find_package(Python3 COMPONENTS Interpreter REQUIRED)
 
 add_library(qtmips64_core STATIC
     src/core/types.h
@@ -117,6 +118,12 @@ qt_add_translations(qtmips64
     SOURCE_TARGETS qtmips64
     TS_FILE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/translations
     RESOURCE_PREFIX "/i18n"
+)
+
+add_custom_target(check_translations
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/scripts/check_translations.py
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    COMMENT "Checking for unfinished translations"
 )
 
 if (WIN32)
