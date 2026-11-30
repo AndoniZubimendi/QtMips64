@@ -1,51 +1,67 @@
 # Releases
 
-QtMips64 usa tags `vX.Y.Z` y GitHub Actions para publicar un ZIP portable de
-Windows. El repositorio es público, por lo que los runners estándar de GitHub
-(`windows-latest`) no consumen el saldo de minutos/compute de repositorios
-privados.
+QtMips64 usa tags `vX.Y.Z` y GitHub Actions para publicar releases multiplataforma.
+El repositorio es público, por lo que los runners estándar de GitHub
+(`windows-latest`, `ubuntu-24.04`, `macos-14`) no consumen saldo de minutos de
+repositorios privados.
 
 ## Antes de etiquetar
 
 1. Actualizar la versión en:
    - `CMakeLists.txt` (`project(... VERSION ...)`);
    - `src/ui/main.cpp` (`setApplicationVersion`);
-   - el diálogo Acerca de (`src/ui/mainwindow.cpp`);
+   - el diálogo Acerca de (`src/ui/mainwindow_setup.cpp`);
+   - `packaging/arch/PKGBUILD` y `packaging/arch/.SRCINFO`;
    - `CHANGELOG.md`.
-2. Ejecutar las pruebas localmente:
+2. Verificar traducciones:
+   ```sh
+   cmake --build build --target check_translations
+   ```
+3. Ejecutar las pruebas localmente:
    ```sh
    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
    cmake --build build
    ctest --test-dir build --output-on-failure
    ```
-3. Hacer commit y push en `main`.
+4. Hacer commit y push en `main`.
 
 ## Crear la release
 
 ```sh
-git tag -a v1.3.0 -m "QtMips64 1.3.0"
-git push origin v1.3.0
+git tag -a v1.4.0 -m "QtMips64 1.4.0"
+git push origin v1.4.0
 ```
 
-El workflow `.github/workflows/release-windows.yml` se dispara con tags `v*` y:
+Se disparan los workflows:
 
-- instala Qt 6.8.2 para MSVC 2022 x64;
-- compila en Release;
-- ejecuta `qtmips64_core` y `qtmips64_reference`;
-- ejecuta `scripts/package-windows.ps1`;
-- genera `QtMips64-<versión>-win64.zip`;
-- lo publica como asset del GitHub Release.
+- `.github/workflows/release-windows.yml`: compila Windows, ejecuta pruebas y
+  publica `QtMips64-<versión>-win64.zip`.
+- `.github/workflows/release-linux.yml`: compila en Ubuntu, genera `.deb`,
+  `.rpm` y `.pkg.tar.zst` con `nfpm`, y los publica en la release.
+- `.github/workflows/release-macos.yml`: compila el `.app`, ejecuta `macdeployqt`
+  y genera el `.dmg` (artefacto; publicación automática al dispararse por tag).
+- `.github/workflows/finalize-release.yml`: genera y sube `SHA256SUMS.txt` con
+  los checksums de todos los artefactos.
 
-También se puede ejecutar manualmente desde **Actions → Release Windows →
-Run workflow** indicando la versión. En ese caso genera el artifact, pero no
-publica un release.
+También se pueden ejecutar manualmente desde **Actions → Run workflow**
+indicando la versión. En ese caso generan artefactos, pero no publican un
+release (salvo los que tengan `if: startsWith(github.ref, 'refs/tags/')`).
 
-## Paquete portable
+## Artefactos publicados
+
+- `QtMips64-<versión>-win64.zip`
+- `qtmips64_<versión>_amd64.deb`
+- `qtmips64-<versión>-1.x86_64.rpm`
+- `qtmips64-<versión>-1-x86_64.pkg.tar.zst`
+- `QtMips64-<versión>-macos.dmg`
+- `SHA256SUMS.txt`
+
+## Paquete portable (Windows)
 
 El ZIP contiene:
 
 ```text
-QtMips64-1.3.0-win64/
+QtMips64-<versión>-win64/
   qtmips64.exe
   Qt6*.dll
   msvcp140.dll / vcruntime140.dll
@@ -69,6 +85,22 @@ Probarlo siempre en una máquina Windows limpia, sin Qt instalado. Verificar:
 - que abra y ejecute `examples/hola.s`;
 - que la licencia `LICENSE`/`NOTICE` esté incluida.
 
+## Paquetes Linux
+
+Se generan desde `setup/linux/` con `nfpm`:
+
+```sh
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DQTMIPS64_RELEASE_DIR="$PWD/release"
+cmake --build build --target package-local
+cd setup/linux
+sh ./stage.sh
+NFPM=nfpm sh ./package.sh 1.4.0
+```
+
+Producen `.deb`, `.rpm` y `.pkg.tar.zst`. Arch Linux también tiene un
+`PKGBUILD` en `packaging/arch/` para AUR.
+
 ## Construcción local en Windows
 
 ```bat
@@ -77,13 +109,14 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64 ^
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1 ^
-      -Version 1.3.0
+      -Version 1.4.0
 ```
 
 ## Notas
 
 - La firma de código es opcional, pero sin firma Windows puede mostrar
   advertencias de SmartScreen.
-- macOS/Linux requerirán flujos propios (`macdeployqt`/notarización y
-  AppImage/paquete nativo).
+- macOS/Linux requieren verificación local antes de publicar binarios para esas
+  plataformas.
 - Revisar el cumplimiento de la licencia de Qt al distribuir las DLLs.
+- `SHA256SUMS.txt` permite verificar la integridad de los artefactos descargados.
