@@ -32,11 +32,11 @@ LoadResult Simulator::loadFile(const std::filesystem::path& path, std::string* e
 	if (result != LoadResult::Success)
 	{
 		if (error) *error = loader_.errorText();
-		statusText_ = "Error al cargar el archivo";
+		statusText_ = "Error loading file";
 		return result;
 	}
 
-	statusText_ = "Archivo cargado - " + pathUtf8(loader_.lastFile());
+	statusText_ = "File loaded - " + pathUtf8(loader_.lastFile());
 	clearTimeTravel();
 	if (error) error->clear();
 	return LoadResult::Success;
@@ -66,13 +66,13 @@ LoadResult Simulator::loadText(const std::string& text, const std::filesystem::p
 	if (result != LoadResult::Success)
 	{
 		if (error) *error = loader_.errorText();
-		statusText_ = "Error al cargar el texto";
+		statusText_ = "Error loading text";
 		return result;
 	}
 
 	statusText_ = logicalPath.empty()
 		? "Texto cargado"
-		: "Archivo cargado - " + pathUtf8(loader_.lastFile());
+		: "File loaded - " + pathUtf8(loader_.lastFile());
 	clearTimeTravel();
 	if (error) error->clear();
 	return LoadResult::Success;

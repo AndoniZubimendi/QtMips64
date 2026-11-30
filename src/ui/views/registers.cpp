@@ -149,7 +149,7 @@ protected:
 		{
 			DOUBLE64 number;
 			number.s = static_cast<SIGNED64>(sim_->cpu().rreg[index].val);
-			DoubleValueDialog dialog(this, "Registro de Punto Flotante",
+			DoubleValueDialog dialog(this, tr("Floating Point Register"),
 			                         QString("F%1=").arg(row),
 			                         doubleToText(number.d));
 			if (dialog.exec() != QDialog::Accepted) return;
@@ -158,7 +158,7 @@ protected:
 		}
 		else
 		{
-			IntegerValueDialog dialog(this, "Registro",
+			IntegerValueDialog dialog(this, tr("Register"),
 			                          nameFor(row),
 			                          sim_->cpu().rreg[index].val);
 			if (dialog.exec() != QDialog::Accepted) return;
