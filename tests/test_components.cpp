@@ -508,12 +508,12 @@ void testRegisterValidation()
 
 	const auto registerDiagnostics = validateSource("daddi $j0, $0, 10\n");
 	check(!registerDiagnostics.empty() &&
-	      registerDiagnostics[0].message.find("registro inválido") != std::string::npos,
+	      registerDiagnostics[0].message.find("invalid register") != std::string::npos,
 	      "el parser debe reportar el registro inválido");
 
 	const auto memoryDiagnostics = validateSource("ld r1, 0($S0)\n");
 	check(!memoryDiagnostics.empty() &&
-	      memoryDiagnostics[0].message.find("registro inválido") != std::string::npos,
+	      memoryDiagnostics[0].message.find("invalid register") != std::string::npos,
 	      "el parser debe reportar un registro inválido como base de memoria");
 }
 
@@ -589,19 +589,19 @@ main:
 	check(badOperandDiagnostics[0].location.line == 1 &&
 	      badOperandDiagnostics[0].location.column == 16,
 	      "el diagnóstico debe apuntar al tercer operando");
-	check(badOperandDiagnostics[0].message.find("inmediato") != std::string::npos,
+	check(badOperandDiagnostics[0].message.find("immediate") != std::string::npos,
 	      "el mensaje debe indicar que se esperaba un inmediato");
 
 	const auto unknown = parseProgram("instruccion_inexistente r1, r2, r3\n");
 	const auto unknownDiagnostics = validateProgram(unknown.program);
 	check(unknownDiagnostics.size() == 1 &&
-	      unknownDiagnostics[0].message.find("desconocida") != std::string::npos,
+	      unknownDiagnostics[0].message.find("unknown") != std::string::npos,
 	      "el validador debe rechazar instrucciones desconocidas");
 
 	const auto badDirective = parseProgram(".asciiz 7\n");
 	const auto directiveDiagnostics = validateProgram(badDirective.program);
 	check(directiveDiagnostics.size() == 1 &&
-	      directiveDiagnostics[0].message.find("cadena") != std::string::npos,
+	      directiveDiagnostics[0].message.find("string") != std::string::npos,
 	      ".asciiz debe exigir una cadena");
 
 	const auto sourceDiagnostics = validateSource("daddi $a0, $0, $0\n");
@@ -630,7 +630,7 @@ main:
 		"loop:\n    nop\nloop:\n    nop\n");
 	const auto duplicateDiagnostics = validateProgram(duplicateGlobal.program);
 	check(duplicateDiagnostics.size() == 1 &&
-	      duplicateDiagnostics[0].message.find("duplicada") != std::string::npos,
+	      duplicateDiagnostics[0].message.find("duplicate") != std::string::npos,
 	      "una etiqueta global repetida debe dar error");
 
 	const auto globalDirective = parseProgram(".global main\n.text\nmain:\n    halt\n");

@@ -85,8 +85,8 @@ void MainWindow::createActions()
 		QString path = editorView_->filePath();
 		if (path.isEmpty())
 		{
-			path = QFileDialog::getSaveFileName(this, "Guardar programa MIPS64",
-				lastDir_, "Programas MIPS (*.s *.asm);;Todos los archivos (*)");
+			path = QFileDialog::getSaveFileName(this, tr("Save MIPS64 Program"),
+				lastDir_, tr("MIPS Programs (*.s *.asm);;All Files (*)"));
 			if (path.isEmpty()) return;
 		}
 		if (editorView_->saveToFile(path))
@@ -127,7 +127,7 @@ void MainWindow::createActions()
 		codeView_->setFocus();
 	});
 
-	resetAction_ = makeAction("&Resetear MIPS64");
+	resetAction_ = makeAction(tr("&Reset MIPS64"));
 	resetAction_->setIcon(themeIcon("view-refresh", QStyle::SP_BrowserReload));
 	resetAction_->setShortcut(QKeySequence("Ctrl+R"));
 	connect(resetAction_, &QAction::triggered, this, &MainWindow::resetMachine);
@@ -146,12 +146,12 @@ void MainWindow::createActions()
 	exitAction_->setShortcut(QKeySequence("Ctrl+Q"));
 	connect(exitAction_, &QAction::triggered, this, &QWidget::close);
 
-	backAction_ = makeAction("&Retroceder Ciclo");
+	backAction_ = makeAction(tr("&Step Back"));
 	backAction_->setIcon(themeIcon("go-previous", QStyle::SP_MediaSkipBackward));
 	backAction_->setShortcut(QKeySequence("Shift+F7"));
 	connect(backAction_, &QAction::triggered, this, &MainWindow::stepBack);
 
-	stepAction_ = makeAction("&Paso a Paso");
+	stepAction_ = makeAction(tr("Step &By Step"));
 	stepAction_->setIcon(themeIcon("go-next", QStyle::SP_MediaSkipForward));
 	stepAction_->setShortcut(QKeySequence(Qt::Key_F7));
 	connect(stepAction_, &QAction::triggered, this, &MainWindow::stepOnce);

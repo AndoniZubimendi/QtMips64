@@ -59,7 +59,7 @@ QString eventType(const SimulationEvent& event)
 	case SimulationEventKind::DataHazard: return hazardName(event.status);
 	case SimulationEventKind::BranchTakenStall: return "BTS";
 	case SimulationEventKind::BranchMispredictionStall: return "BMS";
-	case SimulationEventKind::StructuralStall: return "Estructural";
+	case SimulationEventKind::StructuralStall: return QCoreApplication::translate("EventLog", "Structural");
 	case SimulationEventKind::NoSuchCodeMemory: return "Error";
 	case SimulationEventKind::IntegerOverflow: return "Error";
 	case SimulationEventKind::DivideByZero: return "Error";
@@ -74,16 +74,16 @@ QString eventDetail(const SimulationEvent& event)
 {
 	switch (event.kind)
 	{
-	case SimulationEventKind::DataHazard: return "Conflicto de datos";
+	case SimulationEventKind::DataHazard: return QCoreApplication::translate("EventLog", "Data hazard");
 	case SimulationEventKind::BranchTakenStall: return "Salto tomado";
 	case SimulationEventKind::BranchMispredictionStall: return QCoreApplication::translate("EventLog", "Misprediction");
 	case SimulationEventKind::StructuralStall: return "Recurso ocupado";
 	case SimulationEventKind::NoSuchCodeMemory: return QCoreApplication::translate("EventLog", "No such code address");
-	case SimulationEventKind::IntegerOverflow: return "Desbordamiento de entero";
+	case SimulationEventKind::IntegerOverflow: return QCoreApplication::translate("EventLog", "Integer overflow");
 	case SimulationEventKind::DivideByZero: return QCoreApplication::translate("EventLog", "Division by zero");
-	case SimulationEventKind::UninitializedMemory: return "Memoria no inicializada";
+	case SimulationEventKind::UninitializedMemory: return QCoreApplication::translate("EventLog", "Uninitialized memory");
 	case SimulationEventKind::NoSuchDataMemory: return QCoreApplication::translate("EventLog", "No such data address");
-	case SimulationEventKind::MisalignedMemory: return "Acceso de memoria mal alineado";
+	case SimulationEventKind::MisalignedMemory: return QCoreApplication::translate("EventLog", "Misaligned memory access");
 	}
 	return QString();
 }

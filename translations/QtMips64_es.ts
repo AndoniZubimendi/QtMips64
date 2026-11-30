@@ -14,6 +14,11 @@
         <translation>Evento</translation>
     </message>
     <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="77"/>
+        <source>Data hazard</source>
+        <translation>Conflicto de datos</translation>
+    </message>
+    <message>
         <location filename="../src/ui/views/eventlog.cpp" line="79"/>
         <source>Misprediction</source>
         <translation>Predicción fallida</translation>
@@ -24,14 +29,29 @@
         <translation>No existe esa dirección de código</translation>
     </message>
     <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="82"/>
+        <source>Integer overflow</source>
+        <translation>Desbordamiento de entero</translation>
+    </message>
+    <message>
         <location filename="../src/ui/views/eventlog.cpp" line="83"/>
         <source>Division by zero</source>
         <translation>División por cero</translation>
     </message>
     <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="84"/>
+        <source>Uninitialized memory</source>
+        <translation>Memoria no inicializada</translation>
+    </message>
+    <message>
         <location filename="../src/ui/views/eventlog.cpp" line="85"/>
         <source>No such data address</source>
         <translation>No existe esa dirección de datos</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="86"/>
+        <source>Misaligned memory access</source>
+        <translation>Acceso de memoria mal alineado</translation>
     </message>
     <message>
         <location filename="../src/ui/views/eventlog.cpp" line="172"/>
@@ -69,6 +89,7 @@
         <translation>Saltos</translation>
     </message>
     <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="62"/>
         <location filename="../src/ui/views/eventlog.cpp" line="202"/>
         <source>Structural</source>
         <translation>Estructurales</translation>
@@ -257,9 +278,25 @@
         <translation>Abrir programa MIPS64</translation>
     </message>
     <message>
+        <location filename="../src/ui/mainwindow.cpp" line="92"/>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="89"/>
+        <source>MIPS Programs (*.s *.asm);;All Files (*)</source>
+        <translation>Programas MIPS (*.s *.asm);;Todos los archivos (*)</translation>
+    </message>
+    <message>
         <location filename="../src/ui/mainwindow.cpp" line="130"/>
         <source>No file to reload</source>
         <translation>No hay archivo para recargar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="202"/>
+        <source>Multi-Cycle</source>
+        <translation>Multi-Ciclo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow.cpp" line="202"/>
+        <source>Cycles=</source>
+        <translation>Ciclos=</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow.cpp" line="345"/>
@@ -293,9 +330,19 @@
         <translation>&amp;Guardar</translation>
     </message>
     <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="88"/>
+        <source>Save MIPS64 Program</source>
+        <translation>Guardar programa MIPS64</translation>
+    </message>
+    <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="100"/>
         <source>&amp;Assemble</source>
         <translation>&amp;Ensamblar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="130"/>
+        <source>&amp;Reset MIPS64</source>
+        <translation>&amp;Resetear MIPS64</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="135"/>
@@ -306,6 +353,16 @@
         <location filename="../src/ui/mainwindow_setup.cpp" line="140"/>
         <source>Re&amp;load</source>
         <translation>Re&amp;cargar</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="149"/>
+        <source>&amp;Step Back</source>
+        <translation>&amp;Retroceder Ciclo</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="154"/>
+        <source>Step &amp;By Step</source>
+        <translation>&amp;Paso a Paso</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="159"/>

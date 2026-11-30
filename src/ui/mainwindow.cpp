@@ -89,7 +89,7 @@ void MainWindow::openFileDialog()
 
 	const QString path = QFileDialog::getOpenFileName(
 		this, tr("Open MIPS64 Program"), lastDir_,
-		"Programas MIPS (*.s *.asm);;Todos los archivos (*)");
+		tr("MIPS Programs (*.s *.asm);;All Files (*)"));
 	if (path.isEmpty()) return;
 	loadFileInternal(path);
 }
@@ -199,7 +199,7 @@ void MainWindow::configureMultiStep()
 {
 	if (running_) return;
 	bool ok = false;
-	const int value = QInputDialog::getInt(this, "Multi-Ciclo", "Ciclos=",
+	const int value = QInputDialog::getInt(this, tr("Multi-Cycle"), tr("Cycles="),
 	                                        sim_.multiSteps(), 2, 100000000, 1, &ok);
 	if (!ok) return;
 	sim_.setMultiSteps(value);

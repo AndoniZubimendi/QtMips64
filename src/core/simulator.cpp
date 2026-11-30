@@ -20,7 +20,7 @@ Simulator::Simulator()
 	  runner_(machine_.cpu(), machine_.pipe(), machine_.engine(), machine_.terminal())
 {
 	clear();
-	statusText_ = "Listo";
+	statusText_ = "Ready";
 	clearTimeTravel();
 }
 
@@ -37,7 +37,7 @@ void Simulator::resetState()
 {
 	machine_.reset();
 	clear();
-	statusText_ = "Listo";
+	statusText_ = "Ready";
 	loader_.clearError();
 	clearTimeTravel();
 }

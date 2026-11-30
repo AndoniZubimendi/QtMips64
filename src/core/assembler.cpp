@@ -93,7 +93,7 @@ LoadResult Assembler::assemble(const std::filesystem::path& path)
 	std::ifstream asmfile(path, std::ios::binary);
 	if (!asmfile.is_open())
 	{
-		parseError_ = "No se pudo abrir el archivo.";
+		parseError_ = "Could not open file.";
 		return LoadResult::CannotOpen;
 	}
 	return assemble(asmfile);
@@ -107,7 +107,7 @@ LoadResult Assembler::assemble(std::istream& asmfile)
 	if (!parsed.diagnostics.empty())
 	{
 		const Diagnostic& diagnostic = parsed.diagnostics.front();
-		parseError_ = "Pasada 1 - Error en line " +
+		parseError_ = "Pass 1 - Error on line " +
 			std::to_string(diagnostic.location.line) + "\n" + diagnostic.message;
 		return LoadResult::FirstPassError;
 	}
@@ -117,10 +117,10 @@ LoadResult Assembler::assemble(std::istream& asmfile)
 	{
 		const Diagnostic& diagnostic = diagnostics.front();
 		const bool firstPass =
-			diagnostic.message.find("desconocida") != std::string::npos ||
-			diagnostic.message.find("duplicada") != std::string::npos;
-		parseError_ = (firstPass ? "Pasada 1 - Error en line " :
-		                            "Pasada 2 - Error en line ") +
+			diagnostic.message.find("unknown") != std::string::npos ||
+			diagnostic.message.find("duplicate") != std::string::npos;
+		parseError_ = (firstPass ? "Pass 1 - Error on line " :
+		                            "Pass 2 - Error on line ") +
 			std::to_string(diagnostic.location.line) + "\n" + diagnostic.message;
 		return firstPass ? LoadResult::FirstPassError : LoadResult::SecondPassError;
 	}
@@ -230,7 +230,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				if (codeSymptr_ >= SYMTABSIZE)
 				{
-					fail(line.number, "La tabla de símbolos de código está llena.");
+					fail(line.number, "Code symbol table is full.");
 				}
 				else
 				{
@@ -238,7 +238,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 					if (!local &&
 					    (lookupSymbol(codeTable_.data(), codeSymptr_, name, &existing) ||
 					     lookupSymbol(dataTable_.data(), dataSymptr_, name, &existing)))
-						fail(line.number, "etiqueta duplicada: " + line.label);
+						fail(line.number, "duplicate label: " + line.label);
 					codeTable_[codeSymptr_].symb = name;
 					codeTable_[codeSymptr_].type = CODE;
 					codeTable_[codeSymptr_].value = codeptr_;
@@ -249,7 +249,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				if (dataSymptr_ >= SYMTABSIZE)
 				{
-					fail(line.number, "La tabla de símbolos de datos está llena.");
+					fail(line.number, "Data symbol table is full.");
 				}
 				else
 				{
@@ -257,7 +257,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 					if (!local &&
 					    (lookupSymbol(dataTable_.data(), dataSymptr_, name, &existing) ||
 					     lookupSymbol(codeTable_.data(), codeSymptr_, name, &existing)))
-						fail(line.number, "etiqueta duplicada: " + line.label);
+						fail(line.number, "duplicate label: " + line.label);
 					dataTable_[dataSymptr_].symb = name;
 					dataTable_[dataSymptr_].type = DATA;
 					dataTable_[dataSymptr_].value = dataptr_;
@@ -266,7 +266,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			}
 			else
 			{
-				fail(line.number, "La etiqueta no está dentro de .data ni .text.");
+				fail(line.number, "Label is not inside .data or .text.");
 			}
 			if (!local) scope = line.label;
 		}
@@ -275,14 +275,14 @@ LoadResult Assembler::assembleProgram(const Program& program)
 		{
 			if (codeOrData_ != CODE)
 			{
-				fail(line.number, "La instrucción no está dentro de .text.");
+				fail(line.number, "Instruction is not inside .text.");
 			}
 			else
 			{
 				codeptr_ = alignment(static_cast<int>(codeptr_), 4);
 				codeptr_ += 4;
 				if (codeptr_ > codeSize_)
-					fail(line.number, "No existe esa ubicación de memoria.");
+					fail(line.number, "That memory location does not exist.");
 			}
 		}
 		else if (line.directive.has_value())
@@ -291,25 +291,25 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			if (directive.name == ".text" || directive.name == ".code")
 			{
 				if (!directive.operands.empty())
-					fail(line.number, "La directiva no acepta operandos.");
+					fail(line.number, "Directive does not accept operands.");
 				codeOrData_ = CODE;
 				scope.clear();
 			}
 			else if (directive.name == ".data")
 			{
 				if (!directive.operands.empty())
-					fail(line.number, "La directiva no acepta operandos.");
+					fail(line.number, "Directive does not accept operands.");
 				codeOrData_ = DATA;
 				scope.clear();
 			}
 			else if (directive.name == ".global")
 			{
 				if (directive.operands.empty())
-					fail(line.number, ".global espera al menos un símbolo.");
+					fail(line.number, ".global expects at least one symbol.");
 				for (const Operand& operand : directive.operands)
 				{
 					if (operand.kind != OperandKind::Symbol)
-						fail(line.number, ".global espera un símbolo.");
+						fail(line.number, ".global expects a symbol.");
 					else
 						declaredGlobals.emplace_back(operand.text, line.number);
 				}
@@ -318,7 +318,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				if (codeOrData_ == CODE)
 				{
-					fail(line.number, ".space no es válido en .text.");
+					fail(line.number, ".space is not valid in .text.");
 				}
 				else if (codeOrData_ == DATA)
 				{
@@ -326,13 +326,13 @@ LoadResult Assembler::assembleProgram(const Program& program)
 					if (directive.operands.empty() ||
 					    !numericOperand(directive.operands[0], &value))
 					{
-						fail(line.number, ".space espera un inmediato.");
+						fail(line.number, ".space expects an immediate.");
 					}
 					else
 					{
 						dataptr_ += static_cast<unsigned>(value);
 						if (dataptr_ > dataSize_)
-							fail(line.number, "No existe esa ubicación de memoria.");
+							fail(line.number, "That memory location does not exist.");
 					}
 				}
 			}
@@ -340,7 +340,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				if (codeOrData_ == CODE)
 				{
-					fail(line.number, "La directiva no es válida en .text.");
+					fail(line.number, "Directive is not valid in .text.");
 				}
 				else if (codeOrData_ == DATA)
 				{
@@ -355,7 +355,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 						dataptr_ += static_cast<unsigned>(value.size() +
 							(directive.name == ".asciiz" ? 1 : 0));
 						if (dataptr_ > dataSize_)
-							fail(line.number, "No existe esa ubicación de memoria.");
+							fail(line.number, "That memory location does not exist.");
 					}
 				}
 			}
@@ -363,7 +363,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				if (codeOrData_ == CODE)
 				{
-					fail(line.number, ".align no es válido en .text.");
+					fail(line.number, ".align is not valid in .text.");
 				}
 				else if (codeOrData_ == DATA)
 				{
@@ -371,7 +371,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 					if (directive.operands.empty() ||
 					    !numericOperand(directive.operands[0], &value) ||
 					    value < 2 || value > 16)
-						fail(line.number, ".align espera un valor entre 2 y 16.");
+						fail(line.number, ".align expects a value between 2 and 16.");
 					else
 						dataptr_ = alignment(static_cast<int>(dataptr_),
 						                     static_cast<int>(value));
@@ -383,7 +383,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			{
 				if (codeOrData_ == CODE)
 				{
-					fail(line.number, "La directiva no es válida en .text.");
+					fail(line.number, "Directive is not valid in .text.");
 				}
 				else if (codeOrData_ == DATA)
 				{
@@ -394,7 +394,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 					else if (directive.name == ".double") step = STEP;
 					dataptr_ += step * static_cast<unsigned>(directive.operands.size());
 					if (dataptr_ > dataSize_)
-						fail(line.number, "No existe esa ubicación de memoria.");
+						fail(line.number, "That memory location does not exist.");
 				}
 			}
 			else if (directive.name == ".org")
@@ -403,30 +403,30 @@ LoadResult Assembler::assembleProgram(const Program& program)
 				if (directive.operands.empty() ||
 				    !numericOperand(directive.operands[0], &value))
 				{
-					fail(line.number, ".org espera un inmediato.");
+					fail(line.number, ".org expects an immediate.");
 				}
 				else if (codeOrData_ == DATA)
 				{
 					if (value < dataptr_)
-						fail(line.number, ".org no puede retroceder.");
+						fail(line.number, ".org cannot move backwards.");
 					else
 						dataptr_ = alignment(static_cast<int>(value), STEP);
 				}
 				else if (codeOrData_ == CODE)
 				{
 					if (value < codeptr_ || value > codeSize_)
-						fail(line.number, ".org fuera de rango.");
+						fail(line.number, ".org out of range.");
 					else
 						codeptr_ = alignment(static_cast<int>(value), 4);
 				}
 				else
 				{
-					fail(line.number, ".org requiere .data o .text.");
+					fail(line.number, ".org requires .data or .text.");
 				}
 			}
 			else
 			{
-				fail(line.number, "Directiva desconocida: " + directive.name);
+				fail(line.number, "Unknown directive: " + directive.name);
 			}
 		}
 		dataptr_ = alignment(static_cast<int>(dataptr_), STEP);
@@ -439,13 +439,13 @@ LoadResult Assembler::assembleProgram(const Program& program)
 			WORD32 value = 0;
 			if (!lookupSymbol(codeTable_.data(), codeSymptr_, name, &value) &&
 			    !lookupSymbol(dataTable_.data(), dataSymptr_, name, &value))
-				fail(lineNumber, "símbolo global no definido: " + name);
+				fail(lineNumber, "undefined global symbol: " + name);
 		}
 	}
 
 	if (errors)
 	{
-		parseError_ = "Pasada 1 - Error en line " + std::to_string(errorLine);
+		parseError_ = "Pass 1 - Error on line " + std::to_string(errorLine);
 		if (!errorDetail.empty()) parseError_ += "\n" + errorDetail;
 		return LoadResult::FirstPassError;
 	}
@@ -512,7 +512,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 
 			if (info == nullptr)
 			{
-				fail(line.number, "Instrucción desconocida: " + instruction.mnemonic);
+				fail(line.number, "Unknown instruction: " + instruction.mnemonic);
 			}
 			else
 			{
@@ -687,7 +687,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 				codeWord = 0;
 				if (codeptr_ < codeSize_)
 					memory_.codeStats()[codeptr_] = AssemblyErrorFlag;
-				fail(line.number, "Instrucción inválida o mal formada.");
+				fail(line.number, "Invalid or malformed instruction.");
 			}
 			if (slot < static_cast<int>(codelines_.size()))
 				codelines_[static_cast<std::size_t>(slot)] = line.text;
@@ -730,12 +730,12 @@ LoadResult Assembler::assembleProgram(const Program& program)
 					for (const char ch : value)
 						if (!writeByte(static_cast<BYTE>(ch)))
 						{
-							fail(line.number, "No existe esa ubicación de memoria.");
+							fail(line.number, "That memory location does not exist.");
 							break;
 						}
 					if (directive.name == ".asciiz")
 						if (!writeByte(0))
-							fail(line.number, "No existe esa ubicación de memoria.");
+							fail(line.number, "That memory location does not exist.");
 				}
 			}
 			else if (directive.name == ".align")
@@ -766,13 +766,13 @@ LoadResult Assembler::assembleProgram(const Program& program)
 							WORD64 value = 0;
 							if (!numericOperand(operand, &value))
 							{
-								fail(line.number, ".word espera un número.");
+								fail(line.number, ".word expects a number.");
 								break;
 							}
 							unpack(value, bytes);
 							if (!writeBytes(bytes, STEP))
 							{
-								fail(line.number, "No existe esa ubicación de memoria.");
+								fail(line.number, "That memory location does not exist.");
 								break;
 							}
 						}
@@ -781,13 +781,13 @@ LoadResult Assembler::assembleProgram(const Program& program)
 							WORD32 value = 0;
 							if (!dataOperand(operand, &value))
 							{
-								fail(line.number, ".word32 espera un número o símbolo.");
+								fail(line.number, ".word32 expects a number or symbol.");
 								break;
 							}
 							unpack32(value, bytes);
 							if (!writeBytes(bytes, 4))
 							{
-								fail(line.number, "No existe esa ubicación de memoria.");
+								fail(line.number, "That memory location does not exist.");
 								break;
 							}
 						}
@@ -802,7 +802,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 							unpack16(static_cast<WORD16>(value), bytes);
 							if (!writeBytes(bytes, 2))
 							{
-								fail(line.number, "No existe esa ubicación de memoria.");
+								fail(line.number, "That memory location does not exist.");
 								break;
 							}
 						}
@@ -816,7 +816,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 							}
 							if (!writeByte(static_cast<BYTE>(value)))
 							{
-								fail(line.number, "No existe esa ubicación de memoria.");
+								fail(line.number, "That memory location does not exist.");
 								break;
 							}
 						}
@@ -829,7 +829,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 								value = static_cast<double>(operand.value);
 							else
 							{
-								fail(line.number, ".double espera un valor numérico.");
+								fail(line.number, ".double expects a numeric value.");
 								break;
 							}
 							DOUBLE64 bits;
@@ -837,7 +837,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 							unpack(bits.u, bytes);
 							if (!writeBytes(bytes, STEP))
 							{
-								fail(line.number, "No existe esa ubicación de memoria.");
+								fail(line.number, "That memory location does not exist.");
 								break;
 							}
 						}
@@ -850,7 +850,7 @@ LoadResult Assembler::assembleProgram(const Program& program)
 				if (directive.operands.empty() ||
 				    !numericOperand(directive.operands[0], &value))
 				{
-					fail(line.number, ".org espera un inmediato.");
+					fail(line.number, ".org expects an immediate.");
 				}
 				else if (codeOrData_ == DATA)
 				{
@@ -867,11 +867,11 @@ LoadResult Assembler::assembleProgram(const Program& program)
 
 	if (errors)
 	{
-		parseError_ = "Pasada 2 - Error en line " + std::to_string(errorLine);
+		parseError_ = "Pass 2 - Error on line " + std::to_string(errorLine);
 		if (!errorDetail.empty())
 			parseError_ += "\n" + errorDetail;
 		else
-			parseError_ += "\nInstrucción inválida o mal formada.";
+			parseError_ += "\nInvalid or malformed instruction.";
 		return LoadResult::SecondPassError;
 	}
 	return LoadResult::Success;

@@ -31,7 +31,7 @@ LoadResult ProgramLoader::assemble(const std::filesystem::path& path)
 	assembler_.reset();
 	if (path.empty())
 	{
-		assembler_.setLoadError("No se especificó ningún archivo.");
+		assembler_.setLoadError("No file specified.");
 		lastFile_.clear();
 		errorText_ = assembler_.parseError();
 		return LoadResult::CannotOpen;
@@ -50,10 +50,10 @@ LoadResult ProgramLoader::assemble(const std::filesystem::path& path)
 				errorText_ = "No se pudo abrir el archivo.";
 				break;
 			case LoadResult::FirstPassError:
-				errorText_ = "Errores detectados en 1ra Pasada.";
+				errorText_ = "Errors detected in 1st pass.";
 				break;
 			case LoadResult::SecondPassError:
-				errorText_ = "Errores detectados en 2da Pasada.";
+				errorText_ = "Errors detected in 2nd pass.";
 				break;
 			case LoadResult::Success:
 				break;
@@ -85,10 +85,10 @@ LoadResult ProgramLoader::assembleText(const std::string& text, const std::files
 				errorText_ = "No se pudo leer el texto.";
 				break;
 			case LoadResult::FirstPassError:
-				errorText_ = "Errores detectados en 1ra Pasada.";
+				errorText_ = "Errors detected in 1st pass.";
 				break;
 			case LoadResult::SecondPassError:
-				errorText_ = "Errores detectados en 2da Pasada.";
+				errorText_ = "Errors detected in 2nd pass.";
 				break;
 			case LoadResult::Success:
 				break;

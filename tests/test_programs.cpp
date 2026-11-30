@@ -405,7 +405,7 @@ func2:
 	check(duplicate.loadText("loop:\n    nop\nloop:\n    nop\n", {}, &error) ==
 	      LoadResult::FirstPassError,
 	      "una etiqueta global repetida debe fallar");
-	check(error.find("duplicada") != std::string::npos,
+	check(error.find("duplicate") != std::string::npos,
 	      "el error debe indicar etiqueta duplicada");
 
 	Simulator global;
@@ -635,7 +635,7 @@ void testErrors()
 	check(sim.loadText("daddi $j0, $0, 10\nhalt\n", {}, &error) ==
 	      LoadResult::FirstPassError,
 	      "un registro inválido debe fallar en la primera pasada");
-	check(error.find("registro inválido") != std::string::npos,
+	check(error.find("invalid register") != std::string::npos,
 	      "el error debe indicar el registro inválido: " + error);
 }
 

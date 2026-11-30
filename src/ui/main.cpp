@@ -40,10 +40,10 @@ int main(int argc, char* argv[])
 		QApplication::setWindowIcon(icon);
 
 	QCommandLineParser parser;
-	parser.setApplicationDescription("QtMips64 - Simulador de Procesador MIPS64 (port Qt6 de WinMIPS64)");
+	parser.setApplicationDescription("QtMips64 - MIPS64 Processor Simulator (Qt6 port of WinMIPS64)");
 	parser.addHelpOption();
 	parser.addVersionOption();
-	parser.addPositionalArgument("archivo", "Programa MIPS64 (.s) a cargar.", "[archivo]");
+	parser.addPositionalArgument("file", "MIPS64 program (.s) to load.", "[file]");
 	parser.process(app);
 
 	const QStringList args = parser.positionalArguments();

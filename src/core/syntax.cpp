@@ -44,12 +44,12 @@ bool parse_memory_operand(const std::vector<Token>& tokens, std::size_t& index,
 		if (index < end && tokens[index].kind == TokenKind::InvalidRegister)
 		{
 			diagnostics.push_back({tokens[index].location, DiagnosticSeverity::Error,
-			                       "registro inválido: " + tokens[index].text});
+			                       "invalid register: " + tokens[index].text});
 		}
 		else
 		{
 			diagnostics.push_back({first.location, DiagnosticSeverity::Error,
-			                       "se esperaba un registro base entre paréntesis"});
+			                       "expected a base register in parentheses"});
 		}
 		return false;
 	}
@@ -99,7 +99,7 @@ std::vector<Operand> parse_operands(const std::vector<Token>& tokens,
 			break;
 		case TokenKind::InvalidRegister:
 			diagnostics.push_back({token.location, DiagnosticSeverity::Error,
-			                       "registro inválido: " + token.text});
+			                       "invalid register: " + token.text});
 			++index;
 			continue;
 		case TokenKind::String:
@@ -193,13 +193,13 @@ const char* expectedName(const OperandExpect expected)
 {
 	switch (expected)
 	{
-	case OperandExpect::IntegerRegister: return "un registro entero";
-	case OperandExpect::FloatRegister: return "un registro flotante";
-	case OperandExpect::ImmediateOrSymbol: return "un inmediato o símbolo";
-	case OperandExpect::Memory: return "un operando de memoria";
-	case OperandExpect::String: return "una cadena";
+	case OperandExpect::IntegerRegister: return "an integer register";
+	case OperandExpect::FloatRegister: return "a floating point register";
+	case OperandExpect::ImmediateOrSymbol: return "an immediate or symbol";
+	case OperandExpect::Memory: return "a memory operand";
+	case OperandExpect::String: return "a string";
 	}
-	return "un operando";
+	return "an operand";
 }
 
 std::vector<OperandExpect> expectedOperands(const InstructionType subtype)
@@ -259,7 +259,7 @@ void validateInstruction(const ParsedInstruction& instruction,
 	if (info == nullptr)
 	{
 		diagnostics.push_back({instruction.location, DiagnosticSeverity::Error,
-		                       "instrucción desconocida: " + instruction.mnemonic});
+		                       "unknown instruction: " + instruction.mnemonic});
 		return;
 	}
 
@@ -304,7 +304,7 @@ void validateDirective(const ParsedDirective& directive,
 		{
 			diagnostics.push_back(
 				{directive.location, DiagnosticSeverity::Error,
-				 directive.name + " espera una cadena"});
+				 directive.name + " expects a string"});
 		}
 	}
 	else if (directive.name == ".global")
@@ -313,7 +313,7 @@ void validateDirective(const ParsedDirective& directive,
 		{
 			diagnostics.push_back(
 				{directive.location, DiagnosticSeverity::Error,
-				 ".global espera al menos un símbolo"});
+				 ".global expects at least one symbol"});
 		}
 		else
 		{
@@ -323,7 +323,7 @@ void validateDirective(const ParsedDirective& directive,
 				{
 					diagnostics.push_back(
 						{operand.location, DiagnosticSeverity::Error,
-						 ".global espera un símbolo"});
+						 ".global expects a symbol"});
 				}
 			}
 		}
@@ -359,7 +359,7 @@ void validateDirective(const ParsedDirective& directive,
 				{
 					diagnostics.push_back(
 						{operand.location, DiagnosticSeverity::Error,
-						 ".double espera un valor numérico"});
+						 ".double expects a numeric value"});
 				}
 			}
 		}
@@ -432,7 +432,7 @@ ParseResult parseProgram(const std::string_view source)
 			{
 				result.diagnostics.push_back(
 					{first.location, DiagnosticSeverity::Error,
-					 "se esperaba una etiqueta, una directiva o una instrucción"});
+					 "expected a label, a directive or an instruction"});
 			}
 		}
 
@@ -462,7 +462,7 @@ std::vector<Diagnostic> validateProgram(const Program& program)
 			{
 				diagnostics.push_back(
 					{line.labelLocation, DiagnosticSeverity::Error,
-					 "etiqueta duplicada: " + line.label});
+					 "duplicate label: " + line.label});
 			}
 		}
 		if (line.instruction.has_value())

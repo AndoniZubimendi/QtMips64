@@ -14,7 +14,7 @@ bool Simulator::inputChar(const unsigned int nChar)
 	if (result.consumed)
 	{
 		restart_ = false;
-		statusText_ = "Listo";
+		statusText_ = "Ready";
 	}
 	return result.resume;
 }
