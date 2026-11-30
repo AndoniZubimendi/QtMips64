@@ -33,6 +33,7 @@ int main()
 	qtmips64::tests::testDmulLoadWaw();
 	qtmips64::tests::testStallLocations();
 	qtmips64::tests::testFpStructuralStall();
+	qtmips64::tests::testFpStoreStageStalls();
 	qtmips64::tests::testIdWbOverlap();
 	qtmips64::tests::testMaxTwoRawLabelsPerInstruction();
 	qtmips64::tests::testCycleCellLabels();

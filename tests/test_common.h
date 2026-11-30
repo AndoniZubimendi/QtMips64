@@ -63,6 +63,7 @@ void testStructuralStallAccounting();
 void testDmulLoadWaw();
 void testStallLocations();
 void testFpStructuralStall();
+void testFpStoreStageStalls();
 void testIdWbOverlap();
 void testMaxTwoRawLabelsPerInstruction();
 void testCycleCellLabels();

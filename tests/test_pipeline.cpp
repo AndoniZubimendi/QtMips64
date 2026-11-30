@@ -5,6 +5,8 @@
 #include "simulator.h"
 #include "packing.h"
 
+#include <cmath>
+
 using namespace qtmips64;
 using namespace qtmips64::tests;
 
@@ -418,6 +420,53 @@ bool historyHasStageCause(const Simulator& sim, WORD32 ir, Stage stage, Pipeline
 		}
 	}
 	return false;
+}
+
+void testFpStoreStageStalls()
+{
+	// Caracterización del caso del issue #5: el store espera al productor
+	// primero en ID y después en EX.  El dato se consume en MEM, pero los
+	// interlocks tempranos evitan que el store ocupe EX/MEM mientras espera.
+	const std::string source = R"(
+.data
+n1: .double 9.13
+n2: .double 6.58
+res1: .double 0.0
+res2: .double 0.0
+.code
+l.d f1, n1(r0)
+l.d f2, n2(r0)
+add.d f3, f2, f1
+mul.d f1, f2, f1
+mul.d f4, f2, f1
+s.d f3, res1(r0)
+s.d f4, res2(r0)
+halt
+)";
+
+	Simulator sim;
+	std::string error;
+	check(sim.loadText(source, {}, &error) == LoadResult::Success,
+	      "carga del programa de store FP: " + error);
+	sim.setForwarding(true);
+	runToHalt(sim);
+	check(sim.halted(), "el programa de store FP debe terminar");
+	check(sim.stats().raw_stalls > 0,
+	      "el store FP debe mostrar atascos RAW");
+
+	check(historyHasStageCause(sim, 0x18, Stage::Decode, PipelineStatus::Raw),
+	      "s.d f4 debe mostrar RAW en ID");
+	check(historyHasStageCause(sim, 0x18, Stage::IntEx, PipelineStatus::Raw),
+	      "s.d f4 debe mostrar RAW en EX");
+
+	DOUBLE64 res1;
+	DOUBLE64 res2;
+	res1.u = pack(&sim.cpu().data[16]);
+	res2.u = pack(&sim.cpu().data[24]);
+	check(std::abs(res1.d - 15.71) < 1e-6,
+	      "res1 debe ser 15.71, obtenido " + std::to_string(res1.d));
+	check(std::abs(res2.d - 395.296132) < 1e-6,
+	      "res2 debe ser 395.296132, obtenido " + std::to_string(res2.d));
 }
 
 void testStallLocations()
