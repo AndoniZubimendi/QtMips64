@@ -196,3 +196,16 @@ install(TARGETS qtmips64
     BUNDLE DESTINATION .
     RUNTIME DESTINATION bin
 )
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/resources/qtmips64.png
+    DESTINATION share/pixmaps)
+
+set(QTMIPS64_RELEASE_DIR "${CMAKE_BINARY_DIR}/release" CACHE PATH
+    "Release layout staging directory for the package-local target")
+add_custom_target(package-local
+    COMMAND ${CMAKE_COMMAND} --install ${CMAKE_BINARY_DIR}
+            --config $<CONFIG> --prefix ${QTMIPS64_RELEASE_DIR}
+    COMMENT "Staging release layout into ${QTMIPS64_RELEASE_DIR}"
+    VERBATIM
+)
+add_dependencies(package-local qtmips64)

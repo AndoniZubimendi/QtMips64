@@ -14,3 +14,11 @@ CMakeUserPresets.json
 
 # Documentation build
 /site/
+
+# Release staging
+/release/
+
+# Packaging artifacts
+/setup/*.deb
+/setup/*.rpm
+/setup/*.pkg.tar.zst

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=QtMips64
+Comment=MIPS64 processor simulator
+Exec=qtmips64
+Icon=qtmips64
+Categories=Education;Science;
+Terminal=false
