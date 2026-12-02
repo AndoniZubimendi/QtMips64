@@ -5,13 +5,13 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 <https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
-## Unreleased
+## 1.5.0
 
 ### Instrucciones
 
 - Se agregó `nor rd, rs, rt` (NOR lógico de 64 bits).
 
-### Correcciones
+### Delay slot y errores de ejecución
 
 - Con delay slot activado se detecta y detiene una transferencia de control
   dentro del delay slot de otra instrucción, en lugar de dejar el resultado
@@ -26,6 +26,21 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
   simulación. La división de punto flotante por cero se informa como evento,
   produce el resultado IEEE correspondiente y continúa.
 - La lectura de memoria no inicializada sigue siendo un evento no fatal.
+- La barra de estado y la bitácora usan nombres convencionales de registros
+  (`$t0`, `$ra`, etc.) en lugar de `R<n>`.
+
+### Documentación y empaquetado
+
+- Nuevo set de instrucciones editable en
+  `docs/iset/instrucciones.yaml`, con generación repetible del PDF mediante
+  XeLaTeX.
+- Corrección de erratas del set heredado y agregado de `nor`.
+- El manual y el set de instrucciones en PDF se incluyen en el ZIP de Windows,
+  en `/usr/share/doc/qtmips64/` en los paquetes Linux y dentro del bundle de
+  macOS.
+- El flujo de documentación genera y publica ambos PDFs.
+- Releases Linux (`.deb`, `.rpm`, `.pkg.tar.zst`) y macOS (`.dmg`) con
+  `SHA256SUMS.txt`.
 
 ## 1.4.0
 

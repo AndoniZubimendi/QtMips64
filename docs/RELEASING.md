@@ -13,27 +13,34 @@ repositorios privados.
    - el diálogo Acerca de (`src/ui/mainwindow_setup.cpp`);
    - `packaging/arch/PKGBUILD` y `packaging/arch/.SRCINFO`;
    - `CHANGELOG.md`.
-2. Verificar traducciones:
+2. Generar y revisar los PDFs de documentación:
+   ```sh
+   python3 docs/build-pdf.py
+   python3 docs/build-iset.py
+   ```
+3. Verificar traducciones:
    ```sh
    cmake --build build --target check_translations
    ```
-3. Ejecutar las pruebas localmente:
+4. Ejecutar las pruebas localmente:
    ```sh
    cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
    cmake --build build
    ctest --test-dir build --output-on-failure
    ```
-4. Hacer commit y push en `main`.
+5. Hacer commit y push en `main`.
 
 ## Crear la release
 
 ```sh
-git tag -a v1.4.0 -m "QtMips64 1.4.0"
-git push origin v1.4.0
+git tag -a v1.5.0 -m "QtMips64 1.5.0"
+git push origin v1.5.0
 ```
 
 Se disparan los workflows:
 
+- `.github/workflows/build-docs-pdf.yml`: genera el manual y el set de
+  instrucciones en PDF y los deja como artefactos para los demás workflows.
 - `.github/workflows/release-windows.yml`: compila Windows, ejecuta pruebas y
   publica `QtMips64-<versión>-win64.zip`.
 - `.github/workflows/release-linux.yml`: compila en Ubuntu, genera `.deb`,
@@ -69,6 +76,8 @@ QtMips64-<versión>-win64/
   translations/qtbase_es.qm
   examples/
   docs/
+    QtMips64-manual.pdf
+    QtMips64-set-instr.pdf
   README.md
   CHANGELOG.md
   LICENSE
@@ -95,11 +104,18 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
 cmake --build build --target package-local
 cd setup/linux
 sh ./stage.sh
-NFPM=nfpm sh ./package.sh 1.4.0
+NFPM=nfpm sh ./package.sh 1.5.0
 ```
 
-Producen `.deb`, `.rpm` y `.pkg.tar.zst`. Arch Linux también tiene un
-`PKGBUILD` en `packaging/arch/` para AUR.
+Producen `.deb`, `.rpm` y `.pkg.tar.zst`. Los PDFs se instalan en
+`/usr/share/doc/qtmips64/`. Arch Linux también tiene un `PKGBUILD` en
+`packaging/arch/` para AUR.
+
+En macOS, los PDFs se copian a
+`QtMips64.app/Contents/Resources/docs/` antes de generar el `.dmg`.
+
+Después de crear el tag, actualizar el checksum del tarball de Arch en
+`packaging/arch/PKGBUILD` y `packaging/arch/.SRCINFO`.
 
 ## Construcción local en Windows
 
@@ -109,7 +125,7 @@ cmake -S . -B build -G "Visual Studio 17 2022" -A x64 ^
 cmake --build build --config Release
 ctest --test-dir build -C Release --output-on-failure
 powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1 ^
-      -Version 1.4.0
+      -Version 1.5.0
 ```
 
 ## Notas

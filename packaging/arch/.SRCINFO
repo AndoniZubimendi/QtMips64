@@ -1,6 +1,6 @@
 pkgbase = qtmips64
 	pkgdesc = Simulador educativo MIPS64 (port Qt6 de WinMIPS64)
-	pkgver = 1.4.0
+	pkgver = 1.5.0
 	pkgrel = 1
 	url = https://github.com/AndoniZubimendi/QtMips64
 	arch = x86_64
@@ -9,7 +9,7 @@ pkgbase = qtmips64
 	makedepends = cmake
 	makedepends = ninja
 	depends = qt6-base
-	source = qtmips64-1.4.0.tar.gz::https://github.com/AndoniZubimendi/QtMips64/archive/refs/tags/v1.3.0.tar.gz
+	source = qtmips64-1.5.0.tar.gz::https://github.com/AndoniZubimendi/QtMips64/archive/refs/tags/v1.5.0.tar.gz
 	source = qtmips64.desktop
 	sha256sums = 62d46a706e0139ae04e3084d9312e348fe3d0eb30ed2096a40c03c814f40cc94
 	sha256sums = bdc362b2c4c5e99400c0f250e86fac7c07e76e7e1aa3d8703324ed2a7a59f3ff

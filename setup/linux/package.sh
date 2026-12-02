@@ -3,7 +3,7 @@ set -e
 
 if [ "$1" = "" ]; then
   echo "Usage: package.sh <App Version>"
-  echo "eg: package.sh 1.3.0"
+  echo "eg: package.sh 1.5.0"
   exit 1
 fi
 

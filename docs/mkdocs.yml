@@ -94,6 +94,7 @@ nav:
   - Referencia:
       - referencia/index.md
       - Instrucciones: referencia/instrucciones.md
+      - Set de instrucciones (fuente): iset/README.md
       - Directivas: referencia/directivas.md
       - Codificación: referencia/codificacion.md
       - Modelo de pipeline: referencia/modelo-pipeline.md

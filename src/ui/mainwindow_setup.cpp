@@ -208,7 +208,7 @@ void MainWindow::createActions()
 	aboutAction_ = makeAction(tr("&About QtMips64..."));
 	connect(aboutAction_, &QAction::triggered, this, [this]() {
 		QMessageBox::about(this, tr("About QtMips64"),
-			tr("<h3>QtMips64 1.4</h3>"
+			tr("<h3>QtMips64 1.5</h3>"
 			"<p>Portable Qt6 port of the educational simulator "
 			"<b>WinMIPS64 1.60</b>.</p>"
 			"<p><b>Original WinMIPS64 project</b><br>"

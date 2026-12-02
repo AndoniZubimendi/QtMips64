@@ -7,15 +7,19 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versión sin la v inicial (por ejemplo 1.3.0)"
+        description: "Versión sin la v inicial (por ejemplo 1.5.0)"
         required: true
-        default: "1.3.0"
+        default: "1.5.0"
 
 permissions:
   contents: write
 
 jobs:
+  docs:
+    uses: ./.github/workflows/build-docs-pdf.yml
+
   windows-portable:
+    needs: docs
     runs-on: windows-latest
 
     steps:
@@ -58,9 +62,15 @@ jobs:
       - name: Probar
         run: ctest --test-dir build --output-on-failure
 
+      - name: Descargar PDFs de documentación
+        uses: actions/download-artifact@v4
+        with:
+          name: qtmips64-docs-pdf
+          path: site
+
       - name: Empaquetar portable
         shell: pwsh
-        run: ./scripts/package-windows.ps1 -Configuration Release -Version "${{ steps.version.outputs.value }}"
+        run: ./scripts/package-windows.ps1 -Configuration Release -Version "${{ steps.version.outputs.value }}" -DocsDir site
 
       - name: Guardar artifact
         uses: actions/upload-artifact@v4

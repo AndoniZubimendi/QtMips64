@@ -11,6 +11,11 @@ Scott (con mantenimiento posterior de Andoni Zubimendi).
 - [`UPSTREAM-CHANGES.txt`](../UPSTREAM-CHANGES.txt): historial del proyecto
   original WinMIPS64.
 
+El set de instrucciones propio de QtMips64 se mantiene en
+[`iset/instrucciones.yaml`](../iset/instrucciones.yaml) y se genera como PDF con
+`./docs/build-iset.sh`. La fuente YAML es la que se edita; el PDF no se modifica
+a mano.
+
 El texto se conserva como documentación de referencia del comportamiento
 heredado. La interfaz y el motor portables de QtMips64 están documentados en
 el `README.md` principal.

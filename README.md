@@ -116,11 +116,14 @@ La descripción completa está en [`examples/README.md`](examples/README.md).
 Las releases se publican en GitHub con artefactos para varias plataformas:
 
 - `QtMips64-<versión>-win64.zip`: portable de Windows, incluye `qtmips64.exe`,
-  las DLLs/plugins de Qt, traducciones y los ejemplos; no requiere tener Qt
-  instalado en la máquina destino.
-- `qtmips64_<versión>_amd64.deb`: paquete para Debian/Ubuntu.
+  las DLLs/plugins de Qt, traducciones, ejemplos y los PDFs del manual y del set
+  de instrucciones; no requiere tener Qt instalado en la máquina destino.
+- `qtmips64_<versión>_amd64.deb`: paquete para Debian/Ubuntu. Incluye los PDFs
+  en `/usr/share/doc/qtmips64/`.
 - `qtmips64-<versión>-1.x86_64.rpm`: paquete para Fedora/RHEL/openSUSE.
 - `qtmips64-<versión>-1-x86_64.pkg.tar.zst`: paquete para Arch Linux.
+- `QtMips64-<versión>-macos.dmg`: aplicación macOS con los PDFs dentro del
+  bundle.
 - Arch Linux (AUR): `packaging/arch/PKGBUILD`.
 
 La interfaz está traducida al inglés (idioma fuente) y al español. El idioma se

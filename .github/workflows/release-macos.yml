@@ -7,15 +7,19 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Versión sin la v inicial (por ejemplo 1.4.0)"
+        description: "Versión sin la v inicial (por ejemplo 1.5.0)"
         required: true
-        default: "1.4.0"
+        default: "1.5.0"
 
 permissions:
   contents: write
 
 jobs:
+  docs:
+    uses: ./.github/workflows/build-docs-pdf.yml
+
   macos-dmg:
+    needs: docs
     runs-on: macos-14
 
     steps:
@@ -50,6 +54,18 @@ jobs:
 
       - name: Probar
         run: ctest --test-dir build --output-on-failure
+
+      - name: Descargar PDFs de documentación
+        uses: actions/download-artifact@v4
+        with:
+          name: qtmips64-docs-pdf
+          path: site
+
+      - name: Copiar documentación a la aplicación
+        run: |
+          mkdir -p build/qtmips64.app/Contents/Resources/docs
+          cp site/QtMips64-manual.pdf site/QtMips64-set-instr.pdf \
+            build/qtmips64.app/Contents/Resources/docs/
 
       - name: Desplegar Qt
         run: |

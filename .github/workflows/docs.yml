@@ -40,8 +40,10 @@ jobs:
       - name: Compilar documentación
         run: mkdocs build -f docs/mkdocs.yml --strict
 
-      - name: Generar PDF
-        run: python3 docs/build-pdf.py
+      - name: Generar PDFs
+        run: |
+          python3 docs/build-pdf.py
+          python3 docs/build-iset.py
 
       - name: Subir artifact de Pages
         uses: actions/upload-pages-artifact@v3

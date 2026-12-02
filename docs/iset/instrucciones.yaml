@@ -1,0 +1,219 @@
+# Fuente editable del set de instrucciones de QtMips64.
+# Generar el PDF con: python3 docs/build-iset.py
+
+title: Set de instrucciones del Simulador QtMips64
+footer: Facultad de Informática UNLP - Arquitectura de Computadoras
+sections:
+- title: Instrucciones de Transferencia de Datos
+  rows:
+  - mnemonic: lb
+    syntax: rd, Inm(ri)
+    description: Copia en rd un byte (8 bits) desde la dirección (Inm+ri) (con extensión del signo)
+  - mnemonic: lbu
+    syntax: rd, Inm(ri)
+    description: Copia en rd un byte (8 bits) desde la dirección (Inm+ri) (sin extensión del signo)
+  - mnemonic: sb
+    syntax: rf, Inm(ri)
+    description: Guarda los 8 bits menos significativos de rf en la dirección (Inm+ri)
+  - mnemonic: lh
+    syntax: rd, Inm(ri)
+    description: Copia en rd un half-word (16 bits) desde la dir. (Inm+ri) (con extensión del signo)
+  - mnemonic: lhu
+    syntax: rd, Inm(ri)
+    description: Copia en rd un half-word (16 bits) desde la dir. (Inm+ri) (sin extensión del signo)
+  - mnemonic: sh
+    syntax: rf, Inm(ri)
+    description: Guarda los 16 bits menos significativos de rf a partir de la dirección (Inm+ri)
+  - mnemonic: lw
+    syntax: rd, Inm(ri)
+    description: Copia en rd un word (32 bits) desde la dir. (Inm+ri) (con extensión del signo)
+  - mnemonic: lwu
+    syntax: rd, Inm(ri)
+    description: Copia en rd un word (32 bits) desde la dir. (Inm+ri) (sin extensión del signo)
+  - mnemonic: sw
+    syntax: rf, Inm(ri)
+    description: Guarda los 32 bits menos significativos de rf a partir de la dirección (Inm+ri)
+  - mnemonic: ld
+    syntax: rd, Inm(ri)
+    description: Copia en rd un double word (64 bits) desde la dirección (Inm+ri)
+  - mnemonic: sd
+    syntax: rf, Inm(ri)
+    description: Guarda rf a partir de la dirección (Inm+ri)
+  - mnemonic: l.d
+    syntax: fd, Inm(ri)
+    description: Copia en fd un valor en punto flotante (64 bits) desde la dirección (Inm+ri)
+  - mnemonic: s.d
+    syntax: ff, Inm(ri)
+    description: Guarda ff a partir de la dirección (Inm+ri)
+  - mnemonic: lui
+    syntax: rd, Inm
+    description: Copia el valor Inm desplazado 16 bits a la izquierda en el registro rd
+  - mnemonic: mov.d
+    syntax: fd, ff
+    description: Copia el valor del registro ff al registro fd
+  - mnemonic: movz
+    syntax: rd, rf, rt
+    description: Copia el valor del registro rf al registro rd si el registro rt=0
+  - mnemonic: movn
+    syntax: rd, rf, rt
+    description: Copia el valor del registro rf al registro rd si el registro rt≠0
+  - mnemonic: mtc1
+    syntax: rf, fd
+    description: Copia los 64 bits del registro entero rf al registro fd de punto flotante
+  - mnemonic: mfc1
+    syntax: rd, ff
+    description: Copia los 64 bits del registro ff de punto flotante al registro rd entero
+  - mnemonic: cvt.d.l
+    syntax: fd, ff
+    description: Convierte a punto flotante el valor entero copiado al registro ff, dejándolo en fd
+  - mnemonic: cvt.l.d
+    syntax: fd, ff
+    description: Convierte a entero el valor en punto flotante contenido en ff, dejándolo en fd
+- title: Instrucciones Aritméticas
+  rows:
+  - mnemonic: dadd
+    syntax: rd, rf, rg
+    description: Suma rf con rg, dejando el resultado en rd (valores con signo)
+  - mnemonic: daddi
+    syntax: rd, rf, N
+    description: Suma rf con el valor inmediato N, dejando el resultado en rd (valores con signo)
+  - mnemonic: daddu
+    syntax: rd, rf, rg
+    description: Suma rf con rg, dejando el resultado en rd (valores sin signo)
+  - mnemonic: daddui
+    syntax: rd, rf, N
+    description: Suma rf con el valor inmediato N, dejando el resultado en rd (valores sin signo)
+  - mnemonic: add.d
+    syntax: fd, ff, fg
+    description: Suma ff con fg, dejando el resultado en fd (en punto flotante)
+  - mnemonic: dsub
+    syntax: rd, rf, rg
+    description: Resta rg a rf, dejando el resultado en rd (valores con signo)
+  - mnemonic: dsubu
+    syntax: rd, rf, rg
+    description: Resta rg a rf, dejando el resultado en rd (valores sin signo)
+  - mnemonic: sub.d
+    syntax: fd, ff, fg
+    description: Resta fg a ff, dejando el resultado en fd (en punto flotante)
+  - mnemonic: dmul
+    syntax: rd, rf, rg
+    description: Multiplica rf con rg, dejando el resultado en rd (valores con signo)
+  - mnemonic: dmulu
+    syntax: rd, rf, rg
+    description: Multiplica rf con rg, dejando el resultado en rd (valores sin signo)
+  - mnemonic: mul.d
+    syntax: fd, ff, fg
+    description: Multiplica ff con fg, dejando el resultado en fd (en punto flotante)
+  - mnemonic: ddiv
+    syntax: rd, rf, rg
+    description: Divide rf por rg, dejando el resultado en rd (valores con signo)
+  - mnemonic: ddivu
+    syntax: rd, rf, rg
+    description: Divide rf por rg, dejando el resultado en rd (valores sin signo)
+  - mnemonic: div.d
+    syntax: fd, ff, fg
+    description: Divide ff por fg, dejando el resultado en fd (en punto flotante)
+  - mnemonic: slt
+    syntax: rd, rf, rg
+    description: Compara rf con rg, dejando rd=1 si rf es menor que rg (valores con signo)
+  - mnemonic: slti
+    syntax: rd, rf, N
+    description: Compara rf con el valor inmediato N, dejando rd=1 si rf es menor que N (valores con signo)
+  - mnemonic: sltiu
+    syntax: rd, rf, N
+    description: Compara rf con el valor inmediato N, dejando rd=1 si rf es menor que N (valores sin signo)
+  - mnemonic: sltu
+    syntax: rd, rf, rg
+    description: Compara rf con rg, dejando rd=1 si rf es menor que rg (valores sin signo)
+  - mnemonic: c.lt.d
+    syntax: fd, ff
+    description: Compara fd con ff, dejando flag FP=1 si fd es menor que ff (en punto flotante)
+  - mnemonic: c.le.d
+    syntax: fd, ff
+    description: Compara fd con ff, dejando flag FP=1 si fd es menor o igual que ff (en punto flotante)
+  - mnemonic: c.eq.d
+    syntax: fd, ff
+    description: Compara fd con ff, dejando flag FP=1 si fd es igual que ff (en punto flotante)
+- title: Instrucciones Lógicas
+  rows:
+  - mnemonic: and
+    syntax: rd, rf, rg
+    description: Realiza un AND entre rf y rg (bit a bit), dejando el resultado en rd
+  - mnemonic: andi
+    syntax: rd, rf, N
+    description: Realiza un AND entre rf y el valor inmediato N (bit a bit), dejando el resultado en rd
+  - mnemonic: or
+    syntax: rd, rf, rg
+    description: Realiza un OR entre rf y rg (bit a bit), dejando el resultado en rd
+  - mnemonic: nor
+    syntax: rd, rf, rg
+    description: Realiza un NOR entre rf y rg (bit a bit), dejando el resultado en rd
+  - mnemonic: ori
+    syntax: rd, rf, N
+    description: Realiza un OR entre rf y el valor inmediato N (bit a bit), dejando el resultado en rd
+  - mnemonic: xor
+    syntax: rd, rf, rg
+    description: Realiza un XOR entre rf y rg (bit a bit), dejando el resultado en rd
+  - mnemonic: xori
+    syntax: rd, rf, N
+    description: Realiza un XOR entre rf y el valor inmediato N (bit a bit), dejando el resultado en rd
+- title: Instrucciones de desplazamiento de bits
+  rows:
+  - mnemonic: dsll
+    syntax: rd, rf, N
+    description: Desplaza a izquierda N veces los bits del registro rf, dejando el resultado en rd
+  - mnemonic: dsllv
+    syntax: rd, rf, rN
+    description: Desplaza a izquierda rN veces los bits del registro rf, dejando el resultado en rd
+  - mnemonic: dsrl
+    syntax: rd, rf, N
+    description: Desplaza a derecha N veces los bits del registro rf, dejando el resultado en rd
+  - mnemonic: dsrlv
+    syntax: rd, rf, rN
+    description: Desplaza a derecha rN veces los bits del registro rf, dejando el resultado en rd
+  - mnemonic: dsra
+    syntax: rd, rf, N
+    description: Igual que dsrl pero mantiene el signo del valor desplazado
+  - mnemonic: dsrav
+    syntax: rd, rf, rN
+    description: Igual que dsrlv pero mantiene el signo del valor desplazado
+- title: Instrucciones de Transferencia de Control
+  rows:
+  - mnemonic: j
+    syntax: offN
+    description: Salta a la dirección rotulada offN
+  - mnemonic: jal
+    syntax: offN
+    description: Salta a la dirección rotulada offN y copia en r31 la dirección de retorno
+  - mnemonic: jalr
+    syntax: rd
+    description: Salta a la dirección contenida en el registro rd y copia en r31 la dirección de retorno
+  - mnemonic: jr
+    syntax: rd
+    description: Salta a la dirección contenida en el registro rd
+  - mnemonic: beq
+    syntax: rd, rf, offN
+    description: Si rd es igual a rf, salta a la dirección rotulada offN
+  - mnemonic: bne
+    syntax: rd, rf, offN
+    description: Si rd no es igual a rf, salta a la dirección rotulada offN
+  - mnemonic: beqz
+    syntax: rd, offN
+    description: Si rd es igual a 0, salta a la dirección rotulada offN
+  - mnemonic: bnez
+    syntax: rd, offN
+    description: Si rd no es igual a 0, salta a la dirección rotulada offN
+  - mnemonic: bc1f
+    syntax: offN
+    description: Salta a la dirección rotulada offN si flag FP=0 (ó false) (en punto flotante)
+  - mnemonic: bc1t
+    syntax: offN
+    description: Salta a la dirección rotulada offN si flag FP=1 (ó true) (en punto flotante)
+- title: Instrucciones de Control
+  rows:
+  - mnemonic: nop
+    syntax: ''
+    description: Operación nula
+  - mnemonic: halt
+    syntax: ''
+    description: Detiene el simulador

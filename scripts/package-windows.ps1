@@ -1,7 +1,8 @@
 param(
     [string]$BuildDir = "build",
     [string]$Configuration = "Release",
-    [string]$Version = "1.3.0"
+    [string]$Version = "1.5.0",
+    [string]$DocsDir = "site"
 )
 
 $ErrorActionPreference = "Stop"
@@ -47,6 +48,17 @@ Remove-Item (Join-Path $stage "vc_redist.x64.exe") -ErrorAction SilentlyContinue
 
 Copy-Item (Join-Path $root "examples") $stage -Recurse
 Copy-Item (Join-Path $root "docs") $stage -Recurse
+
+$docsSource = Join-Path $root $DocsDir
+foreach ($pdf in @("QtMips64-manual.pdf", "QtMips64-set-instr.pdf")) {
+    $source = Join-Path $docsSource $pdf
+    if (Test-Path $source) {
+        Copy-Item $source (Join-Path $stage "docs")
+    } else {
+        Write-Warning "No se encontró $pdf; el ZIP no incluirá ese PDF."
+    }
+}
+
 Copy-Item (Join-Path $root "README.md") $stage
 Copy-Item (Join-Path $root "CHANGELOG.md") $stage
 Copy-Item (Join-Path $root "LICENSE") $stage
