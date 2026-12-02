@@ -11,8 +11,7 @@ depends=('qt6-base')
 makedepends=('cmake' 'ninja')
 source=("$pkgname-$pkgver.tar.gz::https://github.com/AndoniZubimendi/QtMips64/archive/refs/tags/v$pkgver.tar.gz"
         "qtmips64.desktop")
-# Actualizar el checksum del tarball después de crear el tag v1.5.0.
-sha256sums=('62d46a706e0139ae04e3084d9312e348fe3d0eb30ed2096a40c03c814f40cc94'
+sha256sums=('9367f74476cbe77a7b72713b1b593e56c0284f3409e9cab0550f7fb75a19d8a1'
             'bdc362b2c4c5e99400c0f250e86fac7c07e76e7e1aa3d8703324ed2a7a59f3ff')
 
 build() {
