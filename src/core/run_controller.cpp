@@ -82,7 +82,9 @@ StepOutcome RunController::oneCycle()
 	for (const SimulationEvent& event : outcome.events)
 		eventLog_.add(eventCycle, event, eventAddress(event.unit));
 	history_.update(pipe_, cpu_, result, stats_.cycles);
-	if (result.ID == PipelineStatus::UnpredictableDelaySlot)
+	if (isFatalStatus(result.IF) || isFatalStatus(result.ID) ||
+	    isFatalStatus(result.EX) || isFatalStatus(result.DIVIDER) ||
+	    isFatalStatus(result.MEM))
 	{
 		outcome.state = StepState::Halted;
 		return outcome;
@@ -179,20 +181,36 @@ void RunController::processResult(const RESULT& result, StepOutcome& outcome)
 		cpu_.status = ProcessorStatus::Halted;
 	}
 	if (result.EX == PipelineStatus::IntegerOverflow)
+	{
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::IntegerOverflow});
+		cpu_.status = ProcessorStatus::Halted;
+	}
 	if (result.DIVIDER == PipelineStatus::DivideByZero)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::DivideByZero});
+	if (result.DIVIDER == PipelineStatus::UnpredictableDivision)
+	{
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::UnpredictableDivision,
+			                PipelineUnit::Div});
+		cpu_.status = ProcessorStatus::Halted;
+	}
 	if (result.MEM == PipelineStatus::DataError)
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::UninitializedMemory});
 	if (result.MEM == PipelineStatus::NoSuchDataMemory)
+	{
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::NoSuchDataMemory});
+		cpu_.status = ProcessorStatus::Halted;
+	}
 	if (result.MEM == PipelineStatus::DataMisaligned)
+	{
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::MisalignedMemory});
+		cpu_.status = ProcessorStatus::Halted;
+	}
 }
 
 } // namespace qtmips64

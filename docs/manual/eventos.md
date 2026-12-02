@@ -10,8 +10,11 @@ La bitácora de eventos explica qué ocurrió en cada ciclo.
 
 - **Ciclo**
 - **Tipo**: `RAW`, `WAW`, `WAR`, `BTS`, `BMS`, `Estructural`, `Error`.
-  Entre los errores de ejecución se incluye la transferencia de control en el
-  delay slot (`UNPREDICTABLE`), que detiene la simulación.
+  Algunos errores detienen la simulación: dirección de código o datos inválida,
+  acceso desalineado, overflow entero, división entera por cero
+  (`UNPREDICTABLE`) y transferencia de control en el delay slot. Otros solo se
+  informan y la ejecución continúa, como la lectura de memoria no inicializada
+  o la división de punto flotante por cero.
 - **Unidad**: ID, EX, ADD, MUL, DIV, MEM.
 - **Registro** involucrado.
 - **Detalle**.

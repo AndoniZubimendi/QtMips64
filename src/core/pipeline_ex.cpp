@@ -42,20 +42,31 @@ PipelineStatus PipelineEngine::ex_div(int& rawreg) const {
 			switch (ins.function)
 			{
 			case F_DIV_D:
-				if (fpB.d != 0.0) fpR.d = fpA.d / fpB.d;
-				else            status = PipelineStatus::DivideByZero;
+				// La división FP por cero sigue IEEE: da ±infinito o NaN.
+				// Se informa como evento, pero no es un trap por defecto.
+				fpR.d = fpA.d / fpB.d;
+				if (fpB.d == 0.0) status = PipelineStatus::DivideByZero;
 				break;
 			case R_DDIV:
-				if (fpB.s != 0)	fpR.s = fpA.s / fpB.s;
-				else            status = PipelineStatus::DivideByZero;
+				if (fpB.s != 0)
+					fpR.s = fpA.s / fpB.s;
+				else
+					status = PipelineStatus::UnpredictableDivision;
 				break;
 			case R_DDIVU:
-				if (fpB.u != 0)	fpR.u = fpA.u / fpB.u;
-				else            status = PipelineStatus::DivideByZero;
-
+				if (fpB.u != 0)
+					fpR.u = fpA.u / fpB.u;
+				else
+					status = PipelineStatus::UnpredictableDivision;
 				break;
 			default:
 				break;
+			}
+
+			if (isFatalStatus(status))
+			{
+				pipe_.div.active = false;
+				return status;
 			}
 
 			pipe_.div.ALUOutput = fpR.u;
@@ -273,7 +284,6 @@ void PipelineEngine::ex_add(int& rawreg, const std::span<PipelineStatus> status)
 PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 	InstructionType type;
 	int rA, rB, opcode, function;
-	SIGNED64 rlt;
 	instruction ins;
 	bool condition = true;
 	PipelineStatus status = PipelineStatus::Ok;
@@ -348,11 +358,16 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		switch (opcode)
 		{
 		case I_DADDI:
-			rlt = fpA.s + ins.Imm;
-			pipe_.ex_mem.ALUOutput = rlt;
-			if (ins.Imm > 0 && rlt < fpA.s) status = PipelineStatus::IntegerOverflow;
-			if (ins.Imm<0 && rlt>fpA.s) status = PipelineStatus::IntegerOverflow;
+		{
+			const WORD64 sum = fpA.u + static_cast<WORD64>(ins.Imm);
+			pipe_.ex_mem.ALUOutput = sum;
+			const WORD64 signA = fpA.u >> 63;
+			const WORD64 signImm = static_cast<WORD64>(ins.Imm) >> 63;
+			const WORD64 signResult = sum >> 63;
+			if (signA == signImm && signResult != signA)
+				status = PipelineStatus::IntegerOverflow;
 			break;
+		}
 		case I_DADDIU:
 			pipe_.ex_mem.ALUOutput = fpA.u + ins.Imm;
 			break;
@@ -374,7 +389,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			else                 pipe_.ex_mem.ALUOutput = 0;
 			break;
 		}
-		if (config_.forwarding && ins.rt != 0)
+		if (!isFatalStatus(status) && config_.forwarding && ins.rt != 0)
 		{
 			cpu_.wreg[ins.rt].val = pipe_.ex_mem.ALUOutput;
 			cpu_.wreg[ins.rt].source = RegisterSource::Ex;
@@ -454,18 +469,30 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 			else               pipe_.ex_mem.ALUOutput = 0;
 			break;
 		case R_DADD:
-			rlt = fpA.s + fpB.s;
-			pipe_.ex_mem.ALUOutput = rlt;
-			if (rlt < fpA.s) status = PipelineStatus::IntegerOverflow;
+		{
+			const WORD64 sum = fpA.u + fpB.u;
+			pipe_.ex_mem.ALUOutput = sum;
+			const WORD64 signA = fpA.u >> 63;
+			const WORD64 signB = fpB.u >> 63;
+			const WORD64 signResult = sum >> 63;
+			if (signA == signB && signResult != signA)
+				status = PipelineStatus::IntegerOverflow;
 			break;
+		}
 		case R_DADDU:
 			pipe_.ex_mem.ALUOutput = fpA.u + fpB.u;
 			break;
 		case R_DSUB:
-			rlt = fpA.s - fpB.s;
-			pipe_.ex_mem.ALUOutput = rlt;
-			if (rlt > fpA.s) status = PipelineStatus::IntegerOverflow;
+		{
+			const WORD64 diff = fpA.u - fpB.u;
+			pipe_.ex_mem.ALUOutput = diff;
+			const WORD64 signA = fpA.u >> 63;
+			const WORD64 signB = fpB.u >> 63;
+			const WORD64 signResult = diff >> 63;
+			if (signA != signB && signResult != signA)
+				status = PipelineStatus::IntegerOverflow;
 			break;
+		}
 		case R_DSUBU:
 			pipe_.ex_mem.ALUOutput = fpA.u - fpB.u;
 			break;
@@ -494,7 +521,7 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		{
 			unavail(&cpu_, BOTH, ins.rd);
 		}
-		if (condition && config_.forwarding && ins.rd != 0)
+		if (condition && !isFatalStatus(status) && config_.forwarding && ins.rd != 0)
 		{
 			cpu_.wreg[ins.rd].val = pipe_.ex_mem.ALUOutput;
 			cpu_.wreg[ins.rd].source = RegisterSource::Ex;
@@ -583,6 +610,12 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 	default:
 		break;
 	}
+	if (isFatalStatus(status))
+	{
+		pipe_.integer.active = false;
+		return status;
+	}
+
 	pipe_.ex_mem.IR = pipe_.integer.IR;
 	pipe_.ex_mem.ins = ins;
 	pipe_.ex_mem.NPC = pipe_.integer.NPC;

@@ -139,8 +139,25 @@ enum class PipelineStatus : std::uint8_t
 	NoSuchCodeMemory = 16,
 	DataMisaligned = 17,
 	WaitingForInput = 18,
-	UnpredictableDelaySlot = 19
+	UnpredictableDelaySlot = 19,
+	UnpredictableDivision = 20
 };
+
+inline bool isFatalStatus(const PipelineStatus status)
+{
+	switch (status)
+	{
+	case PipelineStatus::NoSuchCodeMemory:
+	case PipelineStatus::NoSuchDataMemory:
+	case PipelineStatus::DataMisaligned:
+	case PipelineStatus::IntegerOverflow:
+	case PipelineStatus::UnpredictableDelaySlot:
+	case PipelineStatus::UnpredictableDivision:
+		return true;
+	default:
+		return false;
+	}
+}
 
 /* register status */
 

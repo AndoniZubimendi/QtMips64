@@ -9,103 +9,108 @@
         <translation>Atasco</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="83"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="84"/>
         <source>Event</source>
         <translation>Evento</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="90"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="91"/>
         <source>Data hazard</source>
         <translation>Conflicto de datos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="92"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="93"/>
         <source>Misprediction</source>
         <translation>Predicción fallida</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="94"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="95"/>
         <source>No such code address</source>
         <translation>No existe esa dirección de código</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="95"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="96"/>
         <source>Integer overflow</source>
         <translation>Desbordamiento de entero</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="96"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="97"/>
         <source>Division by zero</source>
         <translation>División por cero</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="97"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="98"/>
         <source>Uninitialized memory</source>
         <translation>Memoria no inicializada</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="98"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="99"/>
         <source>No such data address</source>
         <translation>No existe esa dirección de datos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="99"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="100"/>
         <source>Misaligned memory access</source>
         <translation>Acceso de memoria mal alineado</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="100"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="101"/>
         <source>Control transfer in delay slot (UNPREDICTABLE)</source>
         <translation>Transferencia de control en delay slot (UNPREDICTABLE)</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="187"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="102"/>
+        <source>Integer division by zero (UNPREDICTABLE)</source>
+        <translation>División entera por cero (UNPREDICTABLE)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="190"/>
         <source>Cycle</source>
         <translation>Ciclo</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="188"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="191"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="189"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="192"/>
         <source>Unit</source>
         <translation>Unidad</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="190"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="193"/>
         <source>Register</source>
         <translation>Registro</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="191"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="194"/>
         <source>Detail</source>
         <translation>Detalle</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="213"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="216"/>
         <source>Hazards</source>
         <translation>Atascos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="215"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="218"/>
         <source>Branches</source>
         <translation>Saltos</translation>
     </message>
     <message>
         <location filename="../src/ui/views/eventlog.cpp" line="74"/>
-        <location filename="../src/ui/views/eventlog.cpp" line="217"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="220"/>
         <source>Structural</source>
         <translation>Estructurales</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="219"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="222"/>
         <source>Errors</source>
         <translation>Errores</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="221"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="224"/>
         <source>Clear</source>
         <translation>Limpiar</translation>
     </message>
@@ -173,12 +178,17 @@
         <translation>Transferencia de control en delay slot no permitida (UNPREDICTABLE)!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="123"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="120"/>
+        <source>Integer division by zero is UNPREDICTABLE!</source>
+        <translation>La división entera por cero es UNPREDICTABLE!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="126"/>
         <source>Simulation finished</source>
         <translation>Simulación finalizada</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="124"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="127"/>
         <source>Ready</source>
         <translation>Listo</translation>
     </message>
@@ -584,29 +594,29 @@
         <translation>Posición en el historial de ciclos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="189"/>
-        <location filename="../src/ui/mainwindow_run.cpp" line="262"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="208"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="281"/>
         <source>Running simulation</source>
         <translation>Ejecutando Simulación</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="202"/>
-        <location filename="../src/ui/mainwindow_run.cpp" line="258"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="221"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="277"/>
         <source>Simulation stopped by user</source>
         <translation>Simulación detenida por el usuario</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="231"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="250"/>
         <source>Simulation stopped after %1 cycles - Waiting for input</source>
         <translation>Simulación detenida luego de %1 ciclos - Esperando Entrada</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="248"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="267"/>
         <source>Simulation finished after %1 cycles</source>
         <translation>Simulación finalizada luego de %1 ciclos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="253"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="272"/>
         <source>Breakpoint reached after %1 cycles</source>
         <translation>Break-Point alcanzado luego de %1 ciclos</translation>
     </message>

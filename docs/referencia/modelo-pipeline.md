@@ -38,6 +38,17 @@ sigue siendo válido y termina la ejecución.
 El BTB predice el destino de los branches. Un acierto evita parte del costo del
 salto; un fallo genera un `BMS`.
 
+## Errores de ejecución
+
+Los errores fatales detienen la simulación y descartan el commit de la
+instrucción que los provoca: dirección de código o datos inválida, acceso
+desalineado, overflow entero, división entera por cero (`UNPREDICTABLE`) y
+transferencia de control en el delay slot.
+
+La lectura de memoria no inicializada y la división de punto flotante por cero
+se registran como eventos, pero no detienen la ejecución. La primera suele
+indicar un problema del programa; la segunda sigue el resultado IEEE.
+
 ## Atascos
 
 - **RAW**: lectura después de escritura.

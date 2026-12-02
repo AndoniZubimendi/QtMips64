@@ -30,6 +30,7 @@ int main()
 	qtmips64::tests::testPipelineOptions();
 	qtmips64::tests::testCallLinkDelaySlot();
 	qtmips64::tests::testDelaySlotUnpredictable();
+	qtmips64::tests::testFatalRuntimeErrors();
 	qtmips64::tests::testStructuralStallAccounting();
 	qtmips64::tests::testDmulLoadWaw();
 	qtmips64::tests::testStallLocations();

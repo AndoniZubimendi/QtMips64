@@ -116,12 +116,31 @@ QString formatOutcome(const StepOutcome& outcome, const Simulator& sim)
 		case SimulationEventKind::UnpredictableDelaySlot:
 			text += "  " + QCoreApplication::translate("MainWindow", "Control transfer in delay slot is not allowed (UNPREDICTABLE)!");
 			break;
+		case SimulationEventKind::UnpredictableDivision:
+			text += "  " + QCoreApplication::translate("MainWindow", "Integer division by zero is UNPREDICTABLE!");
+			break;
 		}
 	}
 
 	if (!text.isEmpty()) return text;
 	if (outcome.state == StepState::Halted) return QCoreApplication::translate("MainWindow", "Simulation finished");
 	return QCoreApplication::translate("MainWindow", "Ready");
+}
+
+bool isFatalEvent(const SimulationEventKind kind)
+{
+	switch (kind)
+	{
+	case SimulationEventKind::NoSuchCodeMemory:
+	case SimulationEventKind::IntegerOverflow:
+	case SimulationEventKind::UnpredictableDelaySlot:
+	case SimulationEventKind::UnpredictableDivision:
+	case SimulationEventKind::NoSuchDataMemory:
+	case SimulationEventKind::MisalignedMemory:
+		return true;
+	default:
+		return false;
+	}
 }
 
 } // namespace
@@ -237,13 +256,13 @@ void MainWindow::runTick()
 	else if (outcome.state == StepState::Halted || sim_.halted())
 	{
 		autoResume_ = false;
-		bool unpredictableDelaySlot = false;
+		bool fatalEvent = false;
 		for (const SimulationEvent& event : outcome.events)
 		{
-			if (event.kind == SimulationEventKind::UnpredictableDelaySlot)
-				unpredictableDelaySlot = true;
+			if (isFatalEvent(event.kind))
+				fatalEvent = true;
 		}
-		finishRun(unpredictableDelaySlot
+		finishRun(fatalEvent
 			? formatOutcome(outcome, sim_)
 			: QString(tr("Simulation finished after %1 cycles")).arg(sim_.stats().cycles));
 	}

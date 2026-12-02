@@ -79,6 +79,7 @@ QString eventType(const SimulationEvent& event)
 	case SimulationEventKind::NoSuchDataMemory: return "Error";
 	case SimulationEventKind::MisalignedMemory: return "Error";
 	case SimulationEventKind::UnpredictableDelaySlot: return "Error";
+	case SimulationEventKind::UnpredictableDivision: return "Error";
 	}
 	return QCoreApplication::translate("EventLog", "Event");
 }
@@ -98,6 +99,7 @@ QString eventDetail(const SimulationEvent& event)
 	case SimulationEventKind::NoSuchDataMemory: return QCoreApplication::translate("EventLog", "No such data address");
 	case SimulationEventKind::MisalignedMemory: return QCoreApplication::translate("EventLog", "Misaligned memory access");
 	case SimulationEventKind::UnpredictableDelaySlot: return QCoreApplication::translate("EventLog", "Control transfer in delay slot (UNPREDICTABLE)");
+	case SimulationEventKind::UnpredictableDivision: return QCoreApplication::translate("EventLog", "Integer division by zero (UNPREDICTABLE)");
 	}
 	return QString();
 }
@@ -110,7 +112,8 @@ QColor eventColor(const SimulationEventKind kind)
 	case SimulationEventKind::BranchTakenStall:
 	case SimulationEventKind::BranchMispredictionStall: return QColor(225, 238, 255);
 	case SimulationEventKind::StructuralStall: return QColor(255, 240, 210);
-	case SimulationEventKind::UnpredictableDelaySlot: return QColor(255, 180, 180);
+	case SimulationEventKind::UnpredictableDelaySlot:
+	case SimulationEventKind::UnpredictableDivision: return QColor(255, 180, 180);
 	default: return QColor(255, 210, 210);
 	}
 }

@@ -5,7 +5,9 @@
 #include "simulator.h"
 #include "packing.h"
 
+#include <algorithm>
 #include <cmath>
+#include <vector>
 
 using namespace qtmips64;
 using namespace qtmips64::tests;
@@ -93,6 +95,44 @@ DelaySlotRun runDelaySlotProgram(const std::string& source, const bool delaySlot
 			result.eventAddress = entry.address;
 	}
 	return result;
+}
+
+struct RuntimeErrorRun
+{
+	bool loaded = false;
+	bool halted = false;
+	std::vector<SimulationEventKind> events;
+	std::array<WORD64, RegisterCount> regs{};
+	std::string error;
+};
+
+RuntimeErrorRun runRuntimeErrorProgram(const std::string& source)
+{
+	RuntimeErrorRun result;
+	Simulator sim;
+	result.loaded = sim.loadText(source, {}, &result.error) == LoadResult::Success;
+	if (!result.loaded) return result;
+	sim.setDelaySlot(false);
+	sim.setBranchTargetBuffer(false);
+	sim.setForwarding(true);
+
+	for (int i = 0; i < 1000 && !sim.halted(); ++i)
+	{
+		const StepOutcome outcome = sim.step();
+		for (const SimulationEvent& event : outcome.events)
+			result.events.push_back(event.kind);
+		if (outcome.state == StepState::WaitingForInput) break;
+	}
+
+	result.halted = sim.halted();
+	for (std::size_t i = 0; i < result.regs.size(); ++i)
+		result.regs[i] = sim.cpu().rreg[i].val;
+	return result;
+}
+
+bool hasEvent(const RuntimeErrorRun& run, const SimulationEventKind kind)
+{
+	return std::find(run.events.begin(), run.events.end(), kind) != run.events.end();
 }
 
 } // namespace
@@ -522,6 +562,137 @@ nop
 		      "halt sin delay slot no debe ser UNPREDICTABLE");
 		check(haltOff.r5 == 5,
 		      "sin delay slot la subrutina debe ejecutarse antes del retorno");
+	}
+}
+
+void testFatalRuntimeErrors()
+{
+	// Overflow: la instrucción que trapea no debe escribir su destino.
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.code
+daddi r1, r0, -1
+dsrl r1, r1, 1
+daddi r2, r0, 9
+dadd r2, r1, r1
+daddi r3, r0, 7
+halt
+)");
+		check(run.loaded, "carga del programa con overflow: " + run.error);
+		check(run.halted, "el overflow debe detener la simulación");
+		check(hasEvent(run, SimulationEventKind::IntegerOverflow),
+		      "el overflow debe emitir IntegerOverflow");
+		check(run.regs[2] == 9,
+		      "el destino del dadd con overflow no debe modificarse, obtenido " +
+		      std::to_string(run.regs[2]));
+	}
+
+	// División entera por cero: UNPREDICTABLE, se detiene y no escribe rd.
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.code
+daddi r1, r0, 1
+daddi r2, r0, 0
+daddi r3, r0, 9
+ddiv r3, r1, r2
+halt
+)");
+		check(run.loaded, "carga del programa con ddiv por cero: " + run.error);
+		check(run.halted, "la división entera por cero debe detener la simulación");
+		check(hasEvent(run, SimulationEventKind::UnpredictableDivision),
+		      "la división entera por cero debe emitir UNPREDICTABLE");
+		check(run.regs[3] == 9,
+		      "el destino del ddiv por cero no debe modificarse, obtenido " +
+		      std::to_string(run.regs[3]));
+	}
+
+	// Load desalineado: Address Error fatal y sin escritura del destino.
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.code
+daddi r2, r0, 9
+ld r2, 1(r0)
+halt
+)");
+		check(run.loaded, "carga del programa con load desalineado: " + run.error);
+		check(run.halted, "el acceso desalineado debe detener la simulación");
+		check(hasEvent(run, SimulationEventKind::MisalignedMemory),
+		      "el acceso desalineado debe emitir MisalignedMemory");
+		check(run.regs[2] == 9,
+		      "el destino del load desalineado no debe modificarse, obtenido " +
+		      std::to_string(run.regs[2]));
+	}
+
+	// Dirección de datos inexistente: fatal y sin escritura del destino.
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.code
+daddi r2, r0, 9
+ld r2, 16384(r0)
+halt
+)");
+		check(run.loaded, "carga del programa con dirección inválida: " + run.error);
+		check(run.halted, "una dirección de datos inválida debe detener la simulación");
+		check(hasEvent(run, SimulationEventKind::NoSuchDataMemory),
+		      "la dirección inválida debe emitir NoSuchDataMemory");
+		check(run.regs[2] == 9,
+		      "el destino del load inválido no debe modificarse, obtenido " +
+		      std::to_string(run.regs[2]));
+	}
+
+	// Dirección de código inexistente: fatal.
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.code
+daddi r1, r0, 16384
+jr r1
+halt
+)");
+		check(run.loaded, "carga del programa con dirección de código inválida: " + run.error);
+		check(run.halted, "una dirección de código inválida debe detener la simulación");
+		check(hasEvent(run, SimulationEventKind::NoSuchCodeMemory),
+		      "la dirección de código inválida debe emitir NoSuchCodeMemory");
+	}
+
+	// Memoria no inicializada: es un evento, pero la CPU sigue ejecutando.
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.code
+ld r1, 0(r0)
+daddi r2, r0, 7
+halt
+)");
+		check(run.loaded, "carga del programa con memoria no inicializada: " + run.error);
+		check(run.halted, "el programa con memoria no inicializada debe terminar");
+		check(hasEvent(run, SimulationEventKind::UninitializedMemory),
+		      "leer memoria no inicializada debe emitir el evento");
+		check(run.regs[2] == 7,
+		      "la ejecución debe continuar después de memoria no inicializada");
+	}
+
+	// División FP por cero: evento no fatal y resultado IEEE (±infinito/NaN).
+	{
+		const RuntimeErrorRun run = runRuntimeErrorProgram(R"(
+.data
+zero: .double 0.0
+one: .double 1.0
+.text
+l.d f0, zero(r0)
+l.d f1, one(r0)
+div.d f2, f1, f0
+daddi r2, r0, 7
+halt
+)");
+		check(run.loaded, "carga del programa con división FP por cero: " + run.error);
+		check(run.halted, "el programa con división FP por cero debe terminar");
+		check(hasEvent(run, SimulationEventKind::DivideByZero),
+		      "la división FP por cero debe emitir el evento DivideByZero");
+		check(run.regs[2] == 7,
+		      "la división FP por cero no debe detener la ejecución");
+		DOUBLE64 fpResult;
+		fpResult.u = run.regs[FpRegisterOffset + 2];
+		check(std::isinf(fpResult.d),
+		      "la división FP por cero debe producir infinito según IEEE");
 	}
 }
 

@@ -15,6 +15,13 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 - El evento de error correspondiente se muestra en la bitácora y en la barra de
   estado.
 - `halt` en el delay slot sigue siendo válido y termina la ejecución.
+- Los errores fatales de ejecución ahora detienen la simulación y evitan que la
+  instrucción faulting escriba su destino: overflow entero, acceso desalineado y
+  dirección de datos inválida.
+- La división entera por cero se reporta como `UNPREDICTABLE` y detiene la
+  simulación. La división de punto flotante por cero se informa como evento,
+  produce el resultado IEEE correspondiente y continúa.
+- La lectura de memoria no inicializada sigue siendo un evento no fatal.
 
 ## 1.4.0
 

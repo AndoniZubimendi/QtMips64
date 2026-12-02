@@ -18,8 +18,9 @@
 - **Ejecutando**: la simulación continua está en curso.
 - **Esperando entrada**: el programa pidió datos por terminal.
 - **Finalizada**: se ejecutó `halt` o la simulación se detuvo por una situación
-  fatal, como una transferencia de control en el delay slot cuando está
-  activado.
+  fatal: dirección de código o datos inválida, acceso desalineado, overflow
+  entero, división entera por cero (`UNPREDICTABLE`) o transferencia de control
+  en el delay slot cuando está activado.
 
 ## Breakpoints
 

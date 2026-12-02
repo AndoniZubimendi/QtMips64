@@ -60,6 +60,7 @@ void testSimulatorAccessors();
 void testPipelineOptions();
 void testCallLinkDelaySlot();
 void testDelaySlotUnpredictable();
+void testFatalRuntimeErrors();
 void testStructuralStallAccounting();
 void testDmulLoadWaw();
 void testStallLocations();

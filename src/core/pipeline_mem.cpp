@@ -168,7 +168,7 @@ PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
 				break;
 			}
 		}
-		if (config_.forwarding && ins.rt != 0)
+		if (!isFatalStatus(status) && config_.forwarding && ins.rt != 0)
 		{
 			cpu_.wreg[ins.rt].val = pipe_.mem_wb.LMD;
 			cpu_.wreg[ins.rt].source = RegisterSource::Mem;
@@ -261,6 +261,12 @@ PipelineStatus PipelineEngine::mem_stage(int& rawreg) const {
 	}
 
 	pipe_.ex_mem.active = false;
+	if (isFatalStatus(status))
+	{
+		pipe_.mem_wb.active = false;
+		return status;
+	}
+
 	pipe_.mem_wb.active = true;
 	pipe_.mem_wb.ALUOutput = pipe_.ex_mem.ALUOutput;
 	pipe_.mem_wb.IR = pipe_.ex_mem.IR;
