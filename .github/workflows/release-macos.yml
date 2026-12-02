@@ -30,7 +30,7 @@ jobs:
         uses: jurplel/install-qt-action@v4
         with:
           version: "6.8.2"
-          arch: macos
+          arch: clang_64
           cache: true
 
       - name: Resolver versión
