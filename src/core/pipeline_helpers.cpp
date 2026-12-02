@@ -5,6 +5,21 @@
 
 namespace qtmips64 {
 
+bool is_control_transfer(const InstructionType type)
+{
+	switch (type)
+	{
+	case InstructionType::Branch:
+	case InstructionType::Bc:
+	case InstructionType::Jump:
+	case InstructionType::JReg:
+	case InstructionType::JRegN:
+		return true;
+	default:
+		return false;
+	}
+}
+
 InstructionType get_type(const WORD32 instruct)
 {
 	InstructionType type;

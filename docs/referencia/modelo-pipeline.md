@@ -27,6 +27,12 @@ esperar a que el valor esté disponible.
 Si está habilitado, la instrucción siguiente a un salto se ejecuta antes de
 tomar el branch. Cambia el comportamiento de los programas y de los ciclos.
 
+Una transferencia de control dentro del delay slot de otra es UNPREDICTABLE
+según la arquitectura MIPS64. QtMips64 la detecta en ID, detiene la simulación
+antes de ejecutarla y emite un evento de error. Con delay slot desactivado no
+se aplica: la instrucción siguiente al salto se anula. `halt` en el delay slot
+sigue siendo válido y termina la ejecución.
+
 ## Branch Target Buffer
 
 El BTB predice el destino de los branches. Un acierto evita parte del costo del

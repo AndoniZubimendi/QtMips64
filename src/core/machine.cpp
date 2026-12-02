@@ -21,12 +21,14 @@ void pipeline::reset(const int addLatency, const int mulLatency,
                      const int divLatency)
 {
 	branch = false;
+	next_is_delay_slot = false;
 	destination = 0;
 	ADD_LATENCY = addLatency;
 	MUL_LATENCY = mulLatency;
 	DIV_LATENCY = divLatency;
 
 	if_id.active = false;
+	if_id.in_delay_slot = false;
 	integer.active = false;
 	ex_mem.active = false;
 	mem_wb.active = false;

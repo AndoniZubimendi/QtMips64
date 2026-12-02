@@ -113,6 +113,9 @@ QString formatOutcome(const StepOutcome& outcome, const Simulator& sim)
 		case SimulationEventKind::MisalignedMemory:
 			text += "  " + QCoreApplication::translate("MainWindow", "Fatal Error - misaligned LOAD/STORE memory!");
 			break;
+		case SimulationEventKind::UnpredictableDelaySlot:
+			text += "  " + QCoreApplication::translate("MainWindow", "Control transfer in delay slot is not allowed (UNPREDICTABLE)!");
+			break;
 		}
 	}
 
@@ -234,7 +237,15 @@ void MainWindow::runTick()
 	else if (outcome.state == StepState::Halted || sim_.halted())
 	{
 		autoResume_ = false;
-		finishRun(QString(tr("Simulation finished after %1 cycles")).arg(sim_.stats().cycles));
+		bool unpredictableDelaySlot = false;
+		for (const SimulationEvent& event : outcome.events)
+		{
+			if (event.kind == SimulationEventKind::UnpredictableDelaySlot)
+				unpredictableDelaySlot = true;
+		}
+		finishRun(unpredictableDelaySlot
+			? formatOutcome(outcome, sim_)
+			: QString(tr("Simulation finished after %1 cycles")).arg(sim_.stats().cycles));
 	}
 	else if (breakpoint)
 	{

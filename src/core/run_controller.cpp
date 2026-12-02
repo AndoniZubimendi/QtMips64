@@ -82,6 +82,11 @@ StepOutcome RunController::oneCycle()
 	for (const SimulationEvent& event : outcome.events)
 		eventLog_.add(eventCycle, event, eventAddress(event.unit));
 	history_.update(pipe_, cpu_, result, stats_.cycles);
+	if (result.ID == PipelineStatus::UnpredictableDelaySlot)
+	{
+		outcome.state = StepState::Halted;
+		return outcome;
+	}
 	if (terminal_.update())
 	{
 		outcome.state = StepState::WaitingForInput;
@@ -164,6 +169,13 @@ void RunController::processResult(const RESULT& result, StepOutcome& outcome)
 	{
 		outcome.events.push_back(
 			SimulationEvent{SimulationEventKind::NoSuchCodeMemory});
+		cpu_.status = ProcessorStatus::Halted;
+	}
+	if (result.ID == PipelineStatus::UnpredictableDelaySlot)
+	{
+		outcome.events.push_back(
+			SimulationEvent{SimulationEventKind::UnpredictableDelaySlot,
+			                PipelineUnit::Id});
 		cpu_.status = ProcessorStatus::Halted;
 	}
 	if (result.EX == PipelineStatus::IntegerOverflow)

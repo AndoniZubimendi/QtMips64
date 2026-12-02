@@ -21,6 +21,16 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	ins = pipe_.if_id.ins;
 	type = ins.type;
 
+	/* MIPS64 declara UNPREDICTABLE una transferencia de control dentro del
+	   delay slot de otra.  La detenemos antes de que llegue a EX para que el
+	   resultado no dependa del estado interno del pipeline. */
+	if (config_.delay_slot && pipe_.if_id.in_delay_slot &&
+	    is_control_transfer(type))
+	{
+		pipe_.if_id.active = false;
+		pipe_.active = false;
+		return PipelineStatus::UnpredictableDelaySlot;
+	}
 
 	if (pipe_.integer.active)
 	{
@@ -331,6 +341,9 @@ PipelineStatus PipelineEngine::id_stage(int& rawreg) const {
 	// but only if branch target buffer is enabled.
 
 	status = PipelineStatus::Ok;
+
+	if (config_.delay_slot && is_control_transfer(type))
+		pipe_.next_is_delay_slot = true;
 
 	if (config_.branch_target_buffer && predictable && !pipe_.if_id.active)
 	{

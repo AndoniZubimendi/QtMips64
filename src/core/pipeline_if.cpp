@@ -41,6 +41,8 @@ PipelineStatus PipelineEngine::if_stage() const {
 	/* Instruction just fetched may need to be nullified */
 
 	pipe_.if_id.active = true;
+	pipe_.if_id.in_delay_slot = config_.delay_slot && pipe_.next_is_delay_slot;
+	pipe_.next_is_delay_slot = false;
 	if (!config_.delay_slot && pipe_.branch)
 	{
 		pipe_.if_id.active = false;

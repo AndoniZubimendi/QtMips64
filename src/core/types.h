@@ -138,7 +138,8 @@ enum class PipelineStatus : std::uint8_t
 	Stores = 15,
 	NoSuchCodeMemory = 16,
 	DataMisaligned = 17,
-	WaitingForInput = 18
+	WaitingForInput = 18,
+	UnpredictableDelaySlot = 19
 };
 
 /* register status */
@@ -395,6 +396,7 @@ struct if_id_reg
 	WORD32 NPC;
 	bool active;
 	bool predicted;
+	bool in_delay_slot;
 };
 
 struct id_ex_reg
@@ -435,6 +437,7 @@ struct pipeline
 	bool active;
 	bool halting;
 	bool branch;
+	bool next_is_delay_slot;
 	WORD32 destination;
 	int ADD_LATENCY;
 	int MUL_LATENCY;

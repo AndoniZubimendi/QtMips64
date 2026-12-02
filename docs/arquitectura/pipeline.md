@@ -37,7 +37,8 @@ cuente dos veces.
 ## Opciones
 
 - **Forwarding**: habilita cortocircuitos entre etapas.
-- **Delay slot**: cambia el comportamiento de los saltos.
+- **Delay slot**: cambia el comportamiento de los saltos y detecta
+  transferencias de control en el slot (`UNPREDICTABLE`).
 - **BTB**: Branch Target Buffer para predicción de saltos.
 
 ## Visualización

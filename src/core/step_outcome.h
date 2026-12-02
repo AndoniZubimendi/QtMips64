@@ -36,7 +36,8 @@ enum class SimulationEventKind : std::uint8_t
 	DivideByZero,
 	UninitializedMemory,
 	NoSuchDataMemory,
-	MisalignedMemory
+	MisalignedMemory,
+	UnpredictableDelaySlot
 };
 
 // One observable event produced by a cycle.  The UI is responsible for

@@ -52,6 +52,49 @@ CallRun runCallProgram(const std::string& source, const bool delaySlot,
 	return result;
 }
 
+struct DelaySlotRun
+{
+	bool loaded = false;
+	bool halted = false;
+	bool sawUnpredictable = false;
+	WORD32 eventAddress = 0;
+	WORD64 r4 = 0;
+	WORD64 r5 = 0;
+	std::string error;
+};
+
+DelaySlotRun runDelaySlotProgram(const std::string& source, const bool delaySlot)
+{
+	DelaySlotRun result;
+	Simulator sim;
+	result.loaded = sim.loadText(source, {}, &result.error) == LoadResult::Success;
+	if (!result.loaded) return result;
+	sim.setDelaySlot(delaySlot);
+	sim.setBranchTargetBuffer(false);
+	sim.setForwarding(true);
+
+	for (int i = 0; i < 10000 && !sim.halted(); ++i)
+	{
+		const StepOutcome outcome = sim.step();
+		for (const SimulationEvent& event : outcome.events)
+		{
+			if (event.kind == SimulationEventKind::UnpredictableDelaySlot)
+				result.sawUnpredictable = true;
+		}
+		if (outcome.state == StepState::WaitingForInput) break;
+	}
+
+	result.halted = sim.halted();
+	result.r4 = sim.cpu().rreg[4].val;
+	result.r5 = sim.cpu().rreg[5].val;
+	for (const LoggedEvent& entry : sim.eventLog().entries())
+	{
+		if (entry.event.kind == SimulationEventKind::UnpredictableDelaySlot)
+			result.eventAddress = entry.address;
+	}
+	return result;
+}
+
 } // namespace
 
 void testArchitectureAndReset()
@@ -328,6 +371,157 @@ inner:
 				}
 			}
 		}
+	}
+}
+
+void testDelaySlotUnpredictable()
+{
+	struct Case
+	{
+		const char* name;
+		const char* source;
+		WORD32 eventAddress;
+		WORD64 r4WithoutDelaySlot;
+		WORD64 r5WithoutDelaySlot;
+	};
+
+	const Case cases[] = {
+		{"branch en slot de branch", R"(
+.code
+daddi r1, r0, 1
+daddi r2, r0, 1
+beq r1, r2, target
+beq r0, r0, other
+daddi r3, r0, 99
+other:
+daddi r4, r0, 77
+halt
+target:
+daddi r5, r0, 5
+halt
+)", 12, 0, 5},
+		{"branch no tomado en slot de branch", R"(
+.code
+daddi r1, r0, 1
+daddi r2, r0, 2
+beq r1, r2, target
+beq r0, r0, other
+daddi r3, r0, 99
+other:
+daddi r4, r0, 77
+halt
+target:
+daddi r5, r0, 5
+halt
+)", 12, 77, 0},
+		{"jump en slot de jump", R"(
+.code
+j target
+j other
+other:
+daddi r4, r0, 77
+halt
+target:
+daddi r5, r0, 5
+halt
+)", 4, 0, 5},
+		{"jr en slot de jal", R"(
+.code
+daddi r1, r0, 28
+jal sub
+jr r1
+halt
+sub:
+daddi r5, r0, 5
+jr $ra
+nop
+target:
+daddi r4, r0, 77
+halt
+)", 8, 77, 5},
+		{"branch en slot de jal", R"(
+.code
+jal sub
+beq r0, r0, target
+halt
+sub:
+daddi r5, r0, 5
+jr $ra
+nop
+target:
+daddi r4, r0, 77
+halt
+)", 4, 77, 5},
+	};
+
+	for (const Case& item : cases)
+	{
+		const std::string name = item.name;
+
+		const DelaySlotRun on = runDelaySlotProgram(item.source, true);
+		check(on.loaded, "carga de " + name + ": " + on.error);
+		if (on.loaded)
+		{
+			check(on.halted, "debe detenerse con delay slot: " + name);
+			check(on.sawUnpredictable,
+			      "debe reportar UNPREDICTABLE con delay slot: " + name);
+			check(on.eventAddress == item.eventAddress,
+			      "el evento debe apuntar al delay slot: " + name +
+			      ", obtenido " + std::to_string(on.eventAddress));
+			check(on.r4 == 0 && on.r5 == 0,
+			      "el delay slot ilegal no debe ejecutar el destino: " + name +
+			      ", r4=" + std::to_string(on.r4) +
+			      " r5=" + std::to_string(on.r5));
+		}
+
+		const DelaySlotRun off = runDelaySlotProgram(item.source, false);
+		check(off.loaded, "carga sin delay slot de " + name + ": " + off.error);
+		if (off.loaded)
+		{
+			check(off.halted, "debe terminar sin delay slot: " + name);
+			check(!off.sawUnpredictable,
+			      "no debe reportar UNPREDICTABLE sin delay slot: " + name);
+			check(off.r4 == item.r4WithoutDelaySlot &&
+			      off.r5 == item.r5WithoutDelaySlot,
+			      "sin delay slot debe continuar normalmente: " + name +
+			      ", r4=" + std::to_string(off.r4) +
+			      " r5=" + std::to_string(off.r5));
+		}
+	}
+
+	// halt en el delay slot sigue siendo legal: se ejecuta y termina antes
+	// de entrar a la subrutina.  Es el caso que se usa en las prácticas para
+	// comparar el comportamiento con y sin delay slot.
+	const std::string haltSource = R"(
+.code
+jal sub
+halt
+sub:
+daddi r5, r0, 5
+jr $ra
+nop
+)";
+
+	const DelaySlotRun haltOn = runDelaySlotProgram(haltSource, true);
+	check(haltOn.loaded, "carga de halt en delay slot: " + haltOn.error);
+	if (haltOn.loaded)
+	{
+		check(haltOn.halted, "halt en el delay slot debe terminar");
+		check(!haltOn.sawUnpredictable,
+		      "halt en el delay slot no debe ser UNPREDICTABLE");
+		check(haltOn.r5 == 0,
+		      "halt en el delay slot no debe entrar a la subrutina");
+	}
+
+	const DelaySlotRun haltOff = runDelaySlotProgram(haltSource, false);
+	check(haltOff.loaded, "carga de halt sin delay slot: " + haltOff.error);
+	if (haltOff.loaded)
+	{
+		check(haltOff.halted, "halt sin delay slot debe terminar");
+		check(!haltOff.sawUnpredictable,
+		      "halt sin delay slot no debe ser UNPREDICTABLE");
+		check(haltOff.r5 == 5,
+		      "sin delay slot la subrutina debe ejecutarse antes del retorno");
 	}
 }
 

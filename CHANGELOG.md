@@ -5,6 +5,17 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 <https://github.com/mcarrickscott/WinMIPS64> y su historial se conserva en
 [`docs/UPSTREAM-CHANGES.txt`](docs/UPSTREAM-CHANGES.txt).
 
+## Unreleased
+
+### Correcciones
+
+- Con delay slot activado se detecta y detiene una transferencia de control
+  dentro del delay slot de otra instrucción, en lugar de dejar el resultado
+  librado al pipeline (`UNPREDICTABLE`).
+- El evento de error correspondiente se muestra en la bitácora y en la barra de
+  estado.
+- `halt` en el delay slot sigue siendo válido y termina la ejecución.
+
 ## 1.4.0
 
 ### Internacionalización

@@ -15,6 +15,7 @@ const char* causeName(const PipelineStatus cause)
 	case PipelineStatus::Structural: return "Str";
 	case PipelineStatus::BranchTakenStall: return "BTS";
 	case PipelineStatus::BranchMispredictedStall: return "BMS";
+	case PipelineStatus::UnpredictableDelaySlot: return "UNPRED";
 	default: return "";
 	}
 }

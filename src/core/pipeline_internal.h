@@ -7,6 +7,7 @@ namespace qtmips64 {
 
 InstructionType get_type(WORD32 instruct);
 InstructionType parse(WORD32 instruct, instruction* ins);
+bool is_control_transfer(InstructionType type);
 bool available(const processor* cpu, int r);
 void unavail(processor* cpu, int type, int r);
 void make_available(processor* cpu, int r, WORD64 lmd);

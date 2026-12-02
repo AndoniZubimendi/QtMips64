@@ -4,103 +4,108 @@
 <context>
     <name>EventLog</name>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="45"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="46"/>
         <source>Stall</source>
         <translation>Atasco</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="70"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="83"/>
         <source>Event</source>
         <translation>Evento</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="77"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="90"/>
         <source>Data hazard</source>
         <translation>Conflicto de datos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="79"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="92"/>
         <source>Misprediction</source>
         <translation>Predicción fallida</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="81"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="94"/>
         <source>No such code address</source>
         <translation>No existe esa dirección de código</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="82"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="95"/>
         <source>Integer overflow</source>
         <translation>Desbordamiento de entero</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="83"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="96"/>
         <source>Division by zero</source>
         <translation>División por cero</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="84"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="97"/>
         <source>Uninitialized memory</source>
         <translation>Memoria no inicializada</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="85"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="98"/>
         <source>No such data address</source>
         <translation>No existe esa dirección de datos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="86"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="99"/>
         <source>Misaligned memory access</source>
         <translation>Acceso de memoria mal alineado</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="172"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="100"/>
+        <source>Control transfer in delay slot (UNPREDICTABLE)</source>
+        <translation>Transferencia de control en delay slot (UNPREDICTABLE)</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/views/eventlog.cpp" line="187"/>
         <source>Cycle</source>
         <translation>Ciclo</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="173"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="188"/>
         <source>Type</source>
         <translation>Tipo</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="174"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="189"/>
         <source>Unit</source>
         <translation>Unidad</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="175"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="190"/>
         <source>Register</source>
         <translation>Registro</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="176"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="191"/>
         <source>Detail</source>
         <translation>Detalle</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="198"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="213"/>
         <source>Hazards</source>
         <translation>Atascos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="200"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="215"/>
         <source>Branches</source>
         <translation>Saltos</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="62"/>
-        <location filename="../src/ui/views/eventlog.cpp" line="202"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="74"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="217"/>
         <source>Structural</source>
         <translation>Estructurales</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="204"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="219"/>
         <source>Errors</source>
         <translation>Errores</translation>
     </message>
     <message>
-        <location filename="../src/ui/views/eventlog.cpp" line="206"/>
+        <location filename="../src/ui/views/eventlog.cpp" line="221"/>
         <source>Clear</source>
         <translation>Limpiar</translation>
     </message>
@@ -108,67 +113,72 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="62"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="75"/>
         <source>Waiting for input</source>
         <translation>Esperando Entrada</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="70"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="83"/>
         <source>Hazard %1 in %2 (%3)</source>
         <translation>Atasco %1 en %2 (%3)</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="76"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="89"/>
         <source>Branch Taken Stall</source>
         <translation>Atasco Branch Taken</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="79"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="92"/>
         <source>Branch Misprediction Stall</source>
         <translation>Atasco Branch Misprediction</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="82"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="95"/>
         <source>Structural Stall in %1</source>
         <translation>Atasco Estructural en %1</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="86"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="99"/>
         <source>That code address does not exist!</source>
         <translation>No existe esa dirección de código!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="89"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="102"/>
         <source>Integer overflow!</source>
         <translation>Desbordamiento de número entero!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="92"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="105"/>
         <source>Division by zero in DIV!</source>
         <translation>División por Cero en DIV!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="95"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="108"/>
         <source>Uninitialized memory in MEM!</source>
         <translation>Memoria no inicializada en MEM!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="98"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="111"/>
         <source>That data address does not exist!</source>
         <translation>No existe esa dirección de datos!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="101"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="114"/>
         <source>Fatal Error - misaligned LOAD/STORE memory!</source>
         <translation>Error Fatal - LOAD/STORE de memoria mal alineado!</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="107"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="117"/>
+        <source>Control transfer in delay slot is not allowed (UNPREDICTABLE)!</source>
+        <translation>Transferencia de control en delay slot no permitida (UNPREDICTABLE)!</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_run.cpp" line="123"/>
         <source>Simulation finished</source>
         <translation>Simulación finalizada</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="108"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="124"/>
         <source>Ready</source>
         <translation>Listo</translation>
     </message>
@@ -415,9 +425,13 @@
         <translation>Acerca de QtMips64</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_setup.cpp" line="211"/>
         <source>&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Portable Qt6 port of the educational simulator &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Original WinMIPS64 project&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: Qt6 interface and portable engine derived from the WinMIPS64 project.&lt;/p&gt;&lt;p&gt;License: Apache 2.0.&lt;/p&gt;</source>
-        <translation>&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Port portable a Qt6 del simulador educativo &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Proyecto original WinMIPS64&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: interfaz Qt6 y motor portable derivados del proyecto WinMIPS64.&lt;/p&gt;&lt;p&gt;Licencia Apache 2.0.&lt;/p&gt;</translation>
+        <translation type="vanished">&lt;h3&gt;QtMips64 1.3&lt;/h3&gt;&lt;p&gt;Port portable a Qt6 del simulador educativo &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Proyecto original WinMIPS64&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: interfaz Qt6 y motor portable derivados del proyecto WinMIPS64.&lt;/p&gt;&lt;p&gt;Licencia Apache 2.0.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/mainwindow_setup.cpp" line="211"/>
+        <source>&lt;h3&gt;QtMips64 1.4&lt;/h3&gt;&lt;p&gt;Portable Qt6 port of the educational simulator &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Original WinMIPS64 project&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: Qt6 interface and portable engine derived from the WinMIPS64 project.&lt;/p&gt;&lt;p&gt;License: Apache 2.0.&lt;/p&gt;</source>
+        <translation>&lt;h3&gt;QtMips64 1.4&lt;/h3&gt;&lt;p&gt;Port portable a Qt6 del simulador educativo &lt;b&gt;WinMIPS64 1.60&lt;/b&gt;.&lt;/p&gt;&lt;p&gt;&lt;b&gt;Proyecto original WinMIPS64&lt;/b&gt;&lt;br&gt;Mike Scott 2003-2013&lt;br&gt;Dublin, Ireland&lt;br&gt;mscott@indigo.ie&lt;br&gt;http://indigo.ie/~mscott&lt;/p&gt;&lt;p&gt;Andoni Zubimendi 2014-2020&lt;br&gt;La Plata, Argentina&lt;br&gt;andoni.zubimendi@gmail.com&lt;br&gt;https://github.com/mcarrickscott/WinMIPS64&lt;/p&gt;&lt;p&gt;&lt;b&gt;QtMips64&lt;/b&gt;: interfaz Qt6 y motor portable derivados del proyecto WinMIPS64.&lt;/p&gt;&lt;p&gt;Licencia Apache 2.0.&lt;/p&gt;</translation>
     </message>
     <message>
         <location filename="../src/ui/mainwindow_setup.cpp" line="228"/>
@@ -570,29 +584,29 @@
         <translation>Posición en el historial de ciclos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="173"/>
-        <location filename="../src/ui/mainwindow_run.cpp" line="238"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="189"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="262"/>
         <source>Running simulation</source>
         <translation>Ejecutando Simulación</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="186"/>
-        <location filename="../src/ui/mainwindow_run.cpp" line="234"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="202"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="258"/>
         <source>Simulation stopped by user</source>
         <translation>Simulación detenida por el usuario</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="215"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="231"/>
         <source>Simulation stopped after %1 cycles - Waiting for input</source>
         <translation>Simulación detenida luego de %1 ciclos - Esperando Entrada</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="224"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="248"/>
         <source>Simulation finished after %1 cycles</source>
         <translation>Simulación finalizada luego de %1 ciclos</translation>
     </message>
     <message>
-        <location filename="../src/ui/mainwindow_run.cpp" line="229"/>
+        <location filename="../src/ui/mainwindow_run.cpp" line="253"/>
         <source>Breakpoint reached after %1 cycles</source>
         <translation>Break-Point alcanzado luego de %1 ciclos</translation>
     </message>

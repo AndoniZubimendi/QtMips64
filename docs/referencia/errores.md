@@ -21,6 +21,7 @@
 | `Desbordamiento de número entero` | Resultado fuera de rango |
 | `División por Cero` | `ddiv`/`ddivu` con divisor cero |
 | `LOAD/STORE de memoria mal alineado` | Acceso no alineado |
+| `Transferencia de control en delay slot (UNPREDICTABLE)` | Branch, `j`, `jal`, `jr`, `jalr`, `beqz`/`bnez` o branch FP en el delay slot, con delay slot activado |
 
 ## Terminal
 
