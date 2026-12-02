@@ -78,6 +78,7 @@ La referencia heredada completa está en
 | `ddivu` | `ddivu rd, rs, rt` | División sin signo |
 | `and` | `and rd, rs, rt` | AND lógico |
 | `or` | `or rd, rs, rt` | OR lógico |
+| `nor` | `nor rd, rs, rt` | NOR lógico |
 | `xor` | `xor rd, rs, rt` | XOR lógico |
 | `slt` | `slt rd, rs, rt` | Set on less than con signo |
 | `sltu` | `sltu rd, rs, rt` | Set on less than sin signo |

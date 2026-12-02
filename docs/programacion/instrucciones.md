@@ -10,7 +10,7 @@ flotante.
 - Aritmética inmediata: `daddi`, `daddui`, `andi`, `ori`, `xori`, `lui`,
   `slti`, `sltiu`.
 - Aritmética registro-registro: `dadd`, `daddu`, `dsub`, `dsubu`, `and`, `or`,
-  `xor`, `slt`, `sltu`, `dmul`, `dmulu`, `ddiv`, `ddivu`.
+  `nor`, `xor`, `slt`, `sltu`, `dmul`, `dmulu`, `ddiv`, `ddivu`.
 - Saltos y branches: `j`, `jal`, `jr`, `jalr`, `beq`, `bne`, `beqz`, `bnez`,
   `bc1f`, `bc1t`.
 - Desplazamientos: `dsll`, `dsrl`, `dsra`, `dsllv`, `dsrlv`, `dsrav`.

@@ -457,6 +457,9 @@ PipelineStatus PipelineEngine::ex_int(int& rawreg) const {
 		case R_OR:
 			pipe_.ex_mem.ALUOutput = fpA.u | fpB.u;
 			break;
+		case R_NOR:
+			pipe_.ex_mem.ALUOutput = ~(fpA.u | fpB.u);
+			break;
 		case R_XOR:
 			pipe_.ex_mem.ALUOutput = fpA.u ^ fpB.u;
 			break;

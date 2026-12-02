@@ -7,6 +7,10 @@ Mike Scott y mantenido por Andoni Zubimendi. El proyecto original está en
 
 ## Unreleased
 
+### Instrucciones
+
+- Se agregó `nor rd, rs, rt` (NOR lógico de 64 bits).
+
 ### Correcciones
 
 - Con delay slot activado se detecta y detiene una transferencia de control

@@ -75,6 +75,7 @@ inline constexpr op_code_info InstructionSet[] = {
 	{"nop",    R_TYPE, InstructionType::Nop,    SR(R_NOP)},
 	{"and",    R_TYPE, InstructionType::Reg3,   SR(R_AND)},
 	{"or",     R_TYPE, InstructionType::Reg3,   SR(R_OR)},
+	{"nor",    R_TYPE, InstructionType::Reg3,   SR(R_NOR)},
 	{"xor",    R_TYPE, InstructionType::Reg3,   SR(R_XOR)},
 	{"slt",    R_TYPE, InstructionType::Reg3,   SR(R_SLT)},
 	{"sltu",   R_TYPE, InstructionType::Reg3,   SR(R_SLTU)},

@@ -35,6 +35,22 @@ val: .word 7
 	check(pack(&sim.cpu().data[0]) == 12, "sd debe escribir 12 en memoria");
 	check(sim.stats().cycles > 0 && sim.stats().instructions > 0, "deben contarse ciclos e instrucciones");
 	std::filesystem::remove(path);
+
+	Simulator norSim;
+	const auto norPath = writeProgram("nor", R"(
+.text
+    daddi r1, r0, 0x0F0F
+    daddi r2, r0, 0x00FF
+    nor r3, r1, r2
+    halt
+)");
+	check(norSim.loadFile(norPath, &error) == LoadResult::Success,
+	      "carga del programa NOR: " + error);
+	runToHalt(norSim);
+	check(norSim.halted(), "el programa NOR debe terminar");
+	check(norSim.cpu().rreg[3].val == ~static_cast<WORD64>(0x0FFF),
+	      "nor debe calcular el complemento del OR lógico");
+	std::filesystem::remove(norPath);
 }
 
 void testBranchLoop()

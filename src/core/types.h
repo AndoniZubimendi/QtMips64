@@ -307,6 +307,7 @@ constexpr auto R_DDIVU = 0x1F;
 constexpr auto R_AND = 0x24;
 constexpr auto R_OR = 0x25;
 constexpr auto R_XOR = 0x26;
+constexpr auto R_NOR = 0x27;
 constexpr auto R_SLT = 0x2A;
 constexpr auto R_SLTU = 0x2B;
 constexpr auto R_DADD = 0x2C;

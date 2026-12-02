@@ -73,6 +73,7 @@ movn    - move if register not equal to zero
 nop     - no operation
 and     - logical and
 or      - logical or
+nor     - logical nor
 xor     - logical xor
 slt     - set if less than
 sltu    - set if less than unsigned
