@@ -2,7 +2,7 @@
 
 QtMips64 usa tags `vX.Y.Z` y GitHub Actions para publicar releases multiplataforma.
 El repositorio es público, por lo que los runners estándar de GitHub
-(`windows-latest`, `ubuntu-24.04`, `macos-14`) no consumen saldo de minutos de
+(`windows-latest`, `ubuntu-24.04`, `macos-15`) no consumen saldo de minutos de
 repositorios privados.
 
 ## Antes de etiquetar
