@@ -34,6 +34,7 @@ namespace qtmips64 {
 
 class RegistersCanvas : public QWidget
 {
+	Q_OBJECT
 public:
 	RegistersCanvas(Simulator* sim, RegistersView* view)
 		: QWidget(nullptr), sim_(sim), view_(view)
@@ -289,3 +290,5 @@ void RegistersView::notifyRegisterActivated(const int reg)
 
 
 } // namespace qtmips64
+
+#include "registers.moc"

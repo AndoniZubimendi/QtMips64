@@ -72,14 +72,14 @@ QString eventType(const SimulationEvent& event)
 	case SimulationEventKind::BranchTakenStall: return "BTS";
 	case SimulationEventKind::BranchMispredictionStall: return "BMS";
 	case SimulationEventKind::StructuralStall: return QCoreApplication::translate("EventLog", "Structural");
-	case SimulationEventKind::NoSuchCodeMemory: return "Error";
-	case SimulationEventKind::IntegerOverflow: return "Error";
-	case SimulationEventKind::DivideByZero: return "Error";
-	case SimulationEventKind::UninitializedMemory: return "Error";
-	case SimulationEventKind::NoSuchDataMemory: return "Error";
-	case SimulationEventKind::MisalignedMemory: return "Error";
-	case SimulationEventKind::UnpredictableDelaySlot: return "Error";
-	case SimulationEventKind::UnpredictableDivision: return "Error";
+	case SimulationEventKind::NoSuchCodeMemory: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::IntegerOverflow: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::DivideByZero: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::UninitializedMemory: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::NoSuchDataMemory: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::MisalignedMemory: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::UnpredictableDelaySlot: return QCoreApplication::translate("EventLog", "Error");
+	case SimulationEventKind::UnpredictableDivision: return QCoreApplication::translate("EventLog", "Error");
 	}
 	return QCoreApplication::translate("EventLog", "Event");
 }
@@ -89,9 +89,9 @@ QString eventDetail(const SimulationEvent& event)
 	switch (event.kind)
 	{
 	case SimulationEventKind::DataHazard: return QCoreApplication::translate("EventLog", "Data hazard");
-	case SimulationEventKind::BranchTakenStall: return "Salto tomado";
+	case SimulationEventKind::BranchTakenStall: return QCoreApplication::translate("EventLog", "Branch taken");
 	case SimulationEventKind::BranchMispredictionStall: return QCoreApplication::translate("EventLog", "Misprediction");
-	case SimulationEventKind::StructuralStall: return "Recurso ocupado";
+	case SimulationEventKind::StructuralStall: return QCoreApplication::translate("EventLog", "Resource busy");
 	case SimulationEventKind::NoSuchCodeMemory: return QCoreApplication::translate("EventLog", "No such code address");
 	case SimulationEventKind::IntegerOverflow: return QCoreApplication::translate("EventLog", "Integer overflow");
 	case SimulationEventKind::DivideByZero: return QCoreApplication::translate("EventLog", "Division by zero");

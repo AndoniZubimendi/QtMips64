@@ -103,10 +103,13 @@ void MainWindow::loadFileInternal(const QString& path)
 	const LoadResult result = sim_.loadFile(toPath(absolutePath), &error);
 	if (result != LoadResult::Success)
 	{
+		sim_.setStatusText(tr("Error loading file").toStdString());
 		showError(fromUtf8(sim_.errorText().empty() ? error : sim_.errorText()));
 		refreshAll(true);
 		return;
 	}
+
+	sim_.setStatusText(tr("File loaded - %1").arg(absolutePath).toStdString());
 
 	lastDir_ = QFileInfo(absolutePath).absolutePath();
 	QSettings settings;
