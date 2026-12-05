@@ -266,6 +266,7 @@ void MainWindow::createMenus()
 	};
 	addLanguage("en", tr("English"));
 	addLanguage("es", tr("Español"));
+	addLanguage("zh", tr("Chinese"));
 
 	QMenu* viewMenu = menuBar()->addMenu(tr("&View"));
 
