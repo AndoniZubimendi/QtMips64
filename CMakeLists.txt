@@ -113,7 +113,7 @@ target_include_directories(qtmips64 PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/src/ui)
 
 target_link_libraries(qtmips64 PRIVATE qtmips64_core Qt6::Widgets)
 
-set(QT_I18N_TRANSLATED_LANGUAGES es)
+set(QT_I18N_TRANSLATED_LANGUAGES es zh)
 qt_add_translations(qtmips64
     SOURCE_TARGETS qtmips64
     TS_FILE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/translations

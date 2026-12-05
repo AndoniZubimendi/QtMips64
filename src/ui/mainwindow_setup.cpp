@@ -112,6 +112,7 @@ void MainWindow::createActions()
 			&error);
 		if (result != LoadResult::Success)
 		{
+			sim_.setStatusText(tr("Error loading text").toStdString());
 			const QString message = QString::fromStdString(error.empty() ? sim_.errorText() : error);
 			showError(message);
 			static const QRegularExpression re(QStringLiteral("line (\\d+)"));
@@ -121,6 +122,9 @@ void MainWindow::createActions()
 		}
 		else
 		{
+			sim_.setStatusText(path.isEmpty()
+				? tr("Text loaded").toStdString()
+				: tr("File loaded - %1").arg(path).toStdString());
 			editorView_->clearErrorLine();
 		}
 		refreshAll(true);
@@ -143,7 +147,7 @@ void MainWindow::createActions()
 	reloadAction_->setShortcut(QKeySequence(Qt::Key_F10));
 	connect(reloadAction_, &QAction::triggered, this, &MainWindow::reloadFile);
 
-	exitAction_ = makeAction("&Salir");
+	exitAction_ = makeAction(tr("&Exit"));
 	exitAction_->setShortcut(QKeySequence("Ctrl+Q"));
 	connect(exitAction_, &QAction::triggered, this, &QWidget::close);
 
@@ -172,12 +176,12 @@ void MainWindow::createActions()
 	runAction_->setShortcut(QKeySequence(Qt::Key_F4));
 	connect(runAction_, &QAction::triggered, this, &MainWindow::startRun);
 
-	stopAction_ = makeAction("&Detener");
+	stopAction_ = makeAction(tr("&Stop"));
 	stopAction_->setIcon(themeIcon("media-playback-stop", QStyle::SP_MediaStop));
 	stopAction_->setShortcut(QKeySequence(Qt::Key_F5));
 	connect(stopAction_, &QAction::triggered, this, &MainWindow::stopRun);
 
-	architectureAction_ = makeAction("&Arquitectura...");
+	architectureAction_ = makeAction(tr("&Architecture..."));
 	architectureAction_->setShortcut(QKeySequence("Ctrl+A"));
 	connect(architectureAction_, &QAction::triggered, this, &MainWindow::configureArchitecture);
 
@@ -266,6 +270,7 @@ void MainWindow::createMenus()
 	};
 	addLanguage("en", tr("English"));
 	addLanguage("es", tr("Español"));
+	addLanguage("zh", tr("Chinese"));
 
 	QMenu* viewMenu = menuBar()->addMenu(tr("&View"));
 
@@ -292,7 +297,7 @@ void MainWindow::createMenus()
 		centralTabs_->setCurrentWidget(codeView_);
 		codeView_->setFocus();
 	});
-	QAction* centralEditor = viewMenu->addAction("&Editor");
+	QAction* centralEditor = viewMenu->addAction(tr("&Editor"));
 	connect(centralEditor, &QAction::triggered, this, [this]() {
 		if (!centralTabs_) return;
 		centralTabs_->setCurrentWidget(editorView_);

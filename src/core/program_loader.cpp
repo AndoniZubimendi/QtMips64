@@ -82,7 +82,7 @@ LoadResult ProgramLoader::assembleText(const std::string& text, const std::files
 			switch (result)
 			{
 			case LoadResult::CannotOpen:
-				errorText_ = "No se pudo leer el texto.";
+				errorText_ = "Could not read text.";
 				break;
 			case LoadResult::FirstPassError:
 				errorText_ = "Errors detected in 1st pass.";

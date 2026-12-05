@@ -33,6 +33,7 @@ namespace qtmips64 {
 
 class DataCanvas : public QWidget
 {
+	Q_OBJECT
 public:
 	DataCanvas(Simulator* sim, DataView* view)
 		: QWidget(nullptr), sim_(sim), view_(view)
@@ -193,3 +194,5 @@ void DataView::notifyAddressSelected(const WORD32 address)
 
 
 } // namespace qtmips64
+
+#include "data.moc"
